@@ -2948,6 +2948,8 @@ function htmlEventi(eventi) {
 // Vista: Diario
 // -----------------------------------------------------------------------------
 let annoDiario = null;
+// Ordine delle voci del diario: "su" = data crescente (dalla prima), "giu" = decrescente.
+let ordineDiario = "su";
 function vistaDiario() {
   const anni = new Set([String(oggi().getFullYear())]);
   for (const x of [...S.eventi, ...S.impianti]) anni.add(x.data.slice(0, 4));
@@ -2969,7 +2971,8 @@ function vistaDiario() {
     <tr><th>Totale</th><th class="num">${totale.toFixed(1).replace(".", ",")} kg</th></tr></table>`
     : `<p class="tenue">Nessun raccolto pesato. Quando raccogli, segna i kg: a fine anno vedrai cosa ha reso di più.</p>`;
 
-  // Semine e trapianti dell'anno, con gli eventi, in ordine di data
+  // Semine e trapianti dell'anno, in ordine di data (crescente o decrescente, ordineDiario).
+  const perData = (a, b) => ordineDiario === "giu" ? b.data.localeCompare(a.data) : a.data.localeCompare(b.data);
   const voci = [
     ...S.impianti.filter((i) => i.data.startsWith(anno)).map((i) => ({
       data: i.data,
@@ -2978,14 +2981,20 @@ function vistaDiario() {
         <br><span class="tenue piccolo">${fmt(daISO(i.data))} ${i.data.slice(0, 4)} · ${esc(nomeAiuolaId(i.aiuolaId))}${i.finito ? " · finita" : ""}</span></span>
         <button class="piccolo secondario" data-modifica-imp="${i.id}">✏️ Modifica</button></div></li>`,
     })),
-  ].sort((a, b) => b.data.localeCompare(a.data));
+  ].sort(perData);
 
   return `
-    <div class="riga" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+    <div class="riga" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
       <h2>Diario</h2>
-      <select id="anno-diario" style="width:auto">${elencoAnni.map((a) => `<option ${a === anno ? "selected" : ""}>${a}</option>`).join("")}</select>
+      <span style="display:flex;gap:8px;flex-wrap:wrap">
+        <select id="ordine-diario" style="width:auto" aria-label="Ordine">
+          <option value="su" ${ordineDiario === "su" ? "selected" : ""}>📅 Data crescente</option>
+          <option value="giu" ${ordineDiario === "giu" ? "selected" : ""}>📅 Data decrescente</option>
+        </select>
+        <select id="anno-diario" style="width:auto" aria-label="Anno">${elencoAnni.map((a) => `<option ${a === anno ? "selected" : ""}>${a}</option>`).join("")}</select>
+      </span>
     </div>
-    <div class="riga-bottoni"><button id="nuovo-evento">＋ Annotazione</button><button class="secondario" id="nuova-coltura">＋ Coltura</button>${htmlBottoneMedaglie()}</div>
+    <div class="riga-bottoni"><button id="nuovo-evento">＋ Annotazione</button><button class="secondario" id="nuova-coltura">＋ Coltura</button><a class="bottone secondario" href="#lavori">🗓️ Lavori dell'anno</a>${htmlBottoneMedaglie()}</div>
     <section class="carta"><h3 style="margin-top:0">Raccolti ${anno}</h3>${tabKg}${(() => {
       const comprate = S.impianti.filter((i) => i.modo === "acq" && i.data.startsWith(anno));
       if (!comprate.length) return "";
@@ -2993,11 +3002,156 @@ function vistaDiario() {
       return `<p class="piccolo" style="margin-bottom:0">🛒 Piantine comprate nel ${anno}: <b>${n}</b>${euro ? ` · spesa <b>€ ${fmtEuro(euro)}</b>` : ""}.</p>`;
     })()}</section>
     <section class="carta"><h3 style="margin-top:0">Annotazioni</h3>
-      ${eventi.length ? htmlEventi([...eventi].sort((a, b) => b.data.localeCompare(a.data))) : `<p class="tenue">Nessuna annotazione nel ${anno}.</p>`}
+      ${eventi.length ? htmlEventi([...eventi].sort(perData)) : `<p class="tenue">Nessuna annotazione nel ${anno}.</p>`}
     </section>
     <section class="carta"><h3 style="margin-top:0">Semine e trapianti</h3>
       ${voci.length ? `<ul class="elenco">${voci.map((v) => v.html).join("")}</ul>` : `<p class="tenue">Nessuna semina nel ${anno}.</p>`}
     </section>`;
+}
+
+// -----------------------------------------------------------------------------
+// Vista: Lavori dell'anno (#lavori): tutto quello che c'è da fare (o che è
+// stato fatto) in un anno, mese per mese: preparare e concimare le aiuole,
+// semine e trapianti, trapianti e raccolte previsti, fine delle colture, vasi
+// da rinnovare, agrumi, annotazioni. Ordine come il Diario (ordineDiario).
+// -----------------------------------------------------------------------------
+let annoLavori = null;
+let nascondiFatti = false;
+const ORDINE_ESIG = { bassa: 0, media: 1, alta: 2 };
+function lavoriAnno(anno) {
+  const Y = Number(anno), ora = oggi(), voci = [];
+  const nell = (d) => d && d.getFullYear() === Y;
+  const nome = (o) => `${icona(o)} ${esc(o.nome)}`;
+  const semenzaio = (id) => aiuola(id)?.semenzaio;
+  // Semine, trapianti, piantine comprate; trapianti e raccolte previsti; fine delle colture.
+  for (const i of S.impianti) {
+    const o = PER_ID[i.ortaggioId];
+    if (!o) continue;
+    const d = daISO(i.data);
+    if (nell(d)) voci.push({ data: d, ico: i.modo === "acq" ? "🛒" : "🌱", titolo: `${esc(MODI[i.modo] ?? "")} · ${nome(o)}${i.varieta ? ` <span class="tenue">(${esc(i.varieta)})</span>` : ""}`,
+      dove: i.aiuolaId, testo: [i.celle?.length ? testoCelle(i) : "", i.quantita ? String(i.quantita) : ""].filter(Boolean).join(" · "), stato: d <= ora ? "fatto" : "programma", imp: i.id });
+    if (!i.finito) for (const st of stimeImpianto(i)) if (nell(st.data)) voci.push({ data: st.data, ico: st.tipo === "tra" ? "🚜" : "🧺",
+      titolo: `${st.tipo === "tra" ? "Trapianto previsto" : "Prima raccolta prevista"} · ${nome(o)}`, dove: i.aiuolaId, stato: "previsto", imp: i.id });
+    if (semenzaio(i.aiuolaId) || i.modo === "acq") continue;
+    if (i.finito) {
+      if (i.dataFine && nell(daISO(i.dataFine))) voci.push({ data: daISO(i.dataFine), ico: "🏁", titolo: `Fine coltura · ${nome(o)}${i.esito === "fallito" ? " ✗" : ""}`, dove: i.aiuolaId, stato: "fatto", imp: i.id });
+    } else if (!PERENNI.has(i.ortaggioId)) {
+      const f = fineImpianto(i);
+      if (nell(f)) voci.push({ data: f, ico: "🏁", titolo: `Fine prevista · ${nome(o)}`, testo: "Togli le piante e segna «Fine coltura»: l'aiuola si libera per la prossima.", dove: i.aiuolaId, stato: "previsto", imp: i.id });
+    }
+  }
+  // Preparare le aiuole: 2–3 settimane prima delle colture dell'anno (quelle a meno
+  // di 30 giorni l'una dall'altra nella stessa aiuola insieme). Vasi a parte.
+  const perAiuola = new Map();
+  for (const i of S.impianti) {
+    const a = aiuola(i.aiuolaId);
+    if (!a || a.semenzaio || a.capanno || i.modo === "acq" || !PER_ID[i.ortaggioId] || !nell(daISO(i.data)) || formaVasiCaselle(a) || a.vaso) continue;
+    if (!perAiuola.has(a.id)) perAiuola.set(a.id, []);
+    perAiuola.get(a.id).push(i);
+  }
+  for (const [id, imps] of perAiuola) {
+    const a = aiuola(id), gruppi = [];
+    for (const i of imps.sort((x, y) => x.data.localeCompare(y.data))) {
+      const g = gruppi[gruppi.length - 1];
+      if (g && giorniTra(daISO(g[0].data), daISO(i.data)) <= 30) g.push(i); else gruppi.push([i]);
+    }
+    for (const g of gruppi) {
+      const inizio = daISO(g[0].data), d = piuGiorni(inizio, -18);
+      const esig = g.map((i) => PER_ID[i.ortaggioId].esig || "media").sort((x, y) => ORDINE_ESIG[y] - ORDINE_ESIG[x])[0];
+      const mq = Math.min(mqAiuola(a), g.reduce((t, i) => t + frazione(i, a) * mqAiuola(a), 0));
+      const estate = inizio.getMonth() >= 5 && inizio.getMonth() <= 8;
+      const k = estate ? 0.5 : 1;
+      const prima = S.impianti.filter((x) => x.aiuolaId === id && x.data < g[0].data && !g.includes(x)).sort((x, y) => y.data.localeCompare(x.data))[0];
+      const pac = prima?.pacciamatura ?? a.pacciamatura;
+      const fatta = S.eventi.filter((e) => e.tipo === "concimazione" && e.aiuolaId === id && e.data <= g[0].data && daISO(e.data) >= piuGiorni(inizio, -GIORNI_CONCIMAZIONE)).sort((x, y) => y.data.localeCompare(x.data))[0];
+      const nomi = [...new Set(g.map((i) => PER_ID[i.ortaggioId].nome.split(" (")[0].toLowerCase()))].join(", ");
+      const dose = (c) => fmtKg(c.dose[esig] * k * (mq || 1));
+      voci.push({ data: fatta ? daISO(fatta.data) : d, ico: "🟤", titolo: `Prepara e concima l'aiuola per ${esc(nomi)}`, dove: id,
+        testo: fatta ? `Concimata il ${fmt(daISO(fatta.data))}${fatta.testo ? ` (${esc(fatta.testo)})` : ""}.`
+          : `${pac === "telo" ? "Arrotola il telo, " : pac === "organica" ? "Sposta ai lati paglia e foglie, " : ""}spargi <b>pollina pellettata (Fruttorto) ${dose(CONCIMI[0])}</b>${mq ? ` per ${fmtM(mq)} m²` : "/m²"}${estate ? " (metà dose: è una coltura dopo un'altra)" : ""}, oppure stallatico pellettato ${dose(CONCIMI[1])}, e interrala con una zappatura leggera; poi ${pac === "telo" ? "rimetti il telo e " : ""}pianta dopo 2–3 settimane.`,
+        stato: fatta ? "fatto" : d <= ora && inizio > ora ? "dafare" : d <= ora ? "previsto" : "programma", concima: fatta || inizio <= ora ? "" : id });
+    }
+  }
+  // Vasi con la stessa coltura dell'anno prima: rinnovare la terra 3 settimane prima.
+  for (const i of S.impianti) {
+    const a = aiuola(i.aiuolaId), o = PER_ID[i.ortaggioId];
+    if (!a || !o || i.ortaggioId === "fragola" || !formaVasiCaselle(a) || a.semenzaio || !nell(daISO(i.data))) continue;
+    if (!S.impianti.some((x) => x.aiuolaId === a.id && x.ortaggioId === i.ortaggioId && x.data.startsWith(String(Y - 1)))) continue;
+    if (voci.some((v) => v.vasi === i.ortaggioId && v.dove === a.id)) continue;
+    const d = piuGiorni(daISO(i.data), -21);
+    const fatto = S.eventi.find((e) => e.vasi === i.ortaggioId && e.aiuolaId === a.id && e.data.startsWith(String(Y)));
+    voci.push({ data: fatto ? daISO(fatto.data) : d, ico: "🏺", vasi: i.ortaggioId, titolo: `Rinnova la terra dei vasi · ${nome(o)}`, dove: a.id, stato: fatto ? "fatto" : d <= ora && daISO(i.data) > ora ? "dafare" : d <= ora ? "previsto" : "programma",
+      testo: `Svuota la terra (almeno la metà di sopra), mescola 1 parte di compost ogni 3–4 e ${concimeVaso(a)}.` });
+  }
+  // Fragole: rinnovo ogni anno nei vasi (in piena terra ogni 3 anni).
+  for (const i of S.impianti) {
+    const a = aiuola(i.aiuolaId);
+    if (i.ortaggioId !== "fragola" || !a || a.semenzaio) continue;
+    const rif = RIFIORENTE.test(i.varieta || "");
+    const da = daISO(`${Y}-${rif ? "02-15" : "08-10"}`), fino = daISO(`${Y}-${rif ? "04-15" : "09-30"}`);
+    if (daISO(i.data) > piuGiorni(da, -30) || (i.finito && (i.dataFine || i.data) < aISO(da))) continue;
+    const vasi = Boolean(formaVasiCaselle(a));
+    if (!vasi && (Y - daISO(i.data).getFullYear()) % 3 !== 0) continue;
+    if (voci.some((v) => v.vasi === "fragola" && v.dove === a.id)) continue;
+    const fatto = S.eventi.find((e) => e.vasi === "fragola" && e.aiuolaId === a.id && e.data >= aISO(piuGiorni(da, -7)) && e.data <= aISO(piuGiorni(fino, 30)));
+    voci.push({ data: fatto ? daISO(fatto.data) : da, ico: "🍓", vasi: "fragola", dove: a.id, titolo: vasi ? "Rinnova i vasi delle fragole" : "Rinnova l'impianto di fragole",
+      testo: `Dal ${fmt(da)} al ${fmt(fino)}: ${vasi ? `terra nuova con compost e ${concimeVaso(a)}, telo con i fori, piantine giovani.` : "rifai l'impianto in un'altra aiuola con gli stoloni radicati."}`,
+      stato: fatto ? "fatto" : da <= ora && fino >= ora ? "dafare" : da <= ora ? "previsto" : "programma" });
+  }
+  // Agrumi in vaso: fuori in primavera, al riparo in autunno.
+  const agrumi = S.impianti.filter((i) => PER_ID[i.ortaggioId]?.fam === "rutacee" && !semenzaio(i.aiuolaId) && i.data < `${Y + 1}` && (!i.finito || (i.dataFine || "") >= `${Y}`));
+  if (agrumi.length) {
+    const imp = S.impostazioni;
+    const fuori = daISO(`${Y}-${imp.ultimaBrinata || "04-20"}`), riparo = piuGiorni(daISO(`${Y}-${imp.primaBrinata || BASE_PRIMA_BRINATA}`), -21);
+    const ev = (tipo, d) => S.eventi.find((e) => e.agrumi === tipo && Math.abs(giorniTra(daISO(e.data), d)) <= 60);
+    for (const [tipo, d, titolo] of [["fuori", fuori, "Riporta fuori gli agrumi (e rinvaso ogni 2–3 anni)"], ["riparo", riparo, "Metti al riparo gli agrumi"]]) {
+      const e = ev(tipo, d);
+      voci.push({ data: e ? daISO(e.data) : d, ico: "🍋", titolo, dove: "", agrumi: tipo, stato: e ? "fatto" : d <= ora && giorniTra(d, ora) <= 60 ? "dafare" : d <= ora ? "previsto" : "programma" });
+    }
+  }
+  // Annotazioni dell'anno (concimazioni, trattamenti, raccolti, lavori…).
+  for (const e of S.eventi) {
+    if (!e.data.startsWith(String(Y)) || e.vasi || e.agrumi || e.tipo === "concimazione" && voci.some((v) => v.ico === "🟤" && v.testo?.startsWith(`Concimata il ${fmt(daISO(e.data))}`) && v.dove === e.aiuolaId)) continue;
+    const imp = S.impianti.find((i) => i.id === e.impiantoId);
+    voci.push({ data: daISO(e.data), ico: "📝", titolo: `${TIPI_EVENTO[e.tipo] ?? esc(e.tipo)}${imp ? ` · ${nomeOrtaggio(imp.ortaggioId)}` : ""}${e.kg ? ` · <b>${String(e.kg).replace(".", ",")} kg</b>` : ""}`,
+      testo: e.testo ? esc(e.testo) : "", dove: e.aiuolaId || "", stato: daISO(e.data) <= ora ? "fatto" : "programma", ev: e.id });
+  }
+  return voci;
+}
+function vistaLavori() {
+  const anni = anniPianta();
+  const anno = annoLavori && anni.includes(annoLavori) ? annoLavori : String(oggi().getFullYear());
+  const su = ordineDiario !== "giu";
+  const tutte = lavoriAnno(anno).sort((x, y) => (su ? 1 : -1) * (x.data - y.data));
+  const voci = nascondiFatti ? tutte.filter((v) => v.stato !== "fatto") : tutte;
+  const STATI = { fatto: ["chip-fatto", "✅ fatto"], programma: ["chip-futuro", "🔔 in programma"], previsto: ["chip-previsto", "📐 previsto"], dafare: ["chip-dafare", "⏰ da fare adesso"] };
+  // Tutti i mesi, anche senza lavori segnati: restano i lavori generali del mese.
+  const mesi = [...Array(12).keys()];
+  if (!su) mesi.reverse();
+  const html = mesi.map((m) => `<section class="carta"><h3 style="margin-top:0">${MESI_LUNGHI[m][0].toUpperCase() + MESI_LUNGHI[m].slice(1)} ${anno}</h3>
+    <p class="tenue piccolo">${esc(LAVORI_MESE[m])}</p>
+    <ul class="elenco">${voci.filter((v) => v.data.getMonth() === m && v.data.getFullYear() === Number(anno)).map((v) => `<li><div class="riga"><span>
+      <b>${v.ico} ${v.titolo}</b> <span class="${STATI[v.stato][0]}">${STATI[v.stato][1]}</span>
+      <br><span class="tenue piccolo">${fmt(v.data)}${v.dove && aiuola(v.dove) ? ` · <a href="#orto/${v.dove}">${esc(nomeAiuolaId(v.dove))}</a>` : ""}</span>
+      ${v.testo ? `<br><span class="piccolo">${v.testo}</span>` : ""}</span>
+      <span class="riga-bottoni" style="margin:0">${v.stato === "dafare" && v.vasi ? `<button class="piccolo" data-vasi="${v.vasi}" data-aiuola="${v.dove}">✅ Fatto</button>` : ""}${v.stato === "dafare" && v.agrumi ? `<button class="piccolo" data-agrumi="${v.agrumi}">✅ Fatto</button>` : ""}${v.concima ? `<button class="piccolo" data-concima="${v.concima}">＋ Segna concimazione</button>` : ""}${v.imp ? `<button class="piccolo secondario" data-modifica-imp="${v.imp}">✏️</button>` : ""}${v.ev ? `<button class="piccolo secondario" data-modifica-ev="${v.ev}">✏️</button>` : ""}</span>
+    </div></li>`).join("")}</ul></section>`).join("");
+  return `
+    <p><a href="#diario">← Diario</a></p>
+    <div class="riga" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <h2>🗓️ Lavori del ${anno}</h2>
+      <span style="display:flex;gap:8px;flex-wrap:wrap">
+        <select id="ordine-diario" style="width:auto" aria-label="Ordine">
+          <option value="su" ${su ? "selected" : ""}>📅 Data crescente</option>
+          <option value="giu" ${su ? "" : "selected"}>📅 Data decrescente</option>
+        </select>
+        <select id="anno-lavori" style="width:auto" aria-label="Anno">${anni.map((y) => `<option ${y === anno ? "selected" : ""}>${y}</option>`).join("")}</select>
+      </span>
+    </div>
+    <div class="campo-check"><input type="checkbox" id="nascondi-fatti" ${nascondiFatti ? "checked" : ""}><label for="nascondi-fatti" style="margin:0">Mostra solo quelli ancora da fare</label></div>
+    <p class="tenue piccolo">Semine e trapianti sono quelli che hai messo (o accettato col piano); le date 📐 previste sono stime dal calendario. ⏰ = è il momento. Le dosi di concime sono per la pollina pellettata Fruttorto (o lo stallatico), secondo quanto è esigente l'ortaggio e la parte di aiuola che occupa.</p>
+    ${tutte.length ? "" : `<p class="avviso">Niente di segnato per il ${anno}: metti in programma le colture (＋ Nuova coltura con una data futura, o il piano della stagione nuova). Intanto ecco i lavori generali di ogni mese.</p>`}
+    ${html}`;
 }
 
 // -----------------------------------------------------------------------------
@@ -3548,7 +3702,7 @@ function esportaIcs() {
 function rotta() {
   const h = location.hash.replace(/^#/, "") || "oggi";
   const [vista, param] = h.split("/");
-  return { vista: ["oggi", "calendario", "orto", "diario", "luogo", "piano", "aiuto", "missioni", "medaglie", "vicini", "dopo"].includes(vista) ? vista : "oggi", param };
+  return { vista: ["oggi", "calendario", "orto", "diario", "luogo", "piano", "aiuto", "missioni", "medaglie", "vicini", "dopo", "lavori"].includes(vista) ? vista : "oggi", param };
 }
 
 // Se la finestra cambia molto di larghezza (PC, telefono girato), ridisegno la pianta.
@@ -3569,10 +3723,10 @@ function disegna() {
   const imp = S.impostazioni;
   el("sottotitolo").textContent = (!IN_PROVA && profili().length > 1 ? `👤 ${nomeProfilo(profiloAttivo())} · ` : "")
     + (imp.luogo ? `${imp.luogo}${imp.altitudine != null ? ` · ${Math.round(imp.altitudine)} m` : ""}` : fmtLungo(oggi()));
-  document.querySelectorAll(".schede a").forEach((a) => a.classList.toggle("attiva", a.dataset.vista === (vista === "piano" ? "orto" : vista === "medaglie" ? "diario" : ["vicini", "dopo"].includes(vista) ? "calendario" : vista)));
+  document.querySelectorAll(".schede a").forEach((a) => a.classList.toggle("attiva", a.dataset.vista === (vista === "piano" ? "orto" : vista === "medaglie" || vista === "lavori" ? "diario" : ["vicini", "dopo"].includes(vista) ? "calendario" : vista)));
 
   document.body.dataset.vista = vista; // sul PC la scheda Orto è più larga (vedi style.css)
-  const viste = { oggi: vistaOggi, calendario: vistaCalendario, orto: () => vistaOrto(param), diario: vistaDiario, luogo: vistaLuogo, piano: vistaPiano, aiuto: vistaAiuto, missioni: () => vistaMissioni(), medaglie: () => vistaMedaglie(), vicini: vistaVicini, dopo: vistaDopo };
+  const viste = { oggi: vistaOggi, calendario: vistaCalendario, orto: () => vistaOrto(param), diario: vistaDiario, luogo: vistaLuogo, piano: vistaPiano, aiuto: vistaAiuto, missioni: () => vistaMissioni(), medaglie: () => vistaMedaglie(), vicini: vistaVicini, dopo: vistaDopo, lavori: vistaLavori };
   const scroll = window.scrollY;
   app.innerHTML = viste[vista]();
   if (disegna.ultima === location.hash) window.scrollTo(0, scroll);
@@ -3653,6 +3807,9 @@ function collega(root) {
   }
 
   el("anno-diario")?.addEventListener("change", (e) => { annoDiario = e.target.value; disegna(); });
+  el("ordine-diario")?.addEventListener("change", (e) => { ordineDiario = e.target.value; disegna(); });
+  el("anno-lavori")?.addEventListener("change", (e) => { annoLavori = e.target.value; disegna(); });
+  el("nascondi-fatti")?.addEventListener("change", (e) => { nascondiFatti = e.target.checked; disegna(); });
   el("anno-pianta")?.addEventListener("change", (e) => { annoPianta = e.target.value || null; disegna(); });
   su("#gps", prendiGPS);
   su("#manuale", posizioneManuale);

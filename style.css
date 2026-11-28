@@ -388,6 +388,9 @@ svg.pianta a { cursor: pointer; }
 /* Promemoria delle attività in programma */
 .promemoria { border-left: 4px solid var(--avviso); }
 .chip-futuro { font-size: 0.75rem; color: var(--avviso); background: var(--avviso-sfondo); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.chip-fatto { font-size: 0.75rem; color: var(--ok); background: var(--verde-chiaro); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.chip-previsto { font-size: 0.75rem; color: var(--tenue); border: 1px solid var(--linea); border-radius: 999px; padding: 0 8px; white-space: nowrap; }
+.chip-dafare { font-size: 0.75rem; color: var(--pericolo); background: var(--pericolo-sfondo); border-radius: 999px; padding: 1px 8px; white-space: nowrap; font-weight: 600; }
 
 /* Aiuola libera e guida alle malattie */
 .consiglio-vuota { border-left: 4px solid var(--verde); }
