@@ -252,10 +252,19 @@ function aiuola(id) { return S.aiuole.find((a) => a.id === id); }
 // parte = "a", "b"… L'aiuola grande resta per la pianta, la serra e la porta, ma
 // non si coltiva più (la sua storia vale per tutte le parti). a.divisa = "lato"
 // (parti affiancate da sinistra a destra) o "fondo" (una dietro l'altra).
-function partiDi(a) { return a ? S.aiuole.filter((x) => x.dentro === a.id).sort((p, q) => (p.parte || "").localeCompare(q.parte || "")) : []; }
+// Parti di un'aiuola divisa in un anno (predefinito: quest'anno; "tutte" = tutte).
+// Una parte esiste dal b.dal al b.fino (anni, facoltativi): quando la togli o
+// rifai la divisione resta nella storia degli anni in cui c'era.
+function parteValida(b, anno) { const y = String(anno); return (!b.dal || b.dal <= y) && (!b.fino || b.fino >= y); }
+function partiDi(a, anno = oggi().getFullYear()) {
+  return a ? S.aiuole.filter((x) => x.dentro === a.id && (anno === "tutte" || parteValida(x, anno))).sort((p, q) => (p.parte || "").localeCompare(q.parte || "")) : [];
+}
+// Divisa per sempre: ha parti senza un anno di fine (allora non si coltiva l'aiuola intera).
+function divisaPerSempre(a) { return S.aiuole.some((x) => x.dentro === a?.id && !x.fino); }
 function padreDi(a) { return a?.dentro ? aiuola(a.dentro) : null; }
 // Stesso pezzo di terra: l'aiuola stessa o l'aiuola grande di cui è una parte.
-function stessoTerreno(idX, aiuolaId) { return idX === aiuolaId || (Boolean(idX) && idX === aiuola(aiuolaId)?.dentro); }
+// Anche la storia di una parte conta per l'aiuola intera (quando la divisione cambia).
+function stessoTerreno(idX, aiuolaId) { return idX === aiuolaId || (Boolean(idX) && (idX === aiuola(aiuolaId)?.dentro || aiuola(idX)?.dentro === aiuolaId)); }
 // Le parti prendono dall'aiuola grande zona, numero, fila e serra.
 function allineaParti(aiuole) {
   for (const c of aiuole) {
@@ -309,7 +318,7 @@ function mqAiuola(a) {
 function iconaAiuola(a, serra = a.copertura === "serra") {
   return a.semenzaio ? "🪴" : a.capanno ? "" : serra ? "🏠" : a.vaso ? "🏺" : "🟫";
 }
-function coltivabile(a) { return Boolean(a) && !a.semenzaio && !a.capanno && !S.aiuole.some((x) => x.dentro === a.id); }
+function coltivabile(a) { return Boolean(a) && !a.semenzaio && !a.capanno && !divisaPerSempre(a); }
 function inSerra(aiuolaId, anno) { return serraNel(aiuola(aiuolaId), anno ?? oggi().getFullYear()); }
 // Protezione di una singola coltura (si mette e si toglie). Il tessuto non tessuto
 // (appoggiato o su archetti) tiene 2–3 °C in più e ripara dalle brinate leggere:
@@ -629,7 +638,7 @@ function celleSu(i, g, a = aiuola(i.aiuolaId)) {
   return stessaGriglia(gi, g) ? i.celle : riportaCelle(i.celle, gi, g);
 }
 // Si può dare una scacchiera propria a una coltura (passata o in programma)?
-function puoScacchiera(a) { return Boolean(a && !a.semenzaio && !a.vaso && !a.capanno && !partiDi(a).length); }
+function puoScacchiera(a) { return Boolean(a && !a.semenzaio && !a.vaso && !a.capanno && !divisaPerSempre(a)); }
 // Scacchiera piccola di sola lettura: celleIcone = { a1: "🍅", … }.
 function htmlScacchieraComEra(g, manca, celleIcone) {
   let h = `<div class="scorri-scacchiera">${intestazioneGriglia(g).replace('class="scacchiera', 'class="scacchiera mini')}`;
@@ -1085,7 +1094,7 @@ function moduloAiuola(a) {
       // Misure cambiate: da quando valgono (gli anni prima si disegnano con quelle vecchie).
       form.querySelector("#w_misureDal").hidden = !(a?.larghezza && a?.lunghezza && !capanno
         && (numeroMisura(v.larghezza) !== a.larghezza || numeroMisura(v.lunghezza) !== a.lunghezza));
-      if (partiDi(a).length) for (const id of ["cosa", "righe", "colonne", "caselleVasi", "vasoL", "vasoP", "fissa", "pacciamatura"]) form.querySelector(`#w_${id}`).hidden = true;
+      if (divisaPerSempre(a)) for (const id of ["cosa", "righe", "colonne", "caselleVasi", "vasoL", "vasoP", "fissa", "pacciamatura"]) form.querySelector(`#w_${id}`).hidden = true;
       const wp = form.querySelector("#w_porta");
       if (wp) wp.hidden = !(capanno || v.copertura === "serra" || v.giroSerra);
       const doppia = S.aiuole.find((x) => x !== a && !x.semenzaio && !x.dentro && (x.zona || ZONA_PREDEFINITA) === v.zona && String(x.numero) === v.numero);
@@ -1226,20 +1235,23 @@ function moduloParte(b, p) {
       { id: "righe", etichetta: "Scacchiera: righe a, b, c… (dal fondo verso di te)", tipo: "number", passo: "1", valore: grigliaAiuola(b).righe },
       { id: "colonne", etichetta: "Scacchiera: colonne 1, 2, 3… (da sinistra a destra)", tipo: "number", passo: "1", valore: grigliaAiuola(b).colonne },
       { id: "pacciamatura", etichetta: "Pacciamatura", tipo: "select", opzioni: Object.entries(PACCIAMATURE), valore: b?.pacciamatura ?? p.pacciamatura ?? "" },
+      { id: "dal", etichetta: "C'è dal (anno; vuoto = da sempre)", tipo: "number", passo: "1", valore: b?.dal || (b ? "" : annoPianta && annoPianta > String(oggi().getFullYear()) ? annoPianta : "") },
+      { id: "fino", etichetta: "C'è fino al (anno; vuoto = sempre). Dopo non c'è più, ma resta nella storia di quegli anni", tipo: "number", passo: "1", valore: b?.fino || "" },
       { id: "fissa", etichetta: "Sempre lo stesso ortaggio, ogni anno (non si ruota)", tipo: "select",
         opzioni: [["", "— no, si ruota —"], ...elencoOrtaggi().map((o) => [o.id, `${o.emoji} ${o.nome}`])], valore: b?.fissa ?? "" },
       { id: "note", etichetta: "Note", tipo: "textarea", valore: b?.note },
     ],
     extra: `<p class="tenue piccolo">Zona, numero, fila, serra e porta sono quelli di ${esc(nomeAiuola(p))}: si cambiano lì.</p>`,
     salva: (v) => {
-      const dati = { nome: v.nome, note: v.note, pacciamatura: v.pacciamatura, fissa: v.fissa, ...grigliaAiuola({ righe: v.righe, colonne: v.colonne }) };
+      const anno_ = (x) => (Number(x) > 1900 ? String(Math.round(Number(x))) : "");
+      const dati = { nome: v.nome, note: v.note, pacciamatura: v.pacciamatura, fissa: v.fissa, dal: anno_(v.dal), fino: anno_(v.fino), ...grigliaAiuola({ righe: v.righe, colonne: v.colonne }) };
       dati[fondo ? "lunghezza" : "larghezza"] = numeroMisura(v.misura);
       if (b) {
         cambiaScacchiera(b, dati);
         Object.assign(b, dati);
         for (const i of S.impianti) if (i.aiuolaId === b.id && i.celle && !i.griglia) i.celle = celleValide(b, i.celle);
       } else {
-        const usate = partiDi(p).map((x) => x.parte);
+        const usate = partiDi(p, "tutte").map((x) => x.parte);
         S.aiuole.push({ id: nuovoId(), dentro: p.id, parte: [...LETTERE_PARTI].find((l) => !usate.includes(l)) || "z", ...dati });
       }
     },
@@ -1496,6 +1508,8 @@ function moduloImpianto({ aiuolaId, ortaggioId, impianto, celle, griglia } = {})
       if (lf) lf.textContent = v.finito ? "Data di fine" : "Fine prevista (facoltativa: quando pensi di togliere le piante)";
       const fineSbagliata = v.dataFine && v.dataFine < v2.data;
       const fineFutura = v.finito && v.dataFine > aISO(oggi());
+      const ap = aiuola(v2.aiuolaId);
+      const parteFuori = ap?.dentro && v2.data && !parteValida(ap, v2.data.slice(0, 4));
       // Cambiata aiuola: scacchiera e pacciamatura proposte sono le sue.
       if (v2.aiuolaId !== aiuolaGriglia) {
         aiuolaGriglia = v2.aiuolaId;
@@ -1512,6 +1526,7 @@ function moduloImpianto({ aiuolaId, ortaggioId, impianto, celle, griglia } = {})
       const celleScelte = gScelta && scelte.length ? celleSu({ celle: scelte, griglia: gScelta, aiuolaId: v2.aiuolaId }, grigliaAiuola(aiuola(v2.aiuolaId))) : scelte;
       return aggiornaNuovaAiuola(v2, form)
         + (fineSbagliata ? `<div class="avviso">La data di fine viene prima della semina o del trapianto.</div>` : "")
+        + (parteFuori ? `<div class="avviso">✂️ Nel ${v2.data.slice(0, 4)} questa parte non c'è (${ap.dal ? `dal ${ap.dal} ` : ""}${ap.fino ? `fino al ${ap.fino}` : ""}): scegli l'aiuola intera o una parte di quell'anno.</div>` : "")
         + (fineFutura ? `<div class="bene piccolo">📅 La data di fine è nel futuro: la coltura resta <b>in corso</b> fino al ${fmtAnno(daISO(v.dataFine))}, poi l'app ti ricorda di chiuderla.</div>` : "")
         + avvisoCelle + proposta + htmlAvvisi(v2.aiuolaId, v2.ortaggioId, v2.data, i?.id, celleScelte, protezione)
         + (CONSIGLI_PROTEZIONE[protezione] ? `<div class="bene piccolo">${CONSIGLI_PROTEZIONE[protezione]}</div>` : "")
@@ -2414,7 +2429,7 @@ function vistaOrto(idAiuola) {
     if (a.capanno) return `<a class="carta" href="#orto/${a.id}" style="display:block;color:inherit;text-decoration:none">
       <div class="riga" style="display:flex;justify-content:space-between;gap:8px"><b>${esc(nomeAiuola(a))}</b>
       <span class="tenue piccolo">${esc([misureAiuola(a), tipoAiuola(a)].filter(Boolean).join(" · "))}</span></div></a>`;
-    if (partiDi(a).length) return `<a class="carta" href="#orto/${a.id}" style="display:block;color:inherit;text-decoration:none">
+    if (partiDi(a, annoPianta || oggi().getFullYear()).length) return `<a class="carta" href="#orto/${a.id}" style="display:block;color:inherit;text-decoration:none">
       <div class="riga" style="display:flex;justify-content:space-between;gap:8px"><b>${iconaAiuola(a)} ${esc(nomeAiuola(a))}</b>
       <span class="tenue piccolo">${esc([misureAiuola(a), tipoAiuola(a)].filter(Boolean).join(" · "))}</span></div></a>`;
     const attivi = annoPianta ? coltureAnno(a.id, annoPianta) : inCorso(a.id);
@@ -2555,7 +2570,7 @@ function htmlPianta(soloZona, perScelta = false) {
       // in fondo le ha sopra, quella davanti sotto, quelle in mezzo dentro l'aiuola.
       // Così tra le file resta solo il vialetto vero.
       const dove = doveScritte({ f, w, h });
-      const parti = partiDi(a).map(comeNellAnno);
+      const parti = partiDi(a, annoMisure).map(comeNellAnno);
       const problemi = !anno && [a, ...parti].some((b) => (b.capanno ? [] : coltureDi(b.id)).some((i) => avvisiRotazione(b.id, i.ortaggioId, i.data, i.id, i.celle).length
         || avvisiVicini(b.id, i.ortaggioId, i.id, i.celle).cattivi.length));
       const e = fs * 1.25; // lato di un'emoji
@@ -2870,7 +2885,8 @@ function vistaAiuola(a) {
   const attivi = anno ? coltureAnno(a.id, anno).sort((x, y) => x.data.localeCompare(y.data))
     : a.semenzaio ? tutteAttive : tutteAttive.filter((i) => i.data <= aISO(oggi()));
   const inProgramma = anno || a.semenzaio ? [] : tutteAttive.filter((i) => i.data > aISO(oggi()));
-  const storici = S.impianti.filter((i) => i.finito && i.aiuolaId === a.id).sort((x, y) => y.data.localeCompare(x.data));
+  // Aiuola che è stata divisa: nella sua storia anche le colture delle parti.
+  const storici = S.impianti.filter((i) => i.finito && (i.aiuolaId === a.id || aiuola(i.aiuolaId)?.dentro === a.id)).sort((x, y) => y.data.localeCompare(x.data));
   const eventi = S.eventi.filter((e) => e.aiuolaId === a.id).sort((x, y) => y.data.localeCompare(x.data)).slice(0, 15);
 
   const voce = (i) => {
@@ -2910,12 +2926,16 @@ function vistaAiuola(a) {
   const perAnno = {};
   for (const i of storici) (perAnno[i.data.slice(0, 4)] ??= []).push(i);
   const htmlStorici = Object.keys(perAnno).length ? Object.entries(perAnno).sort((x, y) => y[0].localeCompare(x[0])).map(([anno, l]) =>
-    `<p style="margin-bottom:2px"><b>${anno}:</b> ${l.map((i) => `<button type="button" class="voce-storico" data-modifica-imp="${i.id}" title="Tocca per modificare o eliminare">${nomeOrtaggio(i.ortaggioId)}${i.esito === "fallito" ? " ✗" : ""}</button> <button type="button" class="chip piccolo" data-storico="${i.id}" title="Cosa mettere dopo e vicini">🔄 dopo e vicini</button>${i.commento ? ` <span class="tenue">(${esc(i.commento)})</span>` : ""}`).join(", ")}</p>${htmlComEra(a, l)}`).join("") + `<p class="tenue piccolo">Tocca un ortaggio per modificarlo o eliminarlo; tocca <b>🔄 dopo e vicini</b> per vedere cosa mettere dopo lì e i suoi vicini.</p>`
+    `<p style="margin-bottom:2px"><b>${anno}:</b> ${l.map((i) => `<button type="button" class="voce-storico" data-modifica-imp="${i.id}" title="Tocca per modificare o eliminare">${nomeOrtaggio(i.ortaggioId)}${i.aiuolaId !== a.id ? ` <span class="tenue">(parte ${esc(aiuola(i.aiuolaId)?.parte || "")})</span>` : ""}${i.esito === "fallito" ? " ✗" : ""}</button> <button type="button" class="chip piccolo" data-storico="${i.id}" title="Cosa mettere dopo e vicini">🔄 dopo e vicini</button>${i.commento ? ` <span class="tenue">(${esc(i.commento)})</span>` : ""}`).join(", ")}</p>${htmlComEra(a, l)}`).join("") + `<p class="tenue piccolo">Tocca un ortaggio per modificarlo o eliminarlo; tocca <b>🔄 dopo e vicini</b> per vedere cosa mettere dopo lì e i suoi vicini.</p>`
     : `<p class="tenue">Ancora niente: qui comparirà cosa hai coltivato negli anni passati.</p>`;
 
-  const parti = partiDi(a);
+  const annoParti = anno || String(oggi().getFullYear());
+  const parti = partiDi(a, annoParti);
+  const altreParti = partiDi(a, "tutte").filter((b) => !parti.includes(b));
+  const htmlAltreParti = altreParti.length ? `<p class="tenue piccolo">Parti di altri anni: ${altreParti.map((b) => `<a href="#orto/${b.id}">${esc(b.parte || "")}${b.nome ? " · " + esc(b.nome) : ""}</a> (${b.dal ? `dal ${b.dal}` : ""}${b.dal && b.fino ? " " : ""}${b.fino ? `fino al ${b.fino}` : ""})`).join(", ")}.</p>` : "";
   if (parti.length) return `<p><a href="#orto">← Tutte le aiuole</a></p>
-    <h2>${iconaAiuola(a)} ${esc(nomeAiuola(a))}</h2>
+    <div class="riga" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <h2>${iconaAiuola(a)} ${esc(nomeAiuola(a))}</h2>${htmlSelettoreAnno()}</div>
     <p class="tenue">${esc([misureAiuola(a), tipoAiuola(a)].filter(Boolean).join(" · "))}</p>
     ${a.note ? `<p>${esc(a.note)}</p>` : ""}
     ${malattieTerreno(a.id, null, aISO(oggi())).map((e) => `<div class="pericolo">${esc(testoMalattia(e))}</div>`).join("")}
@@ -2926,10 +2946,11 @@ function vistaAiuola(a) {
           <span class="tenue piccolo">${esc([misureAiuola(b), g.righe * g.colonne > 1 ? `scacchiera ${g.righe} × ${g.colonne}` : ""].filter(Boolean).join(" · "))}</span>
           <div>${att.length ? att.map((i) => `<span class="chip">${nomeOrtaggio(i.ortaggioId)}</span>`).join("") : `<span class="tenue">vuota</span>`}</div></li>`;
       }).join("")}</ul>
+      ${htmlAltreParti}
       <div class="riga-bottoni"><button class="secondario" id="nuova-parte">＋ Aggiungi una parte</button></div>
       <p class="tenue piccolo">Ogni parte ha la sua scacchiera e la sua storia: tocca una parte per seminare o trapiantare. Quello che è stato coltivato qui prima di dividere conta per la rotazione di tutte le parti.</p>
     </section>
-    ${storici.length ? `<section class="carta"><h3 style="margin-top:0">Prima della divisione</h3>${htmlStorici}</section>` : ""}
+    ${storici.length ? `<section class="carta"><h3 style="margin-top:0">Negli anni passati</h3>${htmlStorici}</section>` : ""}
     ${eventi.length ? `<section class="carta"><h3 style="margin-top:0">Ultime annotazioni</h3>${htmlEventi(eventi)}</section>` : ""}
     <div class="riga-bottoni">
       <button class="secondario" id="evento-qui">＋ Annotazione</button>
@@ -2946,13 +2967,14 @@ function vistaAiuola(a) {
     <div class="riga" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
       <h2>${iconaAiuola(a)} ${esc(nomeAiuola(a))}</h2>${a.semenzaio ? "" : htmlSelettoreAnno()}</div>
     ${padre ? `<section class="carta"><p style="margin-top:0">✂️ È una parte di <b>${esc(nomeAiuola(padre))}</b>${padre.copertura === "serra" ? " (in serra)" : ""}. Passa a un'altra parte:</p>
-      <div class="scelta-orto" style="margin:0 0 8px">${partiDi(padre).map((b) => `<a class="chip${b.id === a.id ? " attiva" : ""}" href="#orto/${b.id}">${esc(b.parte || "")}${b.nome ? " · " + esc(b.nome) : ""}</a>`).join("")}</div>
+      <div class="scelta-orto" style="margin:0 0 8px">${partiDi(padre, anno || oggi().getFullYear()).map((b) => `<a class="chip${b.id === a.id ? " attiva" : ""}" href="#orto/${b.id}">${esc(b.parte || "")}${b.nome ? " · " + esc(b.nome) : ""}</a>`).join("")}</div>
       <div class="riga-bottoni" style="margin-bottom:0">
         <button class="secondario" data-modifica-padre="${padre.id}">✏️ Modifica ${esc(nomeAiuola(padre).split(" (")[0])} (serra, porta, misure, file)</button>
         <a class="bottone secondario" href="#orto/${padre.id}">✂️ Tutte le parti</a>
       </div></section>` : ""}
     ${misureAiuola(aA) || tipoAiuola(aA) ? `<p class="tenue">${esc([misureAiuola(aA), tipoAiuola(aA)].filter(Boolean).join(" · "))}</p>` : ""}
     ${a.note ? `<p>${esc(a.note)}</p>` : ""}
+    ${!padre && altreParti.length ? `<section class="carta"><p style="margin-top:0">✂️ Nel ${annoParti} questa aiuola non è divisa (oppure è intera).</p>${htmlAltreParti}</section>` : ""}
     ${PER_ID[a.fissa] ? `<div class="bene">${consiglioFissa(a)}</div>` : ""}
     ${a.semenzaio ? "" : malattieTerreno(a.id, null, aISO(oggi())).map((e) => `<div class="pericolo">${esc(testoMalattia(e))}</div>`).join("")}
     ${a.semenzaio ? `<p class="tenue piccolo">Qui segni le semine al riparo (in casa, in serra, in vasetti). Quando le piantine sono pronte premi «Trapianta» e scegli l'aiuola.</p>` : ""}
@@ -3845,9 +3867,19 @@ function collega(root) {
     su("#nuova-parte", () => moduloParte(null, a));
     su("#elimina-aiuola", () => {
       // Aiuola divisa: se ne vanno anche le sue parti.
-      const via = new Set([a.id, ...partiDi(a).map((b) => b.id)]);
+      const via = new Set([a.id, ...partiDi(a, "tutte").map((b) => b.id)]);
       const n = S.impianti.filter((i) => via.has(i.aiuolaId)).length;
       const padre = padreDi(a);
+      // Parte con una storia: meglio toglierla dagli anni prossimi (resta in quelli passati).
+      if (padre && n) {
+        const ultimo = String(Math.max(oggi().getFullYear(), ...S.impianti.filter((i) => i.aiuolaId === a.id).map((i) => Number(i.data.slice(0, 4)))));
+        if (confirm(`La parte «${nomeAiuola(a)}» ha ${n} colture nella sua storia.\nOK = la tolgo dal ${Number(ultimo) + 1} in poi: resta com'era fino al ${ultimo} (consigliato).\nAnnulla = scegli se cancellarla del tutto.`)) {
+          a.fino = ultimo;
+          salva();
+          location.hash = `#orto/${padre.id}`;
+          return;
+        }
+      }
       if (!confirm(`Eliminare ${padre ? "la parte" : "l'aiuola"} «${nomeAiuola(a)}»${via.size > 1 ? ` con le sue ${via.size - 1} parti` : ""}${n ? ` e tutta la sua storia (${n} colture)` : ""}?`)) return;
       S.aiuole = S.aiuole.filter((x) => !via.has(x.id));
       S.impianti = S.impianti.filter((i) => !via.has(i.aiuolaId));

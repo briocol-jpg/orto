@@ -213,9 +213,14 @@ function storiaAiuole(anno) {
     const y = Number(i.data.slice(0, 4));
     if (y >= anno || anno - y > 2) continue;
     // Aiuola grande poi divisa: la sua storia vale per ogni parte (senza caselle).
-    for (const b of partiDi(a)) {
+    for (const b of partiDi(a, anno)) {
       const vecchia = i.data < terraCambiata(b.id, `${anno}-12-31`);
       (st[b.id] ??= []).push({ vecchia, distanza: anno - y, anno: y, fam: o.fam, ortaggioId: o.id, esig: o.esig, fr: 1, celle: null });
+    }
+    // Parte di un'aiuola divisa: la sua storia vale anche per l'aiuola intera (divisione tolta o rifatta).
+    if (a.dentro && aiuola(a.dentro)) {
+      const p = aiuola(a.dentro), vecchiaP = i.data < terraCambiata(p.id, `${anno}-12-31`);
+      (st[p.id] ??= []).push({ vecchia: vecchiaP, distanza: anno - y, anno: y, fam: o.fam, ortaggioId: o.id, esig: o.esig, fr: Math.min(1, (mqAiuola(a) || 1) / (mqAiuola(p) || 1)), celle: null });
     }
     // Terra cambiata dopo questa coltura: per la rotazione non conta più.
     const vecchia = i.data < terraCambiata(a.id, `${anno}-12-31`);
