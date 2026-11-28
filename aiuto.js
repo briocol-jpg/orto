@@ -60,6 +60,7 @@ const GUIDA = [
     "In 🌱 Orto tocca <b>📋 Prepara l'orto</b>.",
     "L'app parte da quello che hai coltivato l'anno scorso: togli ✕, cambia i m², aggiungi.",
     "Hai serre spostabili 🔁? Prima di calcolare spunta dove vanno quest'anno: l'app propone dove l'anno scorso c'era terra nuda.",
+    "Sai già dove sposterai la serra l'anno prossimo? In ✏️ Modifica aiuola (delle aiuole 🔁) scegli <b>«Nel prossimo anno qui ci sarà»</b>: la serra o terra all'aperto. Quest'anno resta com'è; nella pianta con l'anno prossimo la serra si vede già nel posto nuovo, e il piano la usa.",
     "Tocca <b>🧮 Calcola il piano</b>: ogni aiuola passa all'altra con le sue piante e i suoi quadretti, così la terra cambia ortaggio ogni anno.",
     "Verde = va bene. Arancio = da guardare. Rosso = problema. Con ✏️ cambi aiuola o date.",
     "Tocca <b>✅ Accetta il piano</b>: semine, trapianti e concimi vanno nel 📓 Diario. Non ti va bene? <b>🗑️ Annulla il piano</b>.",

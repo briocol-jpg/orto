@@ -1044,6 +1044,9 @@ function moduloAiuola(a) {
       { id: "inizio", etichetta: "Distanza dal bordo sinistro dell'orto, in metri (facoltativo)", tipo: "number", passo: "0.05", valore: a?.inizio },
       { id: "copertura", etichetta: "All'aperto o in serra", tipo: "select", opzioni: Object.entries(COPERTURE), valore: a?.copertura ?? "" },
       { id: "giroSerra", etichetta: "🔁 Serra spostabile: questa aiuola è uno dei posti dove sposti le serre da un anno all'altro (anche se adesso è all'aperto)", tipo: "check", valore: !!a?.giroSerra },
+      { id: "serraProssimo", etichetta: `🔁 Nel ${oggi().getFullYear() + 1} (prossima stagione) qui ci sarà`, tipo: "select", nascosto: true,
+        opzioni: [["", "come adesso"], ["si", "🏠 la serra"], ["no", "terra all'aperto (la serra va via)"]],
+        valore: a?.serraAnni?.[String(oggi().getFullYear() + 1)] == null ? "" : a.serraAnni[String(oggi().getFullYear() + 1)] ? "si" : "no" },
       { id: "porta", etichetta: "🚪 Porta (serra o capanno): da che lato si entra", tipo: "select", opzioni: Object.entries(PORTE), valore: a?.porta ?? "" },
       { id: "pacciamatura", etichetta: "Pacciamatura proposta per le colture nuove (ogni coltura poi può avere la sua)", tipo: "select", opzioni: Object.entries(PACCIAMATURE), valore: a?.pacciamatura ?? "" },
       { id: "fissa", etichetta: "Sempre lo stesso ortaggio, ogni anno (non si ruota: es. zucca che sale sul tetto)", tipo: "select",
@@ -1066,6 +1069,7 @@ function moduloAiuola(a) {
       // pacciamatura, ortaggio fisso, scacchiera. Vaso: niente giro delle serre,
       // pacciamatura, scacchiera; il vaso tondo ha solo il diametro.
       const capanno = v.cosa === "capanno", vaso = Boolean(VASI[v.cosa]);
+      form.querySelector("#w_serraProssimo").hidden = capanno || vaso || !(v.giroSerra || v.copertura === "serra");
       for (const id of ["giroSerra", "pacciamatura", "righe", "colonne", "caselleVasi"]) {
         const w = form.querySelector(`#w_${id}`);
         if (w) w.hidden = capanno || vaso;
@@ -1117,6 +1121,13 @@ function moduloAiuola(a) {
         // Cambiata a mano la serra di quest'anno: vale anche per la posizione decisa dal piano.
         const quest = String(oggi().getFullYear());
         if (a.serraAnni?.[quest] != null) a.serraAnni[quest] = v.copertura === "serra";
+        // Serra del prossimo anno: quest'anno resta com'è (la storia non cambia).
+        const pross = String(oggi().getFullYear() + 1);
+        if (v.serraProssimo && !dati.capanno && !dati.vaso) {
+          a.serraAnni ??= {};
+          a.serraAnni[quest] ??= v.copertura === "serra";
+          a.serraAnni[pross] = v.serraProssimo === "si";
+        } else if (a.serraAnni?.[pross] != null && !v.serraProssimo) delete a.serraAnni[pross];
         // Caselle che non esistono più dopo aver ridotto la scacchiera.
         for (const i of S.impianti) if (i.aiuolaId === a.id && i.celle && !i.griglia) i.celle = celleValide(a, i.celle);
       }
@@ -2455,7 +2466,8 @@ function htmlPianta(soloZona, perScelta = false) {
   const annoMisure = anno || String(oggi().getFullYear());
   const comeNellAnno = (a) => {
     const v = principale(a);
-    return { ...a, ...misureAnno(a, annoMisure), pacciamatura: v?.pacciamatura ?? a.pacciamatura };
+    return { ...a, ...misureAnno(a, annoMisure), pacciamatura: v?.pacciamatura ?? a.pacciamatura,
+      copertura: a.capanno ? a.copertura : serraNel(a, annoMisure) ? "serra" : "" };
   };
   const blocchi = zone().filter((z) => !soloZona || z === soloZona).map((zona) => {
     const lista = aiuoleOrdinate().filter((a) => !a.semenzaio && !a.dentro && (a.zona || ZONA_PREDEFINITA) === zona).map(comeNellAnno);
@@ -2927,7 +2939,8 @@ function vistaAiuola(a) {
   const padre = padreDi(a);
   // Misure e pacciamatura dell'anno scelto (come nella pianta).
   const princA = anno !== undefined && !a.semenzaio ? vistaScacchiera(a, anno).princ : null;
-  const aA = { ...a, ...misureAnno(a, anno || String(oggi().getFullYear())), pacciamatura: princA?.pacciamatura ?? a.pacciamatura };
+  const aA = { ...a, ...misureAnno(a, anno || String(oggi().getFullYear())), pacciamatura: princA?.pacciamatura ?? a.pacciamatura,
+    copertura: a.capanno ? a.copertura : serraNel(a, anno || oggi().getFullYear()) ? "serra" : "" };
   return `
     <p>${padre ? `<a href="#orto/${padre.id}">← ${esc(nomeAiuola(padre))} (tutte le parti)</a>` : `<a href="#orto">← Tutte le aiuole</a>`}</p>
     <div class="riga" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
