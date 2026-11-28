@@ -2945,6 +2945,12 @@ function vistaAiuola(a) {
     <p>${padre ? `<a href="#orto/${padre.id}">← ${esc(nomeAiuola(padre))} (tutte le parti)</a>` : `<a href="#orto">← Tutte le aiuole</a>`}</p>
     <div class="riga" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
       <h2>${iconaAiuola(a)} ${esc(nomeAiuola(a))}</h2>${a.semenzaio ? "" : htmlSelettoreAnno()}</div>
+    ${padre ? `<section class="carta"><p style="margin-top:0">✂️ È una parte di <b>${esc(nomeAiuola(padre))}</b>${padre.copertura === "serra" ? " (in serra)" : ""}. Passa a un'altra parte:</p>
+      <div class="scelta-orto" style="margin:0 0 8px">${partiDi(padre).map((b) => `<a class="chip${b.id === a.id ? " attiva" : ""}" href="#orto/${b.id}">${esc(b.parte || "")}${b.nome ? " · " + esc(b.nome) : ""}</a>`).join("")}</div>
+      <div class="riga-bottoni" style="margin-bottom:0">
+        <button class="secondario" data-modifica-padre="${padre.id}">✏️ Modifica ${esc(nomeAiuola(padre).split(" (")[0])} (serra, porta, misure, file)</button>
+        <a class="bottone secondario" href="#orto/${padre.id}">✂️ Tutte le parti</a>
+      </div></section>` : ""}
     ${misureAiuola(aA) || tipoAiuola(aA) ? `<p class="tenue">${esc([misureAiuola(aA), tipoAiuola(aA)].filter(Boolean).join(" · "))}</p>` : ""}
     ${a.note ? `<p>${esc(a.note)}</p>` : ""}
     ${PER_ID[a.fissa] ? `<div class="bene">${consiglioFissa(a)}</div>` : ""}
@@ -3788,6 +3794,7 @@ function collega(root) {
   const su = (sel, fn) => root.querySelectorAll(sel).forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); fn(b, e); }));
   const imp = (id) => S.impianti.find((i) => i.id === id);
   su("[data-ortaggio]", (b) => schedaOrtaggio(b.dataset.ortaggio));
+  su("[data-modifica-padre]", (b) => moduloAiuola(aiuola(b.dataset.modificaPadre)));
   su("[data-vasi]", (b) => {
     const o = PER_ID[b.dataset.vasi];
     S.eventi.push({ id: nuovoId(), tipo: "lavoro", data: aISO(oggi()), aiuolaId: b.dataset.aiuola, impiantoId: "", kg: null, vasi: b.dataset.vasi,

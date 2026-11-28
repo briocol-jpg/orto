@@ -21,6 +21,7 @@ const GUIDA = [
     "Le misure dell'aiuola sono cambiate? In ✏️ Modifica aiuola scrivi quelle nuove e scegli <b>da quando valgono</b>: negli anni prima l'aiuola si disegna con quelle vecchie (scegli «da sempre» se correggi solo un errore).",
     "Aiuole su più file, una davanti all'altra? In ✏️ Modifica aiuola scegli <b>In quale fila sta</b> (dietro = verso il fondo, davanti = verso di te) e scrivi a quanti metri dal bordo sinistro comincia.",
     "Nella stessa aiuola (o sotto la stessa serra) due ortaggi con distanze diverse, come aglio a 21 per fila e cipolle a 14? Apri l'aiuola e tocca <b>✂️ Dividi in parti</b>: per ogni parte scrivi nome, larghezza e scacchiera. Le colture che c'erano vanno nella parte che scegli. Sulla mappa resta un'aiuola sola, con una serra e una porta; le parti si chiamano 5a, 5b…",
+    "Toccando un'aiuola divisa sulla mappa si apre la parte toccata: in alto c'è il riquadro ✂️ con le altre parti, <b>✏️ Modifica aiuola</b> (serra, porta, misure dell'aiuola intera) e <b>Tutte le parti</b>.",
     "Qualche quadretto non c'è davvero (vasi a piramide)? Sotto la scacchiera tocca <b>✕ Caselle che non esistono</b>.",
     "Ogni quadretto è un vaso? In ✏️ Modifica aiuola in <b>🏺 Le caselle sono vasi?</b> scegli tondi, quadrati o rettangolari e scrivi le misure di un vaso: sulla mappa vedi i vasi a piramide, e la storia dell'aiuola resta.",
     "Un'aiuola dove metti sempre la stessa pianta (la zucca sul tetto)? In ✏️ Modifica aiuola scegli <b>Sempre lo stesso ortaggio</b> 📌.",
