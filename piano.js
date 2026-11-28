@@ -938,7 +938,7 @@ function chiudiColtureFinite() {
   if (!confirm(`Segno come finite ${aperte.length} colture, con la data di fine stimata. Restano nella storia delle aiuole.`)) return;
   for (const i of aperte) {
     i.finito = true;
-    i.dataFine = aISO(fineImpianto(i));
+    i.dataFine = aISO(fineImpianto(i) < oggi() ? fineImpianto(i) : oggi()); // mai nel futuro
     i.esito = i.esito || "raccolto";
   }
   salva_e_ridisegna();

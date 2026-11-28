@@ -150,6 +150,7 @@ let S = carica();
 
 function salva() {
   allineaParti(S.aiuole);
+  sistemaFiniFuture();
   timbraScacchiere();
   try {
     localStorage.setItem(CHIAVE, JSON.stringify(S));
@@ -606,6 +607,12 @@ function timbraScacchiere() {
     i.griglia = grigliaAiuola(a);
     if (a.celleMancanti?.length) i.grigliaManca = [...a.celleMancanti];
   }
+}
+// Coltura segnata finita con una data di fine futura: è ancora nell'orto fino a
+// quel giorno. Resta in corso con i.dataFine = fine prevista (fineImpianto la usa).
+function sistemaFiniFuture() {
+  const oggiISO = aISO(oggi());
+  for (const i of S.impianti) if (i.finito && i.dataFine > oggiISO) { i.finito = false; delete i.esito; }
 }
 // Prima di cambiare la scacchiera di un'aiuola: le colture tengono la loro.
 function cambiaScacchiera() { timbraScacchiere(); }
@@ -1437,7 +1444,9 @@ function moduloImpianto({ aiuolaId, ortaggioId, impianto, celle, griglia } = {})
       { id: "varieta", etichetta: "Varietà (facoltativo)", valore: i?.varieta },
       { id: "quantita", etichetta: "Quante piante / file (facoltativo)", valore: i?.quantita },
       { id: "note", etichetta: "Note", tipo: "textarea", valore: i?.note },
-      ...(i ? [{ id: "finito", etichetta: "Coltura finita (non più nell'orto)", tipo: "check", valore: i.finito }] : []),
+      ...(i ? [{ id: "finito", etichetta: "Coltura finita (non più nell'orto)", tipo: "check", valore: i.finito },
+        { id: "dataFine", etichetta: "Data di fine", tipo: "date", valore: i.dataFine || (i.finito ? aISO(oggi()) : "") },
+        { id: "esito", etichetta: "Com'è andata", tipo: "select", opzioni: [["raccolto", "Raccolta finita"], ["fallito", "Non è venuta / malattia"], ["trapiantato", "Trapiantata (semenzaio)"], ["altro", "Altro"]], valore: i.esito || "raccolto", nascosto: !i.finito }] : []),
     ],
     elimina: i ? () => eliminaImpianto(i) : null,
     aggiorna: (v, form) => {
@@ -1468,6 +1477,14 @@ function moduloImpianto({ aiuolaId, ortaggioId, impianto, celle, griglia } = {})
         proposta = `<div class="avviso">📅 Per ${esc(PER_ID[v.ortaggioId].nome.toLowerCase())} il calendario non prevede ${esc(MODI[modoOra].toLowerCase())}: prova un altro "Come".</div>`;
       }
       const v2 = { ...v, data: form.elements.data.value };
+      // Coltura finita: data di fine e com'è andata.
+      // In corso: la data di fine è quella prevista (facoltativa); finita con una data futura = in corso fino ad allora.
+      const wEsito = form.querySelector("#w_esito");
+      if (wEsito) wEsito.hidden = !v.finito || v.dataFine > aISO(oggi());
+      const lf = form.querySelector("label[for=m_dataFine]");
+      if (lf) lf.textContent = v.finito ? "Data di fine" : "Fine prevista (facoltativa: quando pensi di togliere le piante)";
+      const fineSbagliata = v.dataFine && v.dataFine < v2.data;
+      const fineFutura = v.finito && v.dataFine > aISO(oggi());
       // Cambiata aiuola: scacchiera e pacciamatura proposte sono le sue.
       if (v2.aiuolaId !== aiuolaGriglia) {
         aiuolaGriglia = v2.aiuolaId;
@@ -1482,7 +1499,10 @@ function moduloImpianto({ aiuolaId, ortaggioId, impianto, celle, griglia } = {})
       // Avvisi sui vicini: caselle riportate sulla scacchiera dell'aiuola.
       const scelte = form.elements.celle.value.split(",").filter(Boolean);
       const celleScelte = gScelta && scelte.length ? celleSu({ celle: scelte, griglia: gScelta, aiuolaId: v2.aiuolaId }, grigliaAiuola(aiuola(v2.aiuolaId))) : scelte;
-      return aggiornaNuovaAiuola(v2, form) + avvisoCelle + proposta + htmlAvvisi(v2.aiuolaId, v2.ortaggioId, v2.data, i?.id, celleScelte, protezione)
+      return aggiornaNuovaAiuola(v2, form)
+        + (fineSbagliata ? `<div class="avviso">La data di fine viene prima della semina o del trapianto.</div>` : "")
+        + (fineFutura ? `<div class="bene piccolo">📅 La data di fine è nel futuro: la coltura resta <b>in corso</b> fino al ${fmtAnno(daISO(v.dataFine))}, poi l'app ti ricorda di chiuderla.</div>` : "")
+        + avvisoCelle + proposta + htmlAvvisi(v2.aiuolaId, v2.ortaggioId, v2.data, i?.id, celleScelte, protezione)
         + (CONSIGLI_PROTEZIONE[protezione] ? `<div class="bene piccolo">${CONSIGLI_PROTEZIONE[protezione]}</div>` : "")
         + (v2.ortaggioId && !v.finito && !aiuola(v2.aiuolaId)?.semenzaio && testoIntercalari(v2.ortaggioId, v2.data) ? `<div class="bene piccolo">${testoIntercalari(v2.ortaggioId, v2.data)}</div>` : "");
     },
@@ -1505,7 +1525,12 @@ function moduloImpianto({ aiuolaId, ortaggioId, impianto, celle, griglia } = {})
       if (aiuola(v.aiuolaId)?.semenzaio) { v.modo = "sem"; v.protezione = ""; }
       if (i) {
         // Riaperta: non è più finita, via esito e data di fine.
-        if (i.finito && !v.finito) { delete i.esito; delete i.dataFine; }
+        if (v.finito) { v.dataFine = v.dataFine || aISO(oggi()); v.esito = v.esito || "raccolto"; }
+        if (!v.finito || v.dataFine > aISO(oggi())) {
+          // In corso: la data di fine, se c'è, è quella prevista; riaperta con la data di fine passata = senza.
+          v.finito = false; delete v.esito; delete i.esito;
+          if (!v.dataFine || (i.finito && v.dataFine <= aISO(oggi()))) { delete v.dataFine; delete i.dataFine; }
+        }
         Object.assign(i, v);
       } else S.impianti.push({ id: nuovoId(), finito: false, ...v });
     },
@@ -1697,7 +1722,8 @@ function chiudiImpianto(i) {
       { id: "commento", etichetta: "Commento per l'anno prossimo", tipo: "textarea", valore: i.commento },
     ],
     testoSalva: "Chiudi coltura",
-    salva: (v) => { Object.assign(i, v, { finito: true }); },
+    // Data di fine futura: la coltura resta in corso fino a quel giorno (fine prevista).
+    salva: (v) => { Object.assign(i, v, { finito: v.dataFine <= aISO(oggi()) }); if (!i.finito) delete i.esito; },
   });
 }
 
@@ -3037,7 +3063,7 @@ function lavoriAnno(anno) {
       if (i.dataFine && nell(daISO(i.dataFine))) voci.push({ data: daISO(i.dataFine), ico: "🏁", titolo: `Fine coltura · ${nome(o)}${i.esito === "fallito" ? " ✗" : ""}`, dove: i.aiuolaId, stato: "fatto", imp: i.id });
     } else if (!PERENNI.has(i.ortaggioId)) {
       const f = fineImpianto(i);
-      if (nell(f)) voci.push({ data: f, ico: "🏁", titolo: `Fine prevista · ${nome(o)}`, testo: "Togli le piante e segna «Fine coltura»: l'aiuola si libera per la prossima.", dove: i.aiuolaId, stato: "previsto", imp: i.id });
+      if (nell(f)) voci.push({ data: f, ico: "🏁", titolo: `Fine prevista · ${nome(o)}`, testo: "Togli le piante e segna «Fine coltura»: l'aiuola si libera per la prossima.", dove: i.aiuolaId, stato: f <= ora ? (giorniTra(f, ora) <= 30 ? "dafare" : "previsto") : i.dataFine ? "programma" : "previsto", imp: i.id });
     }
   }
   // Preparare le aiuole: 2–3 settimane prima delle colture dell'anno (quelle a meno
@@ -3721,6 +3747,7 @@ window.addEventListener("resize", () => {
 });
 
 function disegna() {
+  sistemaFiniFuture();
   timbraScacchiere();
   const { vista, param } = rotta();
   const app = el("app");
