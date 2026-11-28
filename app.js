@@ -3123,10 +3123,14 @@ function vistaLavori() {
   const anno = annoLavori && anni.includes(annoLavori) ? annoLavori : String(oggi().getFullYear());
   const su = ordineDiario !== "giu";
   const tutte = lavoriAnno(anno).sort((x, y) => (su ? 1 : -1) * (x.data - y.data));
-  const voci = nascondiFatti ? tutte.filter((v) => v.stato !== "fatto") : tutte;
+  // Solo da fare: quelli di adesso (⏰) e quelli che devono ancora venire; i passati non segnati non contano più.
+  const oggi0 = piuGiorni(oggi(), -1);
+  const voci = nascondiFatti ? tutte.filter((v) => v.stato === "dafare" || (v.stato !== "fatto" && v.data > oggi0)) : tutte;
   const STATI = { fatto: ["chip-fatto", "✅ fatto"], programma: ["chip-futuro", "🔔 in programma"], previsto: ["chip-previsto", "📐 previsto"], dafare: ["chip-dafare", "⏰ da fare adesso"] };
   // Tutti i mesi, anche senza lavori segnati: restano i lavori generali del mese.
-  const mesi = [...Array(12).keys()];
+  // Con «solo da fare» i mesi già passati senza niente da fare spariscono.
+  const meseOra = oggi().getFullYear() * 12 + oggi().getMonth();
+  const mesi = [...Array(12).keys()].filter((m) => !nascondiFatti || Number(anno) * 12 + m >= meseOra || voci.some((v) => v.data.getMonth() === m && v.data.getFullYear() === Number(anno)));
   if (!su) mesi.reverse();
   const html = mesi.map((m) => `<section class="carta"><h3 style="margin-top:0">${MESI_LUNGHI[m][0].toUpperCase() + MESI_LUNGHI[m].slice(1)} ${anno}</h3>
     <p class="tenue piccolo">${esc(LAVORI_MESE[m])}</p>
