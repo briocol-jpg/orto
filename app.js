@@ -1488,6 +1488,7 @@ function moduloImpianto({ aiuolaId, ortaggioId, impianto, celle, griglia } = {})
       { id: "grigliaColonne", etichetta: "… e colonne 1, 2, 3… (da sinistra a destra; una coltura per fila: 1 riga e tante colonne quante file)", tipo: "number", passo: "1", valore: gAllora.colonne, nascosto: true },
       campoCelle(i?.celle ?? celle),
       { id: "modo", etichetta: "Come", tipo: "select", opzioni: Object.entries(MODI).filter(([k]) => k !== "acq"), valore: i?.modo ?? modoPredefinito(ultimoOrtaggio, aiuolaIniziale) },
+      { id: "spaglio", etichetta: "🌾 A spaglio: seme sparso su tutta la superficie (non in file)", tipo: "check", valore: !!i?.spaglio, nascosto: (i?.modo ?? "") !== "dir" },
       { id: "protezione", etichetta: "Protezione all'inizio", tipo: "select", opzioni: Object.entries(PROTEZIONI), valore: i?.protezione ?? "" },
       { id: "data", etichetta: "Data", tipo: "date", valore: i?.data ?? aISO(oggi()), richiesto: true },
       { id: "varieta", etichetta: "Varietà (facoltativo)", valore: i?.varieta },
@@ -1510,6 +1511,7 @@ function moduloImpianto({ aiuolaId, ortaggioId, impianto, celle, griglia } = {})
       }
       let proposta = "";
       const modoOra = form.elements.modo.value;
+      form.querySelector("#w_spaglio").hidden = modoOra !== "dir" || Boolean(aiuola(v.aiuolaId)?.semenzaio);
       const protezione = aiuola(v.aiuolaId)?.semenzaio ? "" : v.protezione;
       form.querySelector("#w_protezione").hidden = Boolean(aiuola(v.aiuolaId)?.semenzaio);
       const utile = v.ortaggioId ? primaDataUtile(v.ortaggioId, modoOra, v.aiuolaId, protezione) : null;
@@ -1575,6 +1577,7 @@ function moduloImpianto({ aiuolaId, ortaggioId, impianto, celle, griglia } = {})
         if (i) { delete i.griglia; delete i.grigliaManca; }
       }
       if (aiuola(v.aiuolaId)?.semenzaio) { v.modo = "sem"; v.protezione = ""; }
+      v.spaglio = v.modo === "dir" && Boolean(v.spaglio);
       if (i) {
         // Riaperta: non è più finita, via esito e data di fine.
         if (v.finito) { v.dataFine = v.dataFine || aISO(oggi()); v.esito = v.esito || "raccolto"; }
@@ -2610,7 +2613,13 @@ function htmlPianta(soloZona, perScelta = false) {
         const righe = Math.max(0, Math.floor((h - fs * (dove === "parte" ? 1.4 : 0.6)) / e));
         const tutte = attivi.map((i) => PER_ID[i.ortaggioId]);
         const posti = perRiga * righe;
-        const emoji = tutte.length > posti ? [...tutte.slice(0, Math.max(0, posti - 1)), `+${tutte.length - Math.max(0, posti - 1)}`] : tutte;
+        let emoji = tutte.length > posti ? [...tutte.slice(0, Math.max(0, posti - 1)), `+${tutte.length - Math.max(0, posti - 1)}`] : tutte;
+        // A spaglio (senza scacchiera): le altre colture, poi tutto lo spazio rimasto pieno di icone.
+        const sparse = a.vaso ? [] : attivi.filter((i) => i.spaglio).map((i) => PER_ID[i.ortaggioId]);
+        if (sparse.length && tutte.length <= posti) {
+          emoji = attivi.filter((i) => !i.spaglio).map((i) => PER_ID[i.ortaggioId]);
+          for (let k = 0; emoji.length < posti; k++) emoji.push(sparse[k % sparse.length]);
+        }
         const cx = x + w / 2;
         const vista = grigliaVista(a);
         const griglia = !a.capanno && !a.semenzaio && vista.g.righe * vista.g.colonne > 1;
@@ -2658,8 +2667,18 @@ function htmlPianta(soloZona, perScelta = false) {
           // lunga in verticale si riempie di icone; una larga e bassa (tante righe) ha
           // un'icona sola, così 12 righe × 4 colonne si vedono come 4 file.
           const lunga = fila || (!vasi && ch >= 2 * cw);
-          const inCella = (r, c, orti) => {
+          const inCella = (r, c, orti, spaglio) => {
             const mx = xCella(r, c), my = y + (r + 0.5) * ch;
+            // A spaglio: tutta la casella piena di icone (a righe sfalsate, come il seme sparso).
+            if (spaglio && !vasi) {
+              const passo = dim * 1.1, nc = Math.max(1, Math.floor(cw / passo)), nr = Math.max(1, Math.floor(ch / passo));
+              let h = "", k = 0;
+              for (let rr = 0; rr < nr; rr++) for (let cc = 0; cc < nc; cc++) {
+                const sx = (cc + 0.5 + (rr % 2 && nc > 1 ? 0.5 : 0)) * (cw / (nc + (nc > 1 ? 0.5 : 0))) - cw / 2, sy = (rr + 0.5) * (ch / nr) - ch / 2;
+                h += iconaPianta(mx + sx, my + sy, orti[k++ % orti.length], dim);
+              }
+              return h;
+            }
             if (!lunga) return iconaPianta(mx, my, orti[0], dim);
             const verticale = true;
             const lungo = verticale ? ch : cw, passo = dim * 1.15;
@@ -2675,11 +2694,14 @@ function htmlPianta(soloZona, perScelta = false) {
           for (let r = 0; r < g.righe; r++) for (let c = 0; c < g.colonne; c++) {
             const n = nomeCella(r, c);
             if (manca.has(n)) continue;
-            if (occ[n]) testi += inCella(r, c, [...new Set(occ[n].map((i) => i.ortaggioId))].map((id) => PER_ID[id]));
+            if (occ[n]) testi += inCella(r, c, [...new Set(occ[n].map((i) => i.ortaggioId))].map((id) => PER_ID[id]), occ[n].some((i) => i.spaglio));
             else libere.push([r, c]);
           }
-          // Colture su tutta l'aiuola: nelle caselle libere.
-          coltureDi(a.id).filter((i) => !i.celle?.length).forEach((i, k) => {
+          // Colture su tutta l'aiuola: nelle caselle libere (a spaglio: in tutte).
+          const intere = coltureDi(a.id).filter((i) => !i.celle?.length);
+          const sparse = intere.filter((i) => i.spaglio);
+          if (sparse.length) for (const [r, c] of libere) testi += inCella(r, c, sparse.map((i) => PER_ID[i.ortaggioId]), true);
+          else intere.forEach((i, k) => {
             if (!libere[k]) return;
             const [r, c] = libere[k];
             testi += inCella(r, c, [PER_ID[i.ortaggioId]]);
@@ -2931,7 +2953,7 @@ function vistaAiuola(a) {
     const avv = htmlAvvisi(a.id, i.ortaggioId, i.data, i.id, i.celle, i.protezione).replace(/<div class="avviso">📅[^<]*<\/div>/, "");
     return `<li>
       <div><b>${icona(o)} ${esc(o.nome)}</b>${i.varieta ? ` <span class="tenue">${esc(i.varieta)}</span>` : ""}${i.celle?.length ? ` · <b>${esc(testoCelle(i))}</b>` : ""}${PROTEZIONE_BREVE[i.protezione] ? ` · ${PROTEZIONE_BREVE[i.protezione]}` : ""}</div>
-      <div class="tenue piccolo">${i.modo === "acq" ? "🛒 " : ""}${esc(MODI[i.modo] ?? "")} il ${fmt(daISO(i.data))}${i.modo === "acq" ? (testoAcquisto(i) ? " · " + esc(testoAcquisto(i)) : "") : i.quantita ? " · " + esc(i.quantita) : ""}${stime ? " · previsti: " + stime : ""}</div>
+      <div class="tenue piccolo">${i.modo === "acq" ? "🛒 " : ""}${esc(MODI[i.modo] ?? "")}${i.spaglio ? " a spaglio" : ""} il ${fmt(daISO(i.data))}${i.modo === "acq" ? (testoAcquisto(i) ? " · " + esc(testoAcquisto(i)) : "") : i.quantita ? " · " + esc(i.quantita) : ""}${stime ? " · previsti: " + stime : ""}</div>
       ${a.semenzaio && Number(i.trapiantate) > 0 ? `<div class="bene piccolo">🚜 Trapiantate ${i.trapiantate}${piantineRimaste(i) != null ? `, nel semenzaio ne restano <b>${piantineRimaste(i)}</b>` : ""}.</div>` : ""}
       ${i.note ? `<div class="piccolo">${esc(i.note)}</div>` : ""}
       ${avv}
@@ -3076,7 +3098,7 @@ function vistaDiario() {
   const voci = [
     ...S.impianti.filter((i) => i.data.startsWith(anno)).map((i) => ({
       data: i.data,
-      html: `<li><div class="riga"><span><b>${i.modo === "acq" ? "🛒" : "🌱"} ${esc(MODI[i.modo] ?? "")}</b> · ${nomeOrtaggio(i.ortaggioId)}${i.varieta ? ` (${esc(i.varieta)})` : ""}
+      html: `<li><div class="riga"><span><b>${i.modo === "acq" ? "🛒" : "🌱"} ${esc(MODI[i.modo] ?? "")}${i.spaglio ? " a spaglio" : ""}</b> · ${nomeOrtaggio(i.ortaggioId)}${i.varieta ? ` (${esc(i.varieta)})` : ""}
         ${daISO(i.data) > oggi() ? ` <span class="chip-futuro">🔔 in programma</span>` : ""}
         <br><span class="tenue piccolo">${fmt(daISO(i.data))} ${i.data.slice(0, 4)} · ${esc(nomeAiuolaId(i.aiuolaId))}${i.finito ? " · finita" : ""}</span></span>
         <button class="piccolo secondario" data-modifica-imp="${i.id}">✏️ Modifica</button></div></li>`,

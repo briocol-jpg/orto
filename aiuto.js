@@ -39,6 +39,7 @@ const GUIDA = [
   { ico: "🌱", titolo: "Seminare e piantare", righe: [
     "Apri l'aiuola e tocca <b>＋ Nuova coltura</b>, oppure tocca un quadretto vuoto della scacchiera.",
     "Scegli l'ortaggio: l'app ti dice la <b>prima data utile</b>.",
+    "Semini <b>a spaglio</b> (seme sparso, non in file: rucola, lattughino, valerianella…)? Con «Semina a terra» spunta <b>🌾 A spaglio</b>: sulla mappa le caselle scelte (o tutta l'aiuola, o la parte) si riempiono di icone.",
     "Copri con il <b>tessuto non tessuto</b>? Scegli 🧣 in <b>Protezione all'inizio</b>: puoi seminare circa 2 settimane prima. Con una <b>⛺ miniserra</b> sugli archetti scegli se è <b>in TNT</b> (circa 2 settimane, non va mai aperta) o <b>in PVC trasparente</b> (circa 3 settimane): in ☀️ Oggi l'app ti ricorda di aprirla nelle giornate di sole e di annaffiare, perché la pioggia non entra.",
     "Semi in casa o in vasetti? Mettili nel 🪴 <b>Semenzaio</b> con <b>＋ Nuova semina</b>. Quando sono grandi tocca <b>Trapianta</b> e tocca l'aiuola sulla <b>🗺️ mappa</b>: vedi cosa c'è già dentro, quella scelta diventa gialla.",
     "Piantine comprate al vivaio? Nel 🪴 Semenzaio tocca <b>🛒 Piantine comprate</b>: vasetti, piantine per vasetto, prezzo, marca, negozio. Poi <b>Trapianta</b>. Nel 📓 Diario vedi quante ne hai comprate e quanto hai speso.",
