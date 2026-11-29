@@ -255,9 +255,35 @@ function aiuola(id) { return S.aiuole.find((a) => a.id === id); }
 // Parti di un'aiuola divisa in un anno (predefinito: quest'anno; "tutte" = tutte).
 // Una parte esiste dal b.dal al b.fino (anni, facoltativi): quando la togli o
 // rifai la divisione resta nella storia degli anni in cui c'era.
-function parteValida(b, anno) { const y = String(anno); return (!b.dal || b.dal <= y) && (!b.fino || b.fino >= y); }
-function partiDi(a, anno = oggi().getFullYear()) {
-  return a ? S.aiuole.filter((x) => x.dentro === a.id && (anno === "tutte" || parteValida(x, anno))).sort((p, q) => (p.parte || "").localeCompare(q.parte || "")) : [];
+// dal/fino sono date ("2027-07-01"); le vecchie con il solo anno valgono dal 1° gennaio / fino al 31 dicembre.
+const inizioParte = (b) => !b.dal ? "" : b.dal.length === 4 ? `${b.dal}-01-01` : b.dal;
+const fineParte = (b) => !b.fino ? "9999" : b.fino.length === 4 ? `${b.fino}-12-31` : b.fino;
+// quando: una data (c'è quel giorno) o un anno (c'è almeno un giorno di quell'anno).
+function parteValida(b, quando) {
+  const q = String(quando);
+  return q.length === 10 ? inizioParte(b) <= q && fineParte(b) >= q : inizioParte(b) <= `${q}-12-31` && fineParte(b) >= `${q}-01-01`;
+}
+// Parti in un giorno (predefinito: oggi), "tutte", o in un anno: la divisione
+// rimasta più mesi quell'anno (es. parti per le colture estive e altre per
+// quelle autunnali: si vede quella più lunga; a pari merito la più recente).
+function testoPeriodoParte(b) {
+  const f = (x) => x.length === 4 ? x : fmtAnno(daISO(x));
+  return [b.dal ? `dal ${f(b.dal)}` : "", b.fino ? `fino al ${f(b.fino)}` : ""].filter(Boolean).join(" ");
+}
+function partiDi(a, quando = aISO(oggi())) {
+  if (!a) return [];
+  const tutte = S.aiuole.filter((x) => x.dentro === a.id).sort((p, q) => (p.parte || "").localeCompare(q.parte || ""));
+  const q = String(quando);
+  if (q === "tutte") return tutte;
+  if (q.length === 10) return tutte.filter((b) => parteValida(b, q));
+  const conti = new Map();
+  for (let m = 1; m <= 12; m++) {
+    const set = tutte.filter((b) => parteValida(b, `${q}-${String(m).padStart(2, "0")}-15`)), k = set.map((b) => b.id).join(",");
+    conti.set(k, { set, n: (conti.get(k)?.n || 0) + 1 });
+  }
+  let meglio = [], n = -1;
+  for (const x of conti.values()) if (x.n >= n) { meglio = x.set; n = x.n; }
+  return meglio;
 }
 // Divisa per sempre: ha parti senza un anno di fine (allora non si coltiva l'aiuola intera).
 function divisaPerSempre(a) { return S.aiuole.some((x) => x.dentro === a?.id && !x.fino); }
@@ -1235,16 +1261,16 @@ function moduloParte(b, p) {
       { id: "righe", etichetta: "Scacchiera: righe a, b, c… (dal fondo verso di te)", tipo: "number", passo: "1", valore: grigliaAiuola(b).righe },
       { id: "colonne", etichetta: "Scacchiera: colonne 1, 2, 3… (da sinistra a destra)", tipo: "number", passo: "1", valore: grigliaAiuola(b).colonne },
       { id: "pacciamatura", etichetta: "Pacciamatura", tipo: "select", opzioni: Object.entries(PACCIAMATURE), valore: b?.pacciamatura ?? p.pacciamatura ?? "" },
-      { id: "dal", etichetta: "C'è dal (anno; vuoto = da sempre)", tipo: "number", passo: "1", valore: b?.dal || (b ? "" : annoPianta && annoPianta > String(oggi().getFullYear()) ? annoPianta : "") },
-      { id: "fino", etichetta: "C'è fino al (anno; vuoto = sempre). Dopo non c'è più, ma resta nella storia di quegli anni", tipo: "number", passo: "1", valore: b?.fino || "" },
+      { id: "dal", etichetta: "C'è dal giorno (vuoto = da sempre)", tipo: "date", valore: b ? (b.dal ? inizioParte(b) : "") : annoPianta && annoPianta > String(oggi().getFullYear()) ? `${annoPianta}-01-01` : "" },
+      { id: "fino", etichetta: "C'è fino al giorno (vuoto = sempre). Dopo non c'è più, ma resta nella storia di quel periodo (es. parti per le colture estive fino al 31 agosto, altre per quelle autunnali dal 1° settembre)", tipo: "date", valore: b?.fino ? fineParte(b) : "" },
       { id: "fissa", etichetta: "Sempre lo stesso ortaggio, ogni anno (non si ruota)", tipo: "select",
         opzioni: [["", "— no, si ruota —"], ...elencoOrtaggi().map((o) => [o.id, `${o.emoji} ${o.nome}`])], valore: b?.fissa ?? "" },
       { id: "note", etichetta: "Note", tipo: "textarea", valore: b?.note },
     ],
     extra: `<p class="tenue piccolo">Zona, numero, fila, serra e porta sono quelli di ${esc(nomeAiuola(p))}: si cambiano lì.</p>`,
     salva: (v) => {
-      const anno_ = (x) => (Number(x) > 1900 ? String(Math.round(Number(x))) : "");
-      const dati = { nome: v.nome, note: v.note, pacciamatura: v.pacciamatura, fissa: v.fissa, dal: anno_(v.dal), fino: anno_(v.fino), ...grigliaAiuola({ righe: v.righe, colonne: v.colonne }) };
+      const data_ = (x) => (/^\d{4}-\d{2}-\d{2}$/.test(x || "") ? x : "");
+      const dati = { nome: v.nome, note: v.note, pacciamatura: v.pacciamatura, fissa: v.fissa, dal: data_(v.dal), fino: data_(v.fino), ...grigliaAiuola({ righe: v.righe, colonne: v.colonne }) };
       dati[fondo ? "lunghezza" : "larghezza"] = numeroMisura(v.misura);
       if (b) {
         cambiaScacchiera(b, dati);
@@ -1509,7 +1535,7 @@ function moduloImpianto({ aiuolaId, ortaggioId, impianto, celle, griglia } = {})
       const fineSbagliata = v.dataFine && v.dataFine < v2.data;
       const fineFutura = v.finito && v.dataFine > aISO(oggi());
       const ap = aiuola(v2.aiuolaId);
-      const parteFuori = ap?.dentro && v2.data && !parteValida(ap, v2.data.slice(0, 4));
+      const parteFuori = ap?.dentro && v2.data && !parteValida(ap, v2.data);
       // Cambiata aiuola: scacchiera e pacciamatura proposte sono le sue.
       if (v2.aiuolaId !== aiuolaGriglia) {
         aiuolaGriglia = v2.aiuolaId;
@@ -1526,7 +1552,7 @@ function moduloImpianto({ aiuolaId, ortaggioId, impianto, celle, griglia } = {})
       const celleScelte = gScelta && scelte.length ? celleSu({ celle: scelte, griglia: gScelta, aiuolaId: v2.aiuolaId }, grigliaAiuola(aiuola(v2.aiuolaId))) : scelte;
       return aggiornaNuovaAiuola(v2, form)
         + (fineSbagliata ? `<div class="avviso">La data di fine viene prima della semina o del trapianto.</div>` : "")
-        + (parteFuori ? `<div class="avviso">✂️ Nel ${v2.data.slice(0, 4)} questa parte non c'è (${ap.dal ? `dal ${ap.dal} ` : ""}${ap.fino ? `fino al ${ap.fino}` : ""}): scegli l'aiuola intera o una parte di quell'anno.</div>` : "")
+        + (parteFuori ? `<div class="avviso">✂️ Il ${fmtAnno(daISO(v2.data))} questa parte non c'è (${esc(testoPeriodoParte(ap))}): scegli l'aiuola intera o una parte di quell'anno.</div>` : "")
         + (fineFutura ? `<div class="bene piccolo">📅 La data di fine è nel futuro: la coltura resta <b>in corso</b> fino al ${fmtAnno(daISO(v.dataFine))}, poi l'app ti ricorda di chiuderla.</div>` : "")
         + avvisoCelle + proposta + htmlAvvisi(v2.aiuolaId, v2.ortaggioId, v2.data, i?.id, celleScelte, protezione)
         + (CONSIGLI_PROTEZIONE[protezione] ? `<div class="bene piccolo">${CONSIGLI_PROTEZIONE[protezione]}</div>` : "")
@@ -2429,7 +2455,7 @@ function vistaOrto(idAiuola) {
     if (a.capanno) return `<a class="carta" href="#orto/${a.id}" style="display:block;color:inherit;text-decoration:none">
       <div class="riga" style="display:flex;justify-content:space-between;gap:8px"><b>${esc(nomeAiuola(a))}</b>
       <span class="tenue piccolo">${esc([misureAiuola(a), tipoAiuola(a)].filter(Boolean).join(" · "))}</span></div></a>`;
-    if (partiDi(a, annoPianta || oggi().getFullYear()).length) return `<a class="carta" href="#orto/${a.id}" style="display:block;color:inherit;text-decoration:none">
+    if (partiDi(a, annoPianta || aISO(oggi())).length) return `<a class="carta" href="#orto/${a.id}" style="display:block;color:inherit;text-decoration:none">
       <div class="riga" style="display:flex;justify-content:space-between;gap:8px"><b>${iconaAiuola(a)} ${esc(nomeAiuola(a))}</b>
       <span class="tenue piccolo">${esc([misureAiuola(a), tipoAiuola(a)].filter(Boolean).join(" · "))}</span></div></a>`;
     const attivi = annoPianta ? coltureAnno(a.id, annoPianta) : inCorso(a.id);
@@ -2570,7 +2596,7 @@ function htmlPianta(soloZona, perScelta = false) {
       // in fondo le ha sopra, quella davanti sotto, quelle in mezzo dentro l'aiuola.
       // Così tra le file resta solo il vialetto vero.
       const dove = doveScritte({ f, w, h });
-      const parti = partiDi(a, annoMisure).map(comeNellAnno);
+      const parti = partiDi(a, anno || aISO(oggi())).map(comeNellAnno);
       const problemi = !anno && [a, ...parti].some((b) => (b.capanno ? [] : coltureDi(b.id)).some((i) => avvisiRotazione(b.id, i.ortaggioId, i.data, i.id, i.celle).length
         || avvisiVicini(b.id, i.ortaggioId, i.id, i.celle).cattivi.length));
       const e = fs * 1.25; // lato di un'emoji
@@ -2625,13 +2651,17 @@ function htmlPianta(soloZona, perScelta = false) {
           const dim = Math.min(e * 0.85, Math.min(cw, ch) * 0.7);
           // Una casella lunga e stretta è una fila: icone in fila per tutta la
           // lunghezza (alternate se nella fila ci sono più colture); nei vasi una sola.
-          const lunga = !vasi && Math.max(cw, ch) >= 2 * Math.min(cw, ch);
+          // Una sola riga o una sola colonna: ogni colonna è una fila (dal fondo verso
+          // di te), quindi le icone vanno in verticale, in una fila sola per colonna.
+          const fila = !vasi && (g.righe === 1 || g.colonne === 1) && g.righe * g.colonne > 1;
+          const lunga = fila || (!vasi && Math.max(cw, ch) >= 2 * Math.min(cw, ch));
           const inCella = (r, c, orti) => {
             const mx = xCella(r, c), my = y + (r + 0.5) * ch;
             if (!lunga) return iconaPianta(mx, my, orti[0], dim);
-            const lungo = Math.max(cw, ch), passo = dim * 1.15;
+            const verticale = fila || ch > cw;
+            const lungo = verticale ? ch : cw, passo = dim * 1.15;
             const quante = Math.max(1, Math.min(60, Math.floor(lungo / passo)));
-            const verticale = ch > cw, spazio = lungo / quante;
+            const spazio = lungo / quante;
             let h = "";
             for (let k = 0; k < quante; k++) {
               const d = -lungo / 2 + spazio * (k + 0.5);
@@ -2929,10 +2959,10 @@ function vistaAiuola(a) {
     `<p style="margin-bottom:2px"><b>${anno}:</b> ${l.map((i) => `<button type="button" class="voce-storico" data-modifica-imp="${i.id}" title="Tocca per modificare o eliminare">${nomeOrtaggio(i.ortaggioId)}${i.aiuolaId !== a.id ? ` <span class="tenue">(parte ${esc(aiuola(i.aiuolaId)?.parte || "")})</span>` : ""}${i.esito === "fallito" ? " ✗" : ""}</button> <button type="button" class="chip piccolo" data-storico="${i.id}" title="Cosa mettere dopo e vicini">🔄 dopo e vicini</button>${i.commento ? ` <span class="tenue">(${esc(i.commento)})</span>` : ""}`).join(", ")}</p>${htmlComEra(a, l)}`).join("") + `<p class="tenue piccolo">Tocca un ortaggio per modificarlo o eliminarlo; tocca <b>🔄 dopo e vicini</b> per vedere cosa mettere dopo lì e i suoi vicini.</p>`
     : `<p class="tenue">Ancora niente: qui comparirà cosa hai coltivato negli anni passati.</p>`;
 
-  const annoParti = anno || String(oggi().getFullYear());
+  const annoParti = anno || aISO(oggi());
   const parti = partiDi(a, annoParti);
   const altreParti = partiDi(a, "tutte").filter((b) => !parti.includes(b));
-  const htmlAltreParti = altreParti.length ? `<p class="tenue piccolo">Parti di altri anni: ${altreParti.map((b) => `<a href="#orto/${b.id}">${esc(b.parte || "")}${b.nome ? " · " + esc(b.nome) : ""}</a> (${b.dal ? `dal ${b.dal}` : ""}${b.dal && b.fino ? " " : ""}${b.fino ? `fino al ${b.fino}` : ""})`).join(", ")}.</p>` : "";
+  const htmlAltreParti = altreParti.length ? `<p class="tenue piccolo">Parti di altri periodi: ${altreParti.map((b) => `<a href="#orto/${b.id}">${esc(b.parte || "")}${b.nome ? " · " + esc(b.nome) : ""}</a> (${esc(testoPeriodoParte(b))})`).join(", ")}.</p>` : "";
   if (parti.length) return `<p><a href="#orto">← Tutte le aiuole</a></p>
     <div class="riga" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
       <h2>${iconaAiuola(a)} ${esc(nomeAiuola(a))}</h2>${htmlSelettoreAnno()}</div>
@@ -2967,14 +2997,14 @@ function vistaAiuola(a) {
     <div class="riga" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
       <h2>${iconaAiuola(a)} ${esc(nomeAiuola(a))}</h2>${a.semenzaio ? "" : htmlSelettoreAnno()}</div>
     ${padre ? `<section class="carta"><p style="margin-top:0">✂️ È una parte di <b>${esc(nomeAiuola(padre))}</b>${padre.copertura === "serra" ? " (in serra)" : ""}. Passa a un'altra parte:</p>
-      <div class="scelta-orto" style="margin:0 0 8px">${partiDi(padre, anno || oggi().getFullYear()).map((b) => `<a class="chip${b.id === a.id ? " attiva" : ""}" href="#orto/${b.id}">${esc(b.parte || "")}${b.nome ? " · " + esc(b.nome) : ""}</a>`).join("")}</div>
+      <div class="scelta-orto" style="margin:0 0 8px">${partiDi(padre, anno || aISO(oggi())).map((b) => `<a class="chip${b.id === a.id ? " attiva" : ""}" href="#orto/${b.id}">${esc(b.parte || "")}${b.nome ? " · " + esc(b.nome) : ""}</a>`).join("")}</div>
       <div class="riga-bottoni" style="margin-bottom:0">
         <button class="secondario" data-modifica-padre="${padre.id}">✏️ Modifica ${esc(nomeAiuola(padre).split(" (")[0])} (serra, porta, misure, file)</button>
         <a class="bottone secondario" href="#orto/${padre.id}">✂️ Tutte le parti</a>
       </div></section>` : ""}
     ${misureAiuola(aA) || tipoAiuola(aA) ? `<p class="tenue">${esc([misureAiuola(aA), tipoAiuola(aA)].filter(Boolean).join(" · "))}</p>` : ""}
     ${a.note ? `<p>${esc(a.note)}</p>` : ""}
-    ${!padre && altreParti.length ? `<section class="carta"><p style="margin-top:0">✂️ Nel ${annoParti} questa aiuola non è divisa (oppure è intera).</p>${htmlAltreParti}</section>` : ""}
+    ${!padre && altreParti.length ? `<section class="carta"><p style="margin-top:0">✂️ ${anno ? `Nel ${anno}` : "Adesso"} questa aiuola non è divisa.</p>${htmlAltreParti}</section>` : ""}
     ${PER_ID[a.fissa] ? `<div class="bene">${consiglioFissa(a)}</div>` : ""}
     ${a.semenzaio ? "" : malattieTerreno(a.id, null, aISO(oggi())).map((e) => `<div class="pericolo">${esc(testoMalattia(e))}</div>`).join("")}
     ${a.semenzaio ? `<p class="tenue piccolo">Qui segni le semine al riparo (in casa, in serra, in vasetti). Quando le piantine sono pronte premi «Trapianta» e scegli l'aiuola.</p>` : ""}
@@ -3872,8 +3902,9 @@ function collega(root) {
       const padre = padreDi(a);
       // Parte con una storia: meglio toglierla dagli anni prossimi (resta in quelli passati).
       if (padre && n) {
-        const ultimo = String(Math.max(oggi().getFullYear(), ...S.impianti.filter((i) => i.aiuolaId === a.id).map((i) => Number(i.data.slice(0, 4)))));
-        if (confirm(`La parte «${nomeAiuola(a)}» ha ${n} colture nella sua storia.\nOK = la tolgo dal ${Number(ultimo) + 1} in poi: resta com'era fino al ${ultimo} (consigliato).\nAnnulla = scegli se cancellarla del tutto.`)) {
+        // Fino a oggi, o fino alla fine dell'ultima coltura se è ancora lì.
+        const ultimo = [aISO(oggi()), ...S.impianti.filter((i) => i.aiuolaId === a.id).map((i) => i.finito ? i.dataFine || i.data : aISO(fineImpianto(i)))].sort().pop();
+        if (confirm(`La parte «${nomeAiuola(a)}» ha ${n} colture nella sua storia.\nOK = la tolgo dopo il ${fmtAnno(daISO(ultimo))}: resta com'era fino ad allora (consigliato).\nAnnulla = scegli se cancellarla del tutto.`)) {
           a.fino = ultimo;
           salva();
           location.hash = `#orto/${padre.id}`;
