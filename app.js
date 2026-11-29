@@ -2660,13 +2660,15 @@ function htmlPianta(soloZona, perScelta = false) {
           const dim = Math.min(e * 0.85, Math.min(cw, ch) * 0.7);
           // Una casella lunga e stretta è una fila: icone in fila per tutta la
           // lunghezza (alternate se nella fila ci sono più colture); nei vasi una sola.
-          // Una sola riga o una sola colonna: ogni colonna è una fila (dal fondo verso
-          // di te), quindi le icone vanno in verticale, in una fila sola per colonna.
+          // Le file vanno lungo il lato lungo dell'aiuola (o della parte): dal fondo
+          // verso di te se è più lunga che larga, da sinistra a destra se è larga.
+          // Una sola riga o una sola colonna: ogni casella è un pezzo di fila, piena di
+          // icone in quel verso (1 × 20 in un'aiuola larga = una riga sola al centro;
+          // 1 × 6 in un'aiuola lunga = 6 file). Le altre caselle si riempiono solo se
+          // sono lunghe in quel verso; se no un'icona sola (12 × 4 = 4 file).
+          const lungoVerticale = h >= w;
           const fila = !vasi && (g.righe === 1 || g.colonne === 1) && g.righe * g.colonne > 1;
-          // Le file vanno sempre lungo le colonne (dal fondo verso di te): una casella
-          // lunga in verticale si riempie di icone; una larga e bassa (tante righe) ha
-          // un'icona sola, così 12 righe × 4 colonne si vedono come 4 file.
-          const lunga = fila || (!vasi && ch >= 2 * cw);
+          const lunga = fila || (!vasi && (lungoVerticale ? ch >= 2 * cw : cw >= 2 * ch));
           const inCella = (r, c, orti, spaglio) => {
             const mx = xCella(r, c), my = y + (r + 0.5) * ch;
             // A spaglio: tutta la casella piena di icone (a righe sfalsate, come il seme sparso).
@@ -2680,7 +2682,7 @@ function htmlPianta(soloZona, perScelta = false) {
               return h;
             }
             if (!lunga) return iconaPianta(mx, my, orti[0], dim);
-            const verticale = true;
+            const verticale = lungoVerticale;
             const lungo = verticale ? ch : cw, passo = dim * 1.15;
             const quante = Math.max(1, Math.min(60, Math.floor(lungo / passo)));
             const spazio = lungo / quante;
