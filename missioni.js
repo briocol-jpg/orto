@@ -23,37 +23,37 @@ function coltureMie() {
 function eventiMiei(tipo) { return S.eventi.filter((e) => !e.es && !e.piano && (!tipo || e.tipo === tipo)); }
 
 const MISSIONI = [
-  { id: "famiglie", ico: "🌈", titolo: "Tre famiglie",
+  { id: "famiglie", vai: [["#orto", "🌱 Vai all'orto"], ["#calendario", "📅 Vedi le famiglie"]], ico: "🌈", titolo: "Tre famiglie",
     testo: "Metti nell'orto tre ortaggi di <b>tre famiglie diverse</b> (per esempio un'insalata, un fagiolo e un cavolo). La famiglia la trovi nella scheda dell'ortaggio: 📅 Calendario → tocca il nome.",
     fatto: () => new Set(coltureMie().map((i) => PER_ID[i.ortaggioId].fam)).size >= 3 },
-  { id: "amici", ico: "🤝", titolo: "Buoni vicini",
+  { id: "amici", vai: [["#orto", "🌱 Vai all'orto"]], ico: "🤝", titolo: "Buoni vicini",
     testo: "Metti un ortaggio accanto a un suo <b>buon vicino</b>, senza cattivi vicini: quando lo aggiungi l'app lo scrive in verde 🤝.",
     fatto: () => coltureMie().some((i) => { const v = avvisiVicini(i.aiuolaId, i.ortaggioId, i.id, i.celle); return v.buoni.length && !v.cattivi.length; }) },
-  { id: "pomodoro", ico: "🍅", titolo: "Pomodoro e basilico",
+  { id: "pomodoro", vai: [["#orto", "🌱 Vai all'orto"]], ico: "🍅", titolo: "Pomodoro e basilico",
     testo: "La coppia più famosa dell'orto: metti un <b>pomodoro</b> e un <b>basilico</b> vicini, nella stessa aiuola (con la scacchiera in quadretti che si toccano).",
     fatto: () => coltureMie().some((i) => i.ortaggioId === "pomodoro" && avvisiVicini(i.aiuolaId, "pomodoro", i.id, i.celle).buoni.includes("basilico")
       && coltureMie().some((b) => b.ortaggioId === "basilico" && b.aiuolaId === i.aiuolaId)) },
-  { id: "rotazione", ico: "🔄", titolo: "Rotazione giusta",
+  { id: "rotazione", vai: [[() => S.aiuole.some((a) => a.id === "es-1") ? "#orto/es-1" : "#orto", "🌱 Vai a «Lungo la rete»"]], ico: "🔄", titolo: "Rotazione giusta",
     testo: "In un'aiuola dell'esempio che l'anno scorso era coltivata metti un ortaggio di <b>un'altra famiglia</b>, senza l'avviso arancione 🔄. Per esempio «Lungo la rete» aveva i pomodori: lì vanno bene i fagioli.",
     fatto: () => coltureMie().some((i) => String(i.aiuolaId).startsWith("es-")
       && S.impianti.some((x) => x.aiuolaId === i.aiuolaId && x.finito && x.es)
       && !avvisiRotazione(i.aiuolaId, i.ortaggioId, i.data, i.id, i.celle).length) },
-  { id: "tnt", ico: "🧣", titolo: "Al riparo dal freddo",
+  { id: "tnt", vai: [["#orto", "🌱 Vai all'orto"]], ico: "🧣", titolo: "Al riparo dal freddo",
     testo: "Semina o trapianta qualcosa con il <b>tessuto non tessuto</b>: in «Protezione all'inizio» scegli 🧣. L'app ti fa partire circa due settimane prima.",
     fatto: () => coltureMie().some((i) => i.protezione) },
-  { id: "api", ico: "🐝", titolo: "Amici delle api",
+  { id: "api", vai: [["#orto", "🌱 Vai all'orto"]], ico: "🐝", titolo: "Amici delle api",
     testo: "Senza api niente zucchine né fragole: pianta la <b>lavanda</b> (o il rosmarino) in un'aiuola. I suoi fiori chiamano gli impollinatori.",
     fatto: () => coltureMie().some((i) => i.ortaggioId === "lavanda" || i.ortaggioId === "rosmarino") },
-  { id: "raccolto", ico: "🧺", titolo: "Cinque chili",
+  { id: "raccolto", vai: [["#orto", "🌱 Vai all'orto"], ["tempo", "⏩ Macchina del tempo"]], ico: "🧺", titolo: "Cinque chili",
     testo: "Raccogli in tutto <b>5 kg</b> di verdura: usa ⏩ qui sotto per far crescere le piante, poi tocca 🧺 Raccolto sotto ogni coltura.",
     fatto: () => eventiMiei("raccolto").reduce((n, e) => n + (Number(e.kg) || 0), 0) >= 5 },
-  { id: "cura", ico: "🩺", titolo: "Dottore delle piante",
+  { id: "cura", vai: [["#orto", "🌱 Vai all'orto"]], ico: "🩺", titolo: "Dottore delle piante",
     testo: "Sotto una coltura tocca <b>🩺 Problema?</b>, guarda cosa può essere, poi segna la cura: <b>＋ Nota</b> → «🧴 Trattamento».",
     fatto: () => eventiMiei("trattamento").length > 0 },
-  { id: "piano", ico: "📋", titolo: "L'orto dell'anno nuovo",
+  { id: "piano", vai: [["#piano", "📋 Vai a Prepara l'orto"]], ico: "📋", titolo: "L'orto dell'anno nuovo",
     testo: "In 🌱 Orto tocca <b>📋 Prepara l'orto</b>, poi <b>🧮 Calcola il piano</b> e <b>✅ Accetta il piano</b>: l'app sposta ogni aiuola e scrive tutto nel diario.",
     fatto: () => S.impianti.some((i) => i.piano) },
-  { id: "quiz", ico: "🧠", titolo: "Esperto dell'orto",
+  { id: "quiz", vai: [["quiz", "🧠 Vai al quiz"]], ico: "🧠", titolo: "Esperto dell'orto",
     testo: "Rispondi giusto a <b>5 domande</b> del quiz qui sotto: famiglie, buoni vicini, ortaggi esigenti.",
     fatto: () => gioco().quiz.giuste >= 5 },
 ];
@@ -139,7 +139,7 @@ function htmlQuiz() {
   q.d ??= nuovaDomanda();
   const d = q.d;
   const risposta = d.risposta != null;
-  return `<section class="carta">
+  return `<section class="carta" id="quiz-missioni">
     <h3 style="margin-top:0">🧠 Quiz <span class="tenue piccolo">· ${q.giuste} giuste su ${q.risposte}</span></h3>
     <p>${d.testo}</p>
     <div class="riga-bottoni">${d.scelte.map(([v, t]) => `<button class="${risposta ? (v === d.giusta ? "" : "secondario") : "secondario"}" data-quiz="${esc(v)}" ${risposta ? "disabled" : ""}>${risposta && v === d.giusta ? "✅ " : risposta && v === d.risposta ? "❌ " : ""}${t}</button>`).join("")}</div>
@@ -165,9 +165,9 @@ function vistaMissioni() {
     <section class="carta">
       <div class="medaglie">${MISSIONI.map((m) => `<span class="medaglia${g.fatte[m.id] ? " vinta" : ""}" title="${esc(m.titolo)}">${m.ico}</span>`).join("")}</div>
       <p style="margin:8px 0 0"><b>${fatte} su ${MISSIONI.length}</b> · ${fatte * PUNTI_MISSIONE} punti${tutte ? " · 🏆 <b>Ortolano esperto!</b>" : ""}</p>
-      <p class="tenue piccolo" style="margin:4px 0 0">Ogni missione si spunta da sola quando l'hai fatta. Le cose si fanno nelle pagine dell'app: 🌱 Orto, 📅 Calendario… poi torna qui col bottone giallo in alto.</p>
+      <p class="tenue piccolo" style="margin:4px 0 0">Le missioni si fanno nell'ordine che vuoi, nelle pagine dell'app: tocca <b>Vai ▶</b> sotto una missione, falla, poi torna qui col bottone giallo <b>🏅 Missioni</b> in alto. Si spuntano da sole. Il bordo arancione segna solo la prima ancora da fare.</p>
     </section>
-    <section class="carta">
+    <section class="carta" id="tempo-missioni">
       <h3 style="margin-top:0">⏩ La macchina del tempo</h3>
       <p class="tenue piccolo" style="margin:0 0 8px">Le piante crescono in fretta: le tue colture vanno avanti come se fosse passato del tempo. Serve per raccogliere e per vedere tutta la stagione.</p>
       <div class="riga-bottoni"><button class="secondario" data-tempo="14">⏩ 2 settimane</button><button class="secondario" data-tempo="30">⏩ 1 mese</button></div>
@@ -175,6 +175,7 @@ function vistaMissioni() {
     ${MISSIONI.map((m) => `<section class="carta missione${g.fatte[m.id] ? " fatta" : ""}${m === prima ? " prossima" : ""}">
       <div style="display:flex;justify-content:space-between;gap:8px"><b>${m.ico} ${m.titolo}</b><span>${g.fatte[m.id] ? "✅ +" + PUNTI_MISSIONE : ""}</span></div>
       <p style="margin:4px 0 0">${m.testo}</p>
+      ${g.fatte[m.id] ? "" : `<div class="riga-bottoni" style="margin-top:8px">${m.vai.map(([dove, testo], k) => `<button class="secondario" data-vai-missione="${m.id}|${k}">${testo} ▶</button>`).join("")}</div>`}
     </section>${m.id === "raccolto" && !g.fatte.raccolto ? `<p class="tenue piccolo" style="margin:-4px 4px 12px">Raccolti finora: ${fmtKg(eventiMiei("raccolto").reduce((n, e) => n + (Number(e.kg) || 0), 0))}.</p>` : ""}`).join("")}
     ${htmlQuiz()}`;
 }
@@ -188,6 +189,12 @@ function collegaMissioni(root) {
     q.risposte++;
     if (q.d.risposta === q.d.giusta) q.giuste++;
     salva_e_ridisegna();
+  }));
+  root.querySelectorAll("[data-vai-missione]").forEach((b) => b.addEventListener("click", () => {
+    const [id, k] = b.dataset.vaiMissione.split("|");
+    const dove = val(MISSIONI.find((m) => m.id === id).vai[Number(k)][0]);
+    if (dove.startsWith("#")) { location.hash = dove; return; }
+    el(dove + "-missioni")?.scrollIntoView({ block: "start", behavior: "smooth" });
   }));
   root.querySelector("#quiz-prossima")?.addEventListener("click", () => { gioco().quiz.d = nuovaDomanda(); salva_e_ridisegna(); });
 }

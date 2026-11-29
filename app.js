@@ -3984,11 +3984,11 @@ async function controllaVersione(b) {
     const n = Number(t.match(/VERSIONE_APP\s*=\s*(\d+)/)?.[1]);
     if (!n) throw new Error("risposta strana");
     if (n <= VERSIONE_APP) {
-      b.textContent = `✅ Hai già l'ultima versione (${VERSIONE_APP})`;
+      b.textContent = `✅ Hai già l'ultima versione (${nomeVersione()})`;
       b.disabled = false;
       return;
     }
-    b.textContent = `⬇️ Scarico la versione ${n}…`;
+    b.textContent = `⬇️ Scarico la versione ${nomeVersione(n)}…`;
     const reg = await navigator.serviceWorker?.getRegistration();
     if (reg) {
       await new Promise((fatto) => {

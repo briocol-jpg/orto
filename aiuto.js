@@ -76,7 +76,7 @@ const GUIDA = [
   ] },
   { ico: "📍", titolo: "La prima volta", righe: [
     "Vuoi imparare senza paura di sbagliare? Qui sopra tocca <b>🎓 Entra nell'orto didattico</b>: un orto per imparare giocando, con una guida passo passo. Per tornare al tuo tocca <b>Torna al mio orto</b>.",
-    "Nell'orto didattico ci sono anche le <b>🏅 Missioni</b> (bottone giallo in alto): dieci sfide con le medaglie, un quiz e ⏩ la macchina del tempo. È un gioco per imparare, anche a scuola: il tuo orto vero non cambia.",
+    "Nell'orto didattico ci sono anche le <b>🏅 Missioni</b> (bottone giallo in alto): dieci sfide con le medaglie, da fare nell'ordine che vuoi (il bottone <b>Vai ▶</b> sotto ogni missione porta alla pagina giusta), un quiz e ⏩ la macchina del tempo. È un gioco per imparare, anche a scuola: il tuo orto vero non cambia.",
     "Vai nell'orto e in 📍 Luogo tocca <b>📍 Prendi la posizione col GPS</b>: l'app sistema le date per il tuo clima.",
     "Tocca un ortaggio e poi <b>☆</b> per segnarlo tra i tuoi ★: in ☀️ Oggi puoi vedere solo quelli.",
   ] },
@@ -105,6 +105,6 @@ function vistaAiuto() {
       <ol>${g.righe.map((r) => `<li>${r}</li>`).join("")}</ol>
     </details>`).join("")}
     <p class="tenue piccolo">Ti sei perso? Tocca 🌱 Orto in basso e riparti da lì. Niente si rompe: quasi tutto si può correggere con ✏️.</p>
-    <p class="tenue piccolo" style="text-align:center">Il mio orto · versione ${VERSIONE_APP} del ${fmtLungo(daISO(DATA_VERSIONE))}</p>
+    <p class="tenue piccolo" style="text-align:center">Il mio orto · versione ${nomeVersione()} del ${fmtLungo(daISO(DATA_VERSIONE))}</p>
     <div class="riga-bottoni" style="justify-content:center"><button class="secondario" id="controlla-versione">🔄 Controlla aggiornamenti</button></div>`;
 }
