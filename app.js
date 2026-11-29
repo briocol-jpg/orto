@@ -2654,11 +2654,14 @@ function htmlPianta(soloZona, perScelta = false) {
           // Una sola riga o una sola colonna: ogni colonna è una fila (dal fondo verso
           // di te), quindi le icone vanno in verticale, in una fila sola per colonna.
           const fila = !vasi && (g.righe === 1 || g.colonne === 1) && g.righe * g.colonne > 1;
-          const lunga = fila || (!vasi && Math.max(cw, ch) >= 2 * Math.min(cw, ch));
+          // Le file vanno sempre lungo le colonne (dal fondo verso di te): una casella
+          // lunga in verticale si riempie di icone; una larga e bassa (tante righe) ha
+          // un'icona sola, così 12 righe × 4 colonne si vedono come 4 file.
+          const lunga = fila || (!vasi && ch >= 2 * cw);
           const inCella = (r, c, orti) => {
             const mx = xCella(r, c), my = y + (r + 0.5) * ch;
             if (!lunga) return iconaPianta(mx, my, orti[0], dim);
-            const verticale = fila || ch > cw;
+            const verticale = true;
             const lungo = verticale ? ch : cw, passo = dim * 1.15;
             const quante = Math.max(1, Math.min(60, Math.floor(lungo / passo)));
             const spazio = lungo / quante;
