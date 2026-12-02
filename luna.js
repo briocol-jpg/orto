@@ -211,14 +211,15 @@ function lunaGiorno(d) {
 // --- Regole ------------------------------------------------------------------
 function modoLuna() { return S.impostazioni.luna || "tutte"; }
 const ATTIVITA_LUNA = {
-  semina: { nome: "Semina", fasi: ["sem", "dir"] },
-  trapianto: { nome: "Trapianto", fasi: ["tra"] },
-  raccolta: { nome: "Raccolta", fasi: ["rac"] },
+  semenzaio: { nome: "Semina in semenzaio", breve: "semina in semenzaio", fasi: ["sem"] },
+  terra: { nome: "Semina a terra (in campo)", breve: "semina a terra", fasi: ["dir"] },
+  trapianto: { nome: "Trapianto", breve: "trapianto", fasi: ["tra"] },
+  raccolta: { nome: "Raccolta", breve: "raccolta", fasi: ["rac"] },
 };
 // Tradizione contadina: sopra terra (frutti, fiori) in crescente; radici, foglie
 // (così montano meno a seme), trapianti e raccolti da conservare in calante.
 function regolaContadini(o, att) {
-  if (att === "semina") return ["frutto", "fiore"].includes(organo(o)) ? "crescente" : "calante";
+  if (att === "semenzaio" || att === "terra") return ["frutto", "fiore"].includes(organo(o)) ? "crescente" : "calante";
   return "calante";
 }
 // Biodinamica (Thun): giorni del tipo giusto; trapianto in discendente;
@@ -261,7 +262,7 @@ function giorniBuoniLuna(o, att, da, quanti = 5, maxGiorni = 150) {
 }
 // Il lavoro più vicino per un ortaggio: quello la cui finestra è aperta o apre prima.
 function attivitaVicina(o, d = oggi()) {
-  let meglio = "semina", dist = Infinity;
+  let meglio = o.sem.length ? "semenzaio" : o.dir.length ? "terra" : "trapianto", dist = Infinity;
   for (const [att, a] of Object.entries(ATTIVITA_LUNA)) {
     for (const f of a.fasi) {
       for (const w of finestreTra(o, f, d, piuGiorni(d, 365))) {
@@ -316,10 +317,10 @@ function htmlLunaOggi() {
   const lista = imp.soloPreferiti && imp.preferiti.length ? elencoOrtaggi().filter((o) => preferito(o.id)) : elencoOrtaggi();
   const adatti = [];
   for (const o of lista) {
-    for (const att of ["semina", "trapianto"]) {
+    for (const att of ["semenzaio", "terra", "trapianto"]) {
       if (!nellaFinestra(o, att, ora)) continue;
       const v = giudizioLuna(o, att, ora);
-      if (v.ottimo) adatti.push(`<button class="chip" data-ortaggio="${o.id}">${icona(o)} ${esc(o.nome.split(" (")[0])} <span class="tenue">${att}</span></button>`);
+      if (v.ottimo) adatti.push(`<button class="chip" data-ortaggio="${o.id}">${icona(o)} ${esc(o.nome.split(" (")[0])} <span class="tenue">${ATTIVITA_LUNA[att].breve}</span></button>`);
     }
   }
   return `<section class="carta">
@@ -339,9 +340,9 @@ function htmlLunaScheda(o) {
   const att = attivitaVicina(o);
   const buoni = giorniBuoniLuna(o, att, oggi());
   return `<p><b>🌙 Con la luna</b> (${TIPI_GIORNO[organo(o)].ico} ortaggio da ${organo(o)}):<br>
-    <span class="piccolo">${["semina", "trapianto"].filter((a) => ATTIVITA_LUNA[a].fasi.some((f) => (o[f] || []).length))
+    <span class="piccolo">${["semenzaio", "terra", "trapianto"].filter((a) => ATTIVITA_LUNA[a].fasi.some((f) => (o[f] || []).length))
       .map((a) => `${ATTIVITA_LUNA[a].nome}: ${testoRegole(o, a)}`).join("<br>")}</span><br>
-    ${buoni.length ? `Prossimi giorni buoni per la ${att}: <b>${buoni.map((d) => `${GIORNI[d.getDay()]} ${fmt(d)}`).join(", ")}</b>` : ""}
+    ${buoni.length ? `Prossimi giorni buoni (${ATTIVITA_LUNA[att].breve}): <b>${buoni.map((d) => `${GIORNI[d.getDay()]} ${fmt(d)}`).join(", ")}</b>` : ""}
     <br><button class="secondario piccolo" data-luna-ortaggio="${o.id}" data-luna-att="${att}" style="margin-top:6px">🌙 Giorni della luna</button></p>`;
 }
 
@@ -354,13 +355,16 @@ function filtriLuna() {
 }
 let lunaMese = null;      // primo giorno del mese mostrato
 let lunaOrtaggio = "";    // ortaggio scelto ("" = nessuno)
-let lunaAtt = "semina";
+let lunaAtt = "semenzaio";
 
 function vistaLuna() {
   const ora = oggi();
   lunaMese ??= new Date(ora.getFullYear(), ora.getMonth(), 1, 12);
   const filtri = filtriLuna();
   const o = PER_ID[lunaOrtaggio];
+  // Con un ortaggio scelto, solo i lavori che ha (l'asparago non si semina a terra).
+  const haAtt = (k) => !o || ATTIVITA_LUNA[k].fasi.some((f) => (o[f] || []).length);
+  if (!haAtt(lunaAtt)) lunaAtt = attivitaVicina(o);
   const anno = lunaMese.getFullYear(), mese = lunaMese.getMonth();
   const nGiorni = new Date(anno, mese + 1, 0).getDate();
   const ottimi = [];
@@ -399,7 +403,7 @@ function vistaLuna() {
       </div></div>`);
   }
   const opzioni = elencoOrtaggi().map((x) => `<option value="${x.id}" ${x.id === lunaOrtaggio ? "selected" : ""}>${esc(x.nome)}</option>`).join("");
-  const attOpz = Object.entries(ATTIVITA_LUNA).map(([k, a]) => `<option value="${k}" ${k === lunaAtt ? "selected" : ""}>${a.nome}</option>`).join("");
+  const attOpz = Object.entries(ATTIVITA_LUNA).filter(([k]) => haAtt(k)).map(([k, a]) => `<option value="${k}" ${k === lunaAtt ? "selected" : ""}>${a.nome}</option>`).join("");
   return `<p><a href="#calendario">← Calendario</a></p>
     <h2>🌙 La luna giorno per giorno</h2>
     <details class="carta"><summary><b>Come funziona</b></summary>
