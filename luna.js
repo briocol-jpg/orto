@@ -346,6 +346,12 @@ function htmlLunaScheda(o) {
 }
 
 // --- Pagina «La luna giorno per giorno» (#luna) -----------------------------
+// Filtri della pagina: di cosa tener conto nel voto dei giorni (si ricordano).
+// All'inizio seguono la scelta di 📍 Luogo.
+function filtriLuna() {
+  const m = modoLuna();
+  return S.impostazioni.lunaFiltri ?? { clima: true, contadini: m !== "bio", bio: m !== "contadini" };
+}
 let lunaMese = null;      // primo giorno del mese mostrato
 let lunaOrtaggio = "";    // ortaggio scelto ("" = nessuno)
 let lunaAtt = "semina";
@@ -353,7 +359,7 @@ let lunaAtt = "semina";
 function vistaLuna() {
   const ora = oggi();
   lunaMese ??= new Date(ora.getFullYear(), ora.getMonth(), 1, 12);
-  const modo = modoLuna() === "no" ? "tutte" : modoLuna();
+  const filtri = filtriLuna();
   const o = PER_ID[lunaOrtaggio];
   const anno = lunaMese.getFullYear(), mese = lunaMese.getMonth();
   const nGiorni = new Date(anno, mese + 1, 0).getDate();
@@ -364,24 +370,32 @@ function vistaLuna() {
     const g = lunaGiorno(d);
     let giudizio = "", classe = "";
     if (o) {
+      // Contano solo i criteri spuntati: 📅 clima, 🌾 contadini, 🌿 biodinamica.
       const fin = nellaFinestra(o, lunaAtt, d);
       const v = giudizioLuna(o, lunaAtt, d);
-      const pezzi = [];
-      if (modo !== "bio") pezzi.push(`🌾 ${v.contadini ? "✅" : "—"}`);
-      if (modo !== "contadini") pezzi.push(`🌿 ${v.bio ? "✅" : v.tipoOk ? "½" : "—"}`);
-      const voto = !fin ? `<span class="tenue">fuori stagione</span>`
-        : v.ottimo && !v.sfavorevole ? "<b>⭐ Ottimo</b>" : v.ottimo ? "⭐ Ottimo, ma ⚠️" : v.buono ? "Buono" : `<span class="tenue">No</span>`;
-      giudizio = `<div class="luna-voto">${voto} <span class="tenue piccolo">${pezzi.join(" ")}</span></div>`;
-      if (fin && v.ottimo && !v.sfavorevole) ottimi.push(d);
-      classe = !fin ? " fuori" : v.ottimo && !v.sfavorevole ? " ottimo" : "";
+      const pezzi = [], lune = [];
+      if (filtri.contadini) { pezzi.push(`🌾 ${v.contadini ? "✅" : "—"}`); lune.push(v.contadini); }
+      if (filtri.bio) { pezzi.push(`🌿 ${v.bio ? "✅" : v.tipoOk ? "½" : "—"}`); lune.push(v.bio); }
+      const sfav = filtri.bio && v.sfavorevole;
+      const fuori = filtri.clima && !fin;
+      const tuttiOk = lune.every(Boolean), qualcuno = lune.some(Boolean);
+      let voto = "";
+      if (fuori) voto = `<span class="tenue">fuori stagione</span>`;
+      else if (filtri.clima || lune.length) {
+        voto = tuttiOk ? (sfav ? "⭐ Ottimo, ma ⚠️" : "<b>⭐ Ottimo</b>") : qualcuno ? "Buono" : `<span class="tenue">No</span>`;
+        if (tuttiOk && !sfav) ottimi.push(d);
+      }
+      if (filtri.clima) pezzi.unshift(`📅 ${fin ? "✅" : "—"}`);
+      giudizio = voto ? `<div class="luna-voto">${voto} <span class="tenue piccolo">${pezzi.join(" ")}</span></div>` : "";
+      classe = fuori ? " fuori" : voto && tuttiOk && !sfav ? " ottimo" : "";
     }
     righe.push(`<div class="luna-giorno${classe}${aISO(d) === aISO(ora) ? " oggi" : ""}">
       <div class="luna-data"><b>${GIORNI[d.getDay()]} ${k}</b><span style="font-size:1.6em">${g.emoji}</span></div>
       <div class="luna-testo">
         ${giudizio}
-        ${modo !== "bio" ? `<div>🌾 ${testoContadini(g)}</div>` : ""}
-        ${modo !== "contadini" ? `<div>🌿 ${testoBio(g)}</div>` : ""}
-        ${modo !== "contadini" && g.sfavorevoli.length ? `<div class="piccolo">${testoSfavorevoli(g)}</div>` : ""}
+        ${filtri.contadini ? `<div>🌾 ${testoContadini(g)}</div>` : ""}
+        ${filtri.bio ? `<div>🌿 ${testoBio(g)}</div>` : ""}
+        ${filtri.bio && g.sfavorevoli.length ? `<div class="piccolo">${testoSfavorevoli(g)}</div>` : ""}
       </div></div>`);
   }
   const opzioni = elencoOrtaggi().map((x) => `<option value="${x.id}" ${x.id === lunaOrtaggio ? "selected" : ""}>${esc(x.nome)}</option>`).join("");
@@ -392,7 +406,7 @@ function vistaLuna() {
       <p><b>🌾 La luna dei contadini</b> guarda la fase: <b>crescente</b> (da luna nuova a piena) o <b>calante</b>. Tradizione: in crescente si semina ciò che dà frutti e fiori (pomodori, zucchine, fagioli); in calante radici e bulbi (carote, aglio, cipolle, patate), le insalate e le foglie (montano meno a seme), i trapianti e i raccolti da conservare.</p>
       <p><b>🌿 La luna dei biodinamici</b> (calendario di Maria Thun) guarda due cose. <b>⬆️ Ascendente / ⬇️ discendente</b>: la luna passa ogni giorno più alta o più bassa nel cielo (un giro in circa 27 giorni, indipendente dalla fase); in discendente si trapianta, si pota, si lavora la terra; in ascendente si raccolgono frutti e foglie. E la <b>costellazione</b> davanti a cui passa la luna, che fa il giorno:
         🥕 <b>radice</b> (Toro, Vergine, Capricorno), 🥬 <b>foglia</b> (Cancro, Scorpione, Pesci), 🌸 <b>fiore</b> (Gemelli, Bilancia, Acquario), 🍅 <b>frutto</b> (Ariete, Leone, Sagittario). Ogni ortaggio si semina nei giorni della parte che si raccoglie. ⚠️ Intorno ai nodi lunari, al perigeo e alle eclissi meglio non seminare.</p>
-      <p class="tenue piccolo">L'app calcola la luna con le formule dell'astronomia, senza internet; gli orari possono differire di qualche ora da quelli stampati nel calendario Thun, che usa confini suoi tra le costellazioni. Gli studi non hanno trovato effetti della luna sulla crescita: è una tradizione. Le date di semina dell'app restano quelle del clima: «fuori stagione» vuol dire fuori da quelle date. Cosa mostrare (contadini, biodinamica o tutte e due) si sceglie in 📍 Luogo.</p>
+      <p class="tenue piccolo">L'app calcola la luna con le formule dell'astronomia, senza internet; gli orari possono differire di qualche ora da quelli stampati nel calendario Thun, che usa confini suoi tra le costellazioni. Gli studi non hanno trovato effetti della luna sulla crescita: è una tradizione. Con le tre caselle scegli di cosa tener conto: 📅 le date del clima dell'app («fuori stagione» = fuori da quelle date), 🌾 la luna dei contadini, 🌿 la luna biodinamica. ⭐ Ottimo = vanno bene tutte quelle spuntate.</p>
     </details>
     <section class="carta">
       <div class="riga-bottoni" style="align-items:center">
@@ -405,8 +419,13 @@ function vistaLuna() {
         <select id="luna-ortaggio"><option value="">— Scegli un ortaggio —</option>${opzioni}</select>
         <select id="luna-att">${attOpz}</select>
       </div>
+      <p class="piccolo" style="margin:10px 0 0"><b>Tieni conto di:</b></p>
+      <div style="display:flex;flex-wrap:wrap;column-gap:18px">
+        ${[["clima", "📅 Date del clima (quelle dell'app)"], ["contadini", "🌾 Luna dei contadini"], ["bio", "🌿 Luna biodinamica (Thun)"]].map(([k, t]) =>
+          `<div class="campo-check" style="margin:4px 0"><input type="checkbox" id="filtro-${k}" data-filtro-luna="${k}" ${filtri[k] ? "checked" : ""}><label for="filtro-${k}" style="margin:0">${t}</label></div>`).join("")}
+      </div>
       ${o ? `<p style="margin:8px 0 0">${icona(o)} <b>${esc(o.nome)}</b>, ${ATTIVITA_LUNA[lunaAtt].nome.toLowerCase()}: ${testoRegole(o, lunaAtt)}.</p>
-        <p style="margin:6px 0 0">${ottimi.length ? `⭐ Giorni migliori del mese: <b>${ottimi.map((d) => d.getDate()).join(", ")}</b>` : `<span class="tenue">Nessun giorno ottimo in questo mese${[...Array(nGiorni)].some((_, k) => nellaFinestra(o, lunaAtt, new Date(anno, mese, k + 1, 12))) ? "" : " (è fuori stagione)"}.</span>`}</p>`
+        <p style="margin:6px 0 0">${ottimi.length ? `⭐ Giorni migliori del mese: <b>${ottimi.map((d) => d.getDate()).join(", ")}</b>` : !filtri.clima && !filtri.contadini && !filtri.bio ? `<span class="tenue">Spunta almeno una voce qui sopra.</span>` : `<span class="tenue">Nessun giorno ottimo in questo mese${!filtri.clima ? "" : [...Array(nGiorni)].some((_, k) => nellaFinestra(o, lunaAtt, new Date(anno, mese, k + 1, 12))) ? "" : " (è fuori stagione)"}.</span>`}</p>`
         : `<p class="tenue piccolo" style="margin:8px 0 0">Scegli un ortaggio e un lavoro per vedere i giorni migliori.</p>`}
     </section>
     <div class="luna-mese">${righe.join("")}</div>`;
@@ -422,6 +441,10 @@ function collegaLuna(root) {
     if (PER_ID[lunaOrtaggio]) lunaAtt = attivitaVicina(PER_ID[lunaOrtaggio]);
     disegna();
   });
+  root.querySelectorAll("[data-filtro-luna]").forEach((c) => c.addEventListener("change", () => {
+    S.impostazioni.lunaFiltri = { ...filtriLuna(), [c.dataset.filtroLuna]: c.checked };
+    salva_e_ridisegna();
+  }));
   root.querySelector("#luna-att")?.addEventListener("change", (e) => { lunaAtt = e.target.value; disegna(); });
 }
 
