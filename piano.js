@@ -170,7 +170,7 @@ function voceNuova(ortaggioId, anno) {
   const modo = modoPredefinito(ortaggioId, null) === "tra" ? "tra" : "dir";
   const w = finestreAnno(o, modo, anno)[0] || finestreAnno(o, modo === "tra" ? "dir" : "tra", anno)[0];
   const inizio = w ? w.inizio : new Date(anno, 3, 15, 12);
-  const semenzaio = modo === "tra" && o.sem.length ? aISO(piuGiorni(inizio, -(o.semTrap || 6) * 7)) : null;
+  const semenzaio = modo === "tra" && o.sem.length && !PERENNI.has(o.id) && (o.semTrap || 6) < 30 ? aISO(piuGiorni(inizio, -(o.semTrap || 6) * 7)) : null;
   return {
     k: nuovoId(), ortaggioId, area: 1, inizio: aISO(inizio), fine: aISO(fineStimata(o, inizio)), modo, semenzaio,
     serra: false, origine: "", frazioneOrigine: 0, varieta: "", quantita: "",

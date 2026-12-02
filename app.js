@@ -1928,7 +1928,7 @@ function schedaOrtaggio(id) {
     <p class="tenue">${esc(FAMIGLIE[o.fam])} · ${esc(ESIGENZE[o.esig])}</p>
     <table>${righeFasi}
       ${o.gg ? `<tr><th>Alla raccolta</th><td>circa ${o.gg} giorni dalla semina a terra o dal trapianto</td></tr>` : ""}
-      ${o.semTrap ? `<tr><th>In semenzaio</th><td>circa ${o.semTrap} settimane prima del trapianto</td></tr>` : ""}
+      ${o.semTrap ? `<tr><th>In semenzaio</th><td>${o.semTrap >= 40 ? "circa un anno: si trapianta la primavera dopo" : `circa ${o.semTrap} settimane prima del trapianto`}</td></tr>` : ""}
       <tr><th>Distanze</th><td>${esc(o.dist)}</td></tr>
     </table>
     <p>${esc(o.note)}</p>
