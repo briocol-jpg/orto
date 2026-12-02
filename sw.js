@@ -12,7 +12,7 @@ const MODELLO = "orto-modello-v1";
 // il service worker lo tiene qui e apre l'app su #ricevuto, che lo legge e lo toglie.
 const CONDIVISI = "orto-condivisi";
 const FILE = [
-  "./", "index.html", "versione.js", "style.css", "data.js", "icone.js", "piano.js", "aiuto.js", "profili.js", "app.js", "prova.js", "missioni.js", "riconosci.js", "manifest.webmanifest",
+  "./", "index.html", "versione.js", "style.css", "data.js", "icone.js", "piano.js", "aiuto.js", "profili.js", "app.js", "luna.js", "prova.js", "missioni.js", "riconosci.js", "manifest.webmanifest",
   "icone/icona.svg", "icone/icona-192.png", "icone/icona-512.png",
 ];
 

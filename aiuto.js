@@ -68,6 +68,12 @@ const GUIDA = [
     "Verde = va bene. Arancio = da guardare. Rosso = problema. Con ✏️ cambi aiuola o date.",
     "Tocca <b>✅ Accetta il piano</b>: semine, trapianti e concimi vanno nel 📓 Diario. Non ti va bene? <b>🗑️ Annulla il piano</b>.",
   ] },
+  { ico: "🌙", titolo: "Seminare con la luna", righe: [
+    "L'app mostra due lune, calcolate sul telefono senza internet. 🌾 <b>La luna dei contadini</b>: crescente o calante. In crescente si semina ciò che dà frutti e fiori (pomodori, zucchine, fagioli); in calante radici e bulbi, insalate e foglie, i trapianti e i raccolti da conservare.",
+    "🌿 <b>La luna dei biodinamici</b> (calendario di Maria Thun): <b>⬆️ ascendente</b> o <b>⬇️ discendente</b> (in discendente si trapianta) e i giorni 🥕 <b>radice</b>, 🥬 <b>foglia</b>, 🌸 <b>fiore</b>, 🍅 <b>frutto</b>, secondo la costellazione. Ogni ortaggio si semina nei giorni della parte che si raccoglie. ⚠️ segna nodi lunari, perigeo ed eclissi, quando è meglio non seminare.",
+    "In ☀️ <b>Oggi</b> c'è la luna del giorno e gli ortaggi di stagione adatti. In 📅 Calendario → <b>🌙 La luna giorno per giorno</b> scegli un ortaggio e un lavoro (semina, trapianto, raccolta): ogni giorno del mese ha il voto, ⭐ = ottimo. Nella scheda di ogni ortaggio ci sono i prossimi giorni buoni.",
+    "La luna non cambia le date di semina, che vengono dal clima: aiuta a scegliere il giorno dentro quelle date. Gli orari possono differire di qualche ora dal calendario Thun stampato. In 📍 Luogo scegli cosa vedere: tutte e due le lune, una sola o nessuna.",
+  ] },
   { ico: "🩺", titolo: "Una pianta sta male", righe: [
     "In 🌱 Orto tocca <b>🩺 Malattie e parassiti</b>, oppure <b>🩺 Problema?</b> sotto la pianta.",
     "Tocca i segni che vedi (macchie, buchi, insetti…) e leggi cosa può essere e cosa fare.",

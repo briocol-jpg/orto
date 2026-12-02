@@ -1936,6 +1936,7 @@ function schedaOrtaggio(id) {
     ${nemici.length ? `<p><b>Da tenere lontano:</b> ${esc(nemici.join(", "))}</p>` : ""}
     ${!PERENNI.has(id) && o.fam !== "rutacee" ? `<p><b>🔄 Dopo, nella stessa aiuola:</b> ${esc(dopoDi(id).ideali.map((x) => x.nome.split(" (")[0].toLowerCase()).join(", "))}. Non ${esc(FAMIGLIE[o.fam].split(" (")[0].toLowerCase())} per ${ANNI_ROTAZIONE} anni. <a href="#dopo">Tabella</a></p>` : ""}
     ${INTERCALARI[id] ? `<p><b>🌱 Colture veloci da mettere ${esc(INTERCALARI[id].dove)}</b> (nei primi ${INTERCALARI[id].giorni} giorni, finché è piccolo): ${esc(INTERCALARI[id].tra.map((x) => PER_ID[x].nome.split(" (")[0].toLowerCase()).join(", "))}.</p>` : ""}
+    ${htmlLunaScheda(o)}
     <p class="tenue piccolo">Date calcolate per il tuo luogo (ultima brinata ${fmtMmdd(S.impostazioni.ultimaBrinata)}, prima brinata ${fmtMmdd(S.impostazioni.primaBrinata)}).</p>
     <div class="riga-bottoni">
       <button id="aggiungi">＋ Aggiungi all'orto</button>
@@ -1949,6 +1950,7 @@ function schedaOrtaggio(id) {
       salva_e_ridisegna();
     });
     f.querySelector("#malattie-ortaggio").addEventListener("click", () => apriDiagnosi({ ortaggioId: id }));
+    f.querySelector("[data-luna-ortaggio]")?.addEventListener("click", (e) => apriLunaOrtaggio(id, e.currentTarget.dataset.lunaAtt));
     f.querySelector("#aggiungi").addEventListener("click", () => {
       const ora = oggi();
       const inSem = finestreTra(o, "sem", ora, ora).length && !finestreTra(o, "dir", ora, ora).length && !finestreTra(o, "tra", ora, ora).length;
@@ -2214,6 +2216,7 @@ function vistaOggi() {
       <h2 style="margin-top:0">${MESI_LUNGHI[ora.getMonth()][0].toUpperCase() + MESI_LUNGHI[ora.getMonth()].slice(1)}: lavori del mese</h2>
       <p style="margin:0">${esc(LAVORI_MESE[ora.getMonth()])}</p>
     </section>
+    ${htmlLunaOggi()}
     <section class="carta"><h2 style="margin-top:0">Meteo dei prossimi 7 giorni</h2>${meteo}</section>
     <section class="carta">
       <h2 style="margin-top:0">Dal tuo orto</h2>${htmlPassi}
@@ -2388,7 +2391,7 @@ function vistaCalendario() {
   return `
     <h2>Calendario ${anno}</h2>
     <p class="tenue piccolo">Calcolato per il tuo luogo: ultima brinata ${fmtMmdd(S.impostazioni.ultimaBrinata)}, prima brinata ${fmtMmdd(S.impostazioni.primaBrinata)}. Tocca un ortaggio per la scheda.</p>
-    <p><a class="chip" href="#vicini">🤝 Tabella dei buoni e cattivi vicini</a> <a class="chip" href="#dopo">🔄 Cosa mettere dopo</a></p>
+    <p><a class="chip" href="#vicini">🤝 Tabella dei buoni e cattivi vicini</a> <a class="chip" href="#dopo">🔄 Cosa mettere dopo</a>${modoLuna() !== "no" ? ` <a class="chip" href="#luna">🌙 La luna giorno per giorno</a>` : ""}</p>
     <div class="legenda">
       <span><i style="background:var(--f-sem)"></i>Semenzaio</span>
       <span><i style="background:var(--f-dir)"></i>Semina a terra</span>
@@ -3317,6 +3320,16 @@ function vistaLuogo() {
       <button class="secondario" id="date-brinate">Modifica le date</button>
     </section>
 
+    <h2>🌙 La luna</h2>
+    <section class="carta">
+      <label for="luna-modo">Cosa mostrare in Oggi, nel Calendario e nelle schede degli ortaggi</label>
+      <select id="luna-modo">
+        ${[["tutte", "La luna dei contadini e quella dei biodinamici"], ["contadini", "Solo la luna dei contadini (crescente, calante)"], ["bio", "Solo la luna dei biodinamici (calendario Thun)"], ["no", "Niente luna"]]
+          .map(([v, t]) => `<option value="${v}" ${modoLuna() === v ? "selected" : ""}>${t}</option>`).join("")}
+      </select>
+      <p class="tenue piccolo">La luna non cambia le date di semina, che vengono dal clima: aiuta a scegliere il giorno. <a href="#luna">🌙 La luna giorno per giorno</a></p>
+    </section>
+
     <h2>Dati e promemoria</h2>
     <section class="carta">
       <p class="tenue piccolo">I dati stanno solo su questo telefono: fai ogni tanto una copia di sicurezza. «Invia copia» la manda direttamente con WhatsApp, email o Drive (anche per passarla al computer); «Ripristina da file» la carica su questo dispositivo.</p>
@@ -3830,7 +3843,7 @@ function esportaIcs() {
 function rotta() {
   const h = location.hash.replace(/^#/, "") || "oggi";
   const [vista, param] = h.split("/");
-  return { vista: ["oggi", "calendario", "orto", "diario", "luogo", "piano", "aiuto", "missioni", "medaglie", "vicini", "dopo", "lavori"].includes(vista) ? vista : "oggi", param };
+  return { vista: ["oggi", "calendario", "orto", "diario", "luogo", "piano", "aiuto", "missioni", "medaglie", "vicini", "dopo", "lavori", "luna"].includes(vista) ? vista : "oggi", param };
 }
 
 // Se la finestra cambia molto di larghezza (PC, telefono girato), ridisegno la pianta.
@@ -3852,10 +3865,10 @@ function disegna() {
   const imp = S.impostazioni;
   el("sottotitolo").textContent = (!IN_PROVA && profili().length > 1 ? `👤 ${nomeProfilo(profiloAttivo())} · ` : "")
     + (imp.luogo ? `${imp.luogo}${imp.altitudine != null ? ` · ${Math.round(imp.altitudine)} m` : ""}` : fmtLungo(oggi()));
-  document.querySelectorAll(".schede a").forEach((a) => a.classList.toggle("attiva", a.dataset.vista === (vista === "piano" ? "orto" : vista === "medaglie" || vista === "lavori" ? "diario" : ["vicini", "dopo"].includes(vista) ? "calendario" : vista)));
+  document.querySelectorAll(".schede a").forEach((a) => a.classList.toggle("attiva", a.dataset.vista === (vista === "piano" ? "orto" : vista === "medaglie" || vista === "lavori" ? "diario" : ["vicini", "dopo", "luna"].includes(vista) ? "calendario" : vista)));
 
   document.body.dataset.vista = vista; // sul PC la scheda Orto è più larga (vedi style.css)
-  const viste = { oggi: vistaOggi, calendario: vistaCalendario, orto: () => vistaOrto(param), diario: vistaDiario, luogo: vistaLuogo, piano: vistaPiano, aiuto: vistaAiuto, missioni: () => vistaMissioni(), medaglie: () => vistaMedaglie(), vicini: vistaVicini, dopo: vistaDopo, lavori: vistaLavori };
+  const viste = { oggi: vistaOggi, calendario: vistaCalendario, orto: () => vistaOrto(param), diario: vistaDiario, luogo: vistaLuogo, piano: vistaPiano, aiuto: vistaAiuto, missioni: () => vistaMissioni(), medaglie: () => vistaMedaglie(), vicini: vistaVicini, dopo: vistaDopo, lavori: vistaLavori, luna: vistaLuna };
   const scroll = window.scrollY;
   app.innerHTML = viste[vista]();
   if (disegna.ultima === location.hash) window.scrollTo(0, scroll);
@@ -3865,6 +3878,7 @@ function disegna() {
   collega(app);
   if (vista === "piano") collegaPiano(app);
   if (vista === "luogo") collegaProfili(app);
+  if (vista === "luna") collegaLuna(app);
   if (vista === "missioni" || (vista === "medaglie" && IN_PROVA)) collegaMissioni(app);
 }
 
@@ -3957,6 +3971,7 @@ function collega(root) {
   su("#analizza-clima", () => analizzaClima(true));
   su("#analizza-terreno", analizzaTerreno);
   su("#date-brinate", modificaDateBrinate);
+  root.querySelector("#luna-modo")?.addEventListener("change", (e) => { S.impostazioni.luna = e.target.value; salva_e_ridisegna(); });
   su("#invia", inviaCopia);
   su("#esporta", esportaDati);
   su("#copie-automatiche", finestraCopieAutomatiche);

@@ -460,3 +460,15 @@ body.in-prova.guida-aperta main { padding-bottom: 210px; }
   .cal-barre .b.sem { top: 2px; } .cal-barre .b.dir { top: 10px; } .cal-barre .b.tra { top: 18px; } .cal-barre .b.rac { top: 26px; }
   table.vicini { font-size: 1.05rem; }
   table.vicini th:first-child { width: 14rem; }
+}
+
+/* La luna giorno per giorno (luna.js) */
+.luna-mese { display: flex; flex-direction: column; gap: 6px; }
+.luna-giorno { display: flex; gap: 10px; background: var(--carta); border: 1px solid var(--linea); border-radius: 10px; padding: 8px 10px; }
+.luna-giorno.oggi { border: 2px solid var(--verde); }
+.luna-giorno.ottimo { background: var(--verde-chiaro); border-color: var(--verde); }
+.luna-giorno.fuori { opacity: 0.6; }
+.luna-data { display: flex; flex-direction: column; align-items: center; min-width: 3.6em; }
+.luna-testo { flex: 1; display: flex; flex-direction: column; gap: 3px; font-size: 0.95em; }
+.luna-voto { font-size: 1.05em; }
+.avviso-testo { color: var(--avviso); }
