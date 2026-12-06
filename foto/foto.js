@@ -188,11 +188,19 @@ const FOTO = {
   ]
  },
  "fava": {
-  "file": "-2019-05-17 Broad bean plant in flower.JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:-2019-05-17_Broad_bean_plant_in_flower.JPG",
-  "autore": "Kolforn (Kolforn) I'd appreciate if you could mail me (Kolforn@gmail.com) if you",
+  "file": "Dicke Bohne (Vicia faba) erntereife Hülsen, Josef Schlaghecken.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Dicke_Bohne_(Vicia_faba)_erntereife_H%C3%BClsen,_Josef_Schlaghecken.jpg",
+  "autore": "Schlaghecken Josef",
   "licenza": "CC BY-SA 4.0",
   "galleria": [
+   "Dicke Bohne (Vicia faba) erntereife Hülsen, Josef Schlaghecken.jpg",
+   "Vicia faba L Pod.jpg",
+   "Dicke Bohne Grünernte Reifestadium, Josef Schlaghecken.jpg",
+   "Vicia faba pod (03).jpg",
+   "Vicia faba pod (05).jpg",
+   "Vicia faba pod (01).jpg",
+   "Broad bean pile (close up).jpg",
+   "-2021-07-07 Harvested broad beans, Trimingham, Norfolk..JPG",
    "-2019-05-17 Broad bean plant in flower.JPG",
    "Tuinboon bontbloeiend.jpg",
    "Vicia faba.jpg",
@@ -219,6 +227,22 @@ const FOTO = {
    "Cicer arietinum (4217744781).jpg",
    "Chickpea field.jpg",
    "Chickpea pods.jpg"
+  ]
+ },
+ "lenticchia": {
+  "file": "Vicia culinaris kz01.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Vicia_culinaris_kz01.jpg",
+  "autore": "Krzysztof Ziarnek, Kenraiz",
+  "licenza": "CC BY-SA 4.0",
+  "galleria": [
+   "Vicia culinaris kz01.jpg",
+   "Vicia culinaris kz02.jpg",
+   "Lentil plants.jpg",
+   "Vicia culinaris - Flors llenties1.jpg",
+   "Lens culinaris sl13.jpg",
+   "Vicia culinaris kz03.jpg",
+   "عدس.jpg",
+   "3 types of lentil.jpg"
   ]
  },
  "lattuga": {
@@ -692,6 +716,40 @@ const FOTO = {
    "Helianthus tuberosus PAN.JPG"
   ]
  },
+ "cappero": {
+  "file": "Caper berries in a bush on the Western Wall, Jerusalem.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Caper_berries_in_a_bush_on_the_Western_Wall,_Jerusalem.jpg",
+  "autore": "Bo Basil",
+  "licenza": "CC BY-SA 4.0",
+  "galleria": [
+   "Caper berries in a bush on the Western Wall, Jerusalem.jpg",
+   "Caper berries in one of the bushes on the Western Wall, Jerusalem.jpg",
+   "Caper bush - Capparis spinosa var nummularia IMG 5076.jpg",
+   "Capparis spinosa absnd (19).jpg",
+   "Capparis spinosa-IMG 3417.jpg",
+   "Capparis spinosa absnd (13).jpg",
+   "Capparis spinosa absnd (17).jpg",
+   "Capparis spinosa absnd (27).jpg",
+   "Capparis spinosa 0024.JPG"
+  ]
+ },
+ "zenzero": {
+  "file": "Ingwer (Zingiber officinale) Freiland Anbau Pflanze-2-Josef Schlaghecken.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Ingwer_(Zingiber_officinale)_Freiland_Anbau_Pflanze-2-Josef_Schlaghecken.jpg",
+  "autore": "Schlaghecken Josef",
+  "licenza": "CC BY-SA 4.0",
+  "galleria": [
+   "Ingwer (Zingiber officinale) Freiland Anbau Pflanze-2-Josef Schlaghecken.jpg",
+   "Zingiber officinale 001.JPG",
+   "Ingwer (Zingiber officinale) Freiland Anbau Pflanze-3-Josef Schlaghecken.jpg",
+   "Ingwer (Zingiber officinale) Freiland Anbau Pflanze-1-Josef Schlaghecken.jpg",
+   "A lush clump of green Zingiber officinale stalks, locally known as Ada in Assam, growing in a backyard herb garden.jpg",
+   "Hojas y flor de jengibre (Zingiber officinale).jpg",
+   "Ginger plant in garden.jpg",
+   "Ginger Leaves.jpg",
+   "Ginger Plant.JPG"
+  ]
+ },
  "rosmarino": {
   "file": "Rosemary Plant.jpg",
   "url": "https://commons.wikimedia.org/wiki/File:Rosemary_Plant.jpg",
@@ -1160,6 +1218,26 @@ const FOTO = {
    "Fico brogiotto nero.jpg",
    "FicusCarica.jpg",
    "Fig fruit.jpg"
+  ]
+ },
+ "gelso": {
+  "file": "Morus alba fruits.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Morus_alba_fruits.jpg",
+  "autore": "B.navez",
+  "licenza": "CC BY-SA 3.0",
+  "galleria": [
+   "Morus alba fruits.jpg",
+   "Morus alba (white mulberry), fruit (SaatPilot).jpg",
+   "Morus alba (white mulberry), fruit, view 2 (SaatPilot).jpg",
+   "Шелковица плоды 2025-06-18 Саратов.jpg",
+   "Ripe fruit of morus nigra.JPG",
+   "Morus nigra (fruit) - Samarkand June 2022.jpg",
+   "Silkworm mulberry tree zetarra marugatze arbolean3.JPG",
+   "Morus-alba.jpg",
+   "-2021-07-31 Mulberry tree, St Botolph’s churchyard, Trunch, Norfolk.JPG",
+   "Morus alba 'Macrophylla' Tree in spring.jpg",
+   "Morus alba tree in spring season 14.jpg",
+   "Black mulberry fruit (Morus nigra).jpg"
   ]
  },
  "ribes": {
