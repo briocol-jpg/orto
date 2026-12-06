@@ -1391,6 +1391,26 @@ const FOTO = {
    "Humulus lupulus 012.jpg"
   ]
  },
+ "tamaro": {
+  "file": "Reponchon.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Reponchon.jpg",
+  "autore": "Julien_31",
+  "licenza": "CC BY-SA 3.0",
+  "galleria": [
+   "Reponchon.jpg",
+   "Reponchon cap.jpg",
+   "Dioscorea communis RF.jpg",
+   "Dioscorea communis kz11.jpg",
+   "Tamus communis001.jpg",
+   "Tamus communis.jpg",
+   "Dioscorea communis kz07.jpg",
+   "Dioscorea communis kz10.jpg",
+   "Dioscorea communis kz06.jpg",
+   "Black Bryony berries - geograph.org.uk - 2667155.jpg",
+   "A garland of ripening berries - Black Bryony (Tamus communis) - geograph.org.uk - 571211.jpg",
+   "Tamier(0)a.jpg"
+  ]
+ },
  "silene": {
   "file": "Silene vulgaris kz06.jpg",
   "url": "https://commons.wikimedia.org/wiki/File:Silene_vulgaris_kz06.jpg",
@@ -1410,6 +1430,25 @@ const FOTO = {
    "Silene vulgaris 15-p.bot-silene.cucu-51.jpg",
    "Silene vulgaris 212570365.jpg",
    "Silene vulgaris in Split, Croatia 20230522 03.jpg"
+  ]
+ },
+ "pungitopo": {
+  "file": "Ruscus aculeatus kz03.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Ruscus_aculeatus_kz03.jpg",
+  "autore": "Krzysztof Ziarnek, Kenraiz",
+  "licenza": "CC BY-SA 4.0",
+  "galleria": [
+   "Ruscus aculeatus kz03.jpg",
+   "Ruscus aculeatus (butcher's broom), low evergreen shrub with stiff leaf-like shoots and red berries in woodland (SaatPilot).jpg",
+   "Ruscus aculeatus c.JPG",
+   "Ruscus aculeatus bushes.jpg",
+   "Ruscus aculeatus (butcher's broom), butcher's broom with spiny cladodes and a bright red berry (SaatPilot).jpg",
+   "Ruscus aculeatus, Santa Coloma de Farners.jpg",
+   "Ruscus aculeatus 3 RF.jpg",
+   "Ruscus aculeatus RF.jpg",
+   "Ruscus aculeatus Gavoi 950m 20072014.jpg",
+   "Ruscus aculeatus, ripe and unripe fruit, Buzovgrad, Bulgaria.jpg",
+   "Butchers Broom (Ruscus aculeatus) - geograph.org.uk - 6084449.jpg"
   ]
  }
 };
