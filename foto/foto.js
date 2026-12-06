@@ -53,6 +53,27 @@ const FOTO = {
    "Solanum tuberosum 004.JPG"
   ]
  },
+ "batata": {
+  "file": "Sweet Potato Leaf, Taichung, Taiwan 02.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Sweet_Potato_Leaf,_Taichung,_Taiwan_02.jpg",
+  "autore": "FireFeather",
+  "licenza": "CC BY-SA 4.0",
+  "galleria": [
+   "Sweet Potato Leaf, Taichung, Taiwan 02.jpg",
+   ".Ipomoea batatas flowers.jpg",
+   "Sweet-potato-field,katori-city,japan.JPG",
+   "Sweet potato field in Namegata, Ibaraki 04.jpg",
+   "Starr-080608-7436-Ipomoea batatas-leaves-Water plant Sand Island-Midway Atoll (24916219825).jpg",
+   "Starr-091222-0907-Ipomoea batatas-leaves-Lua Makika-Kahoolawe (24366003933).jpg",
+   "Ipomoea batatas 'reka rama' 20220119 121445.jpg",
+   "Kagoshima-Ibusuki Sweet-potatoes-field.jpg",
+   "PatataAnguillaraVenetaDeCo.jpg",
+   "Sweet Potato Flower in Full bloom.jpg",
+   "Sweet potato flower.jpg",
+   "Ipomoea batatas 'parapara' 20220108 194515.jpg",
+   "Sweetpotato harvest in Nash County, North Carolina.jpg"
+  ]
+ },
  "zucchino": {
   "file": "-2021-07-24 Courgette plant, Trimingham.JPG",
   "url": "https://commons.wikimedia.org/wiki/File:-2021-07-24_Courgette_plant,_Trimingham.JPG",
@@ -129,6 +150,30 @@ const FOTO = {
    "Bean planting.jpg"
   ]
  },
+ "fagiolospagna": {
+  "file": "-2019-07-02 Runner beans plants in flower (Phaseolus coccineus), Trimingham, Norfolk (2).JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:-2019-07-02_Runner_beans_plants_in_flower_(Phaseolus_coccineus),_Trimingham,_Norfolk_(2).JPG",
+  "autore": "Kolforn (Kolforn) I'd appreciate if you could mail me (Kolforn@gmail.com) if you",
+  "licenza": "CC BY-SA 4.0",
+  "galleria": [
+   "-2019-07-02 Runner beans plants in flower (Phaseolus coccineus), Trimingham, Norfolk (2).JPG",
+   "-2019-07-02 Runner beans plants in flower (Phaseolus coccineus), Trimingham, Norfolk (1).JPG",
+   "-2020-06-30 Runner beans in flower (Phaseolus coccineus), Trimingham, Norfolk (2).JPG",
+   "-2020-06-30 Runner beans in flower (Phaseolus coccineus), Trimingham, Norfolk (1).JPG",
+   "-2020-07-21 Small Runner beans and flowers, Trimingham, Norfolk.JPG",
+   "-2020-08-01 Runner beans and flowers, Trimingham, Norfolk.JPG",
+   "Phaseolus coccineus 003.JPG",
+   "Phaseolus coccineus 004.JPG",
+   "-2019-07-19 Runner bean plants with young beans (Phaseolus coccineus), Trimingham, Norfolk (1).JPG",
+   "Runner bean flowers.JPG",
+   "Phaseolus coccineus 001.JPG",
+   "-2019-07-19 Runner bean plants with young beans (Phaseolus coccineus), Trimingham, Norfolk (2).JPG",
+   "Arley Hall and Gardens, Runner beans growing in The Kitchen Garden - geograph.org.uk - 6994768.jpg",
+   "Blickling Lodge, walled kitchen garden, Runner beans and a novel way of staking them - geograph.org.uk - 7778631.jpg",
+   "Thriving runner beans in the vegetable garden at York Gate. - geograph.org.uk - 1586872.jpg",
+   "-2020-06-30 Hoverfly (Episyrphus balteatus) on a runner bean flower, Trimingham, Norfolk.jpg"
+  ]
+ },
  "pisello": {
   "file": "Peultjes planten Pisum sativum mange-tout.jpg",
   "url": "https://commons.wikimedia.org/wiki/File:Peultjes_planten_Pisum_sativum_mange-tout.jpg",
@@ -153,6 +198,27 @@ const FOTO = {
    "Vicia faba.jpg",
    "Crimson BB1.jpg",
    "Vicia faba - Royal Botanical Garden, Madrid.JPG"
+  ]
+ },
+ "cece": {
+  "file": "Cicer arietinum-1-pattypadi-yercaud-salem-India.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Cicer_arietinum-1-pattypadi-yercaud-salem-India.JPG",
+  "autore": "Yercaud-elango",
+  "licenza": "CC BY-SA 4.0",
+  "galleria": [
+   "Cicer arietinum-1-pattypadi-yercaud-salem-India.JPG",
+   "Starr-120415-4647-Cicer arietinum-flowers and leaves-Hawea Pl Olinda-Maui (24512572743).jpg",
+   "Starr-120415-4649-Cicer arietinum-flowers and leaves-Hawea Pl Olinda-Maui (24771737169).jpg",
+   "Starr-120415-4650-Cicer arietinum-flowers and leaves-Hawea Pl Olinda-Maui (24843772530).jpg",
+   "Starr-120415-4655-Cicer arietinum-flowers and leaves-Hawea Pl Olinda-Maui (24512585223).jpg",
+   "Starr-120415-4648-Cicer arietinum-flowers and leaves-Hawea Pl Olinda-Maui (25046161791).jpg",
+   "Cicer arietinum-2-pattypadi-yercaud-salem-India.JPG",
+   "Chickpeas Plant.jpg",
+   "Cicer arietinum HabitusFruitsFlowers BotGardBln0906.jpg",
+   "Cicer arietinum HabitusFruits BotGardBln0906a.jpg",
+   "Cicer arietinum (4217744781).jpg",
+   "Chickpea field.jpg",
+   "Chickpea pods.jpg"
   ]
  },
  "lattuga": {
@@ -188,6 +254,24 @@ const FOTO = {
    "Radicchio & Roma Salat (2024-06-30) 01.jpg"
   ]
  },
+ "indivia": {
+  "file": "Chicoree frisee.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Chicoree_frisee.jpg",
+  "autore": "Atilin",
+  "licenza": "CC BY 3.0",
+  "galleria": [
+   "Chicoree frisee.jpg",
+   "Frisée.jpg",
+   "Cichorium endivia field.jpg",
+   "Endives, near Offham - geograph.org.uk - 6263641.jpg",
+   "White Hats for shade to make White Endive for salads. - panoramio.jpg",
+   "Andijvie (Cichorium endivia).jpg",
+   "Endivien (Cichorium endivia) Jungpflanzen-1, Josef Schlaghecken.jpg",
+   "Innerstädtischer Erwerbsgartenbau in Bamberg - Pflanzen im Garten des Gärtner- und Häckermuseums 10.jpg",
+   "Cichorium endivia - Botanischer Garten Mainz IMG 5453.JPG",
+   "Cichorium endivia J2.JPG"
+  ]
+ },
  "spinacio": {
   "file": "Spinazie vrouwelijke plant (Spinacia oleracea female plant).jpg",
   "url": "https://commons.wikimedia.org/wiki/File:Spinazie_vrouwelijke_plant_(Spinacia_oleracea_female_plant).jpg",
@@ -210,6 +294,24 @@ const FOTO = {
    "Starr-090801-3527-Beta vulgaris subsp cicla-habit in garden-Olinda-Maui (24343989063).jpg",
    "Starr-100508-6084-Beta vulgaris subsp cicla-habit in vegetable garden-Olinda-Maui (24919803212).jpg",
    "Starr-090707-2407-Beta vulgaris subsp cicla-in vegetable garden-Olinda-Maui (24673569230).jpg"
+  ]
+ },
+ "barbabietola": {
+  "file": "Beetroot 1614.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Beetroot_1614.jpg",
+  "autore": "Susan Slater",
+  "licenza": "CC BY-SA 4.0",
+  "galleria": [
+   "Beetroot 1614.jpg",
+   "-2019-09-15 Beetroot plants, Trimingham.JPG",
+   "9 365 Beetroot (27015792555).jpg",
+   "Beets-Bundle.jpg",
+   "Uncommon beetroot colours.jpg",
+   "Beta vulgaris, San Francisco farmers market.jpg",
+   "Beetroot jm26647.jpg",
+   "Red beet (Beta vulgaris L.).jpg",
+   "Beetroots in a basket.jpg",
+   "A basket of Beetroot.jpg"
   ]
  },
  "rucola": {
@@ -275,6 +377,25 @@ const FOTO = {
    "Apium graveolens 001.JPG"
   ]
  },
+ "sedanorapa": {
+  "file": "Celeriac J2.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Celeriac_J2.jpg",
+  "autore": "Jamain",
+  "licenza": "CC BY-SA 3.0",
+  "galleria": [
+   "Celeriac J2.jpg",
+   "Celeriac J1.jpg",
+   "Miřík celer (Apium graveolens) - před sklizní.jpg",
+   "Sellerie (Apium) Knollen Weichfäule, Josef Schlaghecken.jpg",
+   "Knolselderij (Apium graveolens var. rapaceum) 'Dolvi'.jpg",
+   "-2018-10-31 A crop of celeriac at Snetterton, Norfolk.jpg",
+   "Knolselderij (Apium graviolens var. rapaceum).jpg",
+   "Knolselderij knol (Apium graveolens var. rapaceum) 'Dolvi'.jpg",
+   "Knolselderij plant (Apium graveolens var. rapaceum) 'Dolvi'.jpg",
+   "Celery root.JPG",
+   "Apiales - Apium graveolens - 2.jpg"
+  ]
+ },
  "cipolla": {
   "file": "Field with onions.jpg",
   "url": "https://commons.wikimedia.org/wiki/File:Field_with_onions.jpg",
@@ -297,6 +418,24 @@ const FOTO = {
    "Garlic Fields Thattaneri Nilgiris Nov24 A7CR 05218.jpg",
    "Knoblauch Bluete 3.JPG",
    "Knoblauch (Allium sativum)-20200621-RM-085344.jpg"
+  ]
+ },
+ "scalogno": {
+  "file": "Allium cepa Aggregatum Grp.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Allium_cepa_Aggregatum_Grp.jpg",
+  "autore": "Anna Kenklies from St Albans, United Kingdom",
+  "licenza": "CC BY 2.0",
+  "galleria": [
+   "Allium cepa Aggregatum Grp.jpg",
+   "-365photo shallots (20661169284).jpg",
+   "Piala Tula (Allium cepa L. var. aggregatum).jpg",
+   "Cipolla patata Allium cepa Aggregatum - Ide64.jpg",
+   "A. cepa var. aggregatum conreu.JPG",
+   "Shallots-Whole.jpg",
+   "Echalote p1040227.jpg",
+   "Scalogno di Romagna Igp.jpg",
+   "Shallots.jpg",
+   "Allium cepa aggregatum - Diversi fenotipi di cipolla patata.jpg"
   ]
  },
  "porro": {
@@ -335,6 +474,60 @@ const FOTO = {
    "Cauliflower plants growing in New Jersey in April.jpg"
   ]
  },
+ "cavolobruxelles": {
+  "file": "-2020-12-15 Harvested stick of Brussel Sprouts, Trimingham (1).JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:-2020-12-15_Harvested_stick_of_Brussel_Sprouts,_Trimingham_(1).JPG",
+  "autore": "Kolforn (Kolforn) I'd appreciate if you could mail me (Kolforn@gmail.com) if you",
+  "licenza": "CC BY-SA 4.0",
+  "galleria": [
+   "-2020-12-15 Harvested stick of Brussel Sprouts, Trimingham (1).JPG",
+   "-2020-12-15 Harvested stick of Brussel Sprouts, Trimingham (2).JPG",
+   "Young brussels sprouts (6151054231).jpg",
+   "Brussels Sprouts ready for harvest.jpg",
+   "Brassica Oleracea Gemmifera.JPG",
+   "Young brussels sprouts plant.jpg",
+   "Rosenkohl bei minus 5°C-Josef Schlaghecken.jpg",
+   "Field of Brussels Sprouts near Denhead of Arbirlot - geograph.org.uk - 1152161.jpg",
+   "Rosenkohl nach -9°C Frost-Josef Schlaghecken.jpg",
+   "Frankfurt Skyline with Brussels Sprouts.jpg",
+   "Brussels sprouts J1.jpg"
+  ]
+ },
+ "cavolorapa": {
+  "file": "Pink Kohlrabi.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Pink_Kohlrabi.jpg",
+  "autore": "Anita Martinz from Klagenfurt, Austria",
+  "licenza": "CC BY 2.0",
+  "galleria": [
+   "Pink Kohlrabi.jpg",
+   "Brassica oleracea var. gongylodes (kohlrabi).jpg",
+   "Kohlrabi im gewächshaus (42181327635).jpeg",
+   "Kurpfalzhof Kohlrabi Oktober 2011.JPG",
+   "Kohlrabi & Rote Bete (2024-07-15) 01.jpg",
+   "AKohlrabi.jpg",
+   "20110917Kohlrabi Neulussheim1.jpg",
+   "Kohlrabi Pflanztiefe--Josef Schlaghecken.jpg",
+   "KohlrabiinMarket.jpg"
+  ]
+ },
+ "rapa": {
+  "file": "Turnip J2.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Turnip_J2.JPG",
+  "autore": "Jamain",
+  "licenza": "CC BY-SA 3.0",
+  "galleria": [
+   "Turnip J2.JPG",
+   "Turnip J1.jpg",
+   "Turnip J3.jpg",
+   "Turnip 2622027.jpg",
+   "CSA-Tokyo-Turnips.jpg",
+   "Hakurei turnips (49856034022).jpg",
+   "Rapini.jpg",
+   "Brassica rapa 15-p.bot-brassi.rapa-16.jpg",
+   "Brassica rapa 15-p.bot-brassi.rapa-21.jpg",
+   "2017 War Garden - Turnip Harvest (35118132166).jpg"
+  ]
+ },
  "ravanello": {
   "file": "Rave (Raphanus sativus).jpg",
   "url": "https://commons.wikimedia.org/wiki/File:Rave_(Raphanus_sativus).jpg",
@@ -371,6 +564,26 @@ const FOTO = {
    "Northern corn leaf blight.JPG",
    "Corn blooming.jpg",
    "Piccole piante di mais.JPG"
+  ]
+ },
+ "popcorn": {
+  "file": "Popcorn grown in garden.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Popcorn_grown_in_garden.jpg",
+  "autore": "Geo Lightspeed7",
+  "licenza": "CC BY-SA 4.0",
+  "galleria": [
+   "Popcorn grown in garden.jpg",
+   "Glass gem corn with husk.jpg",
+   "Multicolored glass gem corn.jpg",
+   "Mais Hopi.jpg",
+   "Popcorn Harvest (20210930-NRCS-BJOC-053).jpg",
+   "Popcorn Harvest (20210930-NRCS-BJOC-044).jpg",
+   "Strawberry Popcorn - Zea mays \"fraise\" L., 1753.jpg",
+   "Popcorn, 2020-11-26, 01.jpg",
+   "Hopi Blue Corn.jpg",
+   "Pop corner.jpg",
+   "Specimen of Zea Mays Everta.jpg",
+   "PopcornPartiallyShelled2007.jpg"
   ]
  },
  "fragola": {
@@ -457,6 +670,26 @@ const FOTO = {
    "Fiore di Carciofo.jpg",
    "Carciofo.JPG",
    "Pleubian 22 Artichauts 2010.jpg"
+  ]
+ },
+ "topinambur": {
+  "file": "Helianthus tuberosus tubers & flowers.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Helianthus_tuberosus_tubers_%26_flowers.jpg",
+  "autore": "Ethanappleseed",
+  "licenza": "CC BY-SA 3.0",
+  "galleria": [
+   "Helianthus tuberosus tubers & flowers.jpg",
+   "Des fleurs de Topinambur (Helianthus tuberosus).jpg",
+   "Jerusalem artichoke, Ehrenbach.jpg",
+   "Sunroot top.jpg",
+   "Sunroot growing.jpg",
+   "Gardenology.org-IMG 2838 rbgs11jan.jpg",
+   "Villa Haas Sinn Topinambur - farbiger Akzent.jpeg",
+   "Helianthus tuberosus 5Dsr 1826.jpg",
+   "Helianthus tuberosus-fond noir.jpg",
+   "Csicsóka (Helianthus tuberosus).jpg",
+   "Helianthus tuberosus tuber harvest.jpg",
+   "Helianthus tuberosus PAN.JPG"
   ]
  },
  "rosmarino": {
@@ -1069,6 +1302,44 @@ const FOTO = {
    "Ziziphus jujuba Habitus 2010-10-26 ArboretoParqueElPilarCiudadReal.jpg"
   ]
  },
+ "noce": {
+  "file": "Juglans regia 2009 G2.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Juglans_regia_2009_G2.jpg",
+  "autore": "George Chernilevsky",
+  "licenza": "Public domain",
+  "galleria": [
+   "Juglans regia 2009 G2.jpg",
+   "Juglans regia Echte Walnussfrucht 1.jpg",
+   "Juglans regia Echte Walnussfrucht 2.jpg",
+   "Juglans regia Echte Walnussfrucht 3.jpg",
+   "Juglans regia 2009 G1.jpg",
+   "Juglans regia 005.JPG",
+   "Juglans regia 011.JPG",
+   "Juglans regia, walnut, with ripening nuts.JPG",
+   "2026-03-07 D500-2004 Achim-Lammerts Juglans-regia.jpg",
+   "Juglans regia autumn 2009.jpg",
+   "Blooming walnut (Juglans regia).jpg",
+   "Juglans regia 007.jpg",
+   "Juglans regia 008.jpg"
+  ]
+ },
+ "nocciolo": {
+  "file": "Corylus avellana 0005.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Corylus_avellana_0005.JPG",
+  "autore": "H. Zell",
+  "licenza": "CC BY-SA 3.0",
+  "galleria": [
+   "Corylus avellana 0005.JPG",
+   "Плод од лешник Corylus avellana.jpg",
+   "Corylus avellana 0001.JPG",
+   "Corylus avellana.jpg",
+   "Avellano (Corylus avellana), Hartelholz, Múnich, Alemania2.jpg",
+   "(ms) Corylus avellana 4.jpg",
+   "Corylus avellana 0007.JPG",
+   "Hazelnut Orchard (7715075436).jpg",
+   "Hazelnut Orchard - geograph.org.uk - 1144303.jpg"
+  ]
+ },
  "goumi": {
   "file": "Goumi-fruits.jpg",
   "url": "https://commons.wikimedia.org/wiki/File:Goumi-fruits.jpg",
@@ -1079,6 +1350,66 @@ const FOTO = {
    "Elaeagnus multiflora kz4.jpg",
    "Elaeagnus multiflora kz3.jpg",
    "Elaeagnus multiflora kz5.jpg"
+  ]
+ },
+ "tarassaco": {
+  "file": "Taraxacum officinale (dandelion), yellow flower heads and a seed head above a leaf rosette (SaatPilot).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Taraxacum_officinale_(dandelion),_yellow_flower_heads_and_a_seed_head_above_a_leaf_rosette_(SaatPilot).jpg",
+  "autore": "Steffen Bauer (www.saatpilot.de)",
+  "licenza": "CC BY 4.0",
+  "galleria": [
+   "Taraxacum officinale (dandelion), yellow flower heads and a seed head above a leaf rosette (SaatPilot).jpg",
+   "Taraxacum officinale (dandelion), close-up of a yellow flower head beside a white seed head (SaatPilot).jpg",
+   "Taraxacum officinale (dandelion), dandelion with yellow flowers and a ripe seed head in grass (SaatPilot).jpg",
+   "Taraxacum officinale head2 (16375880772).jpg",
+   "Dandelion flower 02.jpg",
+   "Taraxacum officinale (151532705).jpg",
+   "Taraxacum officinale in pasture.jpg",
+   "Taraxacum officinale in Remiremont, France - 2022-05-03 - 02.jpg",
+   "Taraxacum officinale in Remiremont, France - 2022-05-03 - 04.jpg",
+   "Taraxacum officinale bracts2 (16189448030).jpg",
+   "Taraxacum officinale latex1 (16350777796).jpg"
+  ]
+ },
+ "luppolo": {
+  "file": "Humulus lupulus kz15.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Humulus_lupulus_kz15.jpg",
+  "autore": "Krzysztof Ziarnek, Kenraiz",
+  "licenza": "CC BY-SA 4.0",
+  "galleria": [
+   "Humulus lupulus kz15.jpg",
+   "Humulus lupulus kz29.jpg",
+   "Humulus lupulus lupuloides (4943286656).jpg",
+   "Humulus lupulus lupuloides (4943284638).jpg",
+   "Humulus lupulus kz27.jpg",
+   "Common hop (Humulus lupulus). Berezitsko.jpg",
+   "Humulus lupulus (hop), climbing bines with lobed leaves covering a support (SaatPilot).jpg",
+   "Humulus lupulus (hop), hop vine covering a support, with hanging green cones among the foliage (SaatPilot).jpg",
+   "Humulus lupulus lupuloides (4942708463).jpg",
+   "Humulus lupulus 731789277.jpg",
+   "Inflorescences femelles de houblon - Humulus lupulus.jpg",
+   "Humulus lupulus 012.jpg"
+  ]
+ },
+ "silene": {
+  "file": "Silene vulgaris kz06.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Silene_vulgaris_kz06.jpg",
+  "autore": "Krzysztof Ziarnek, Kenraiz",
+  "licenza": "CC BY-SA 4.0",
+  "galleria": [
+   "Silene vulgaris kz06.jpg",
+   "Silene vulgaris kz05.jpg",
+   "Silene vulgaris kz04.jpg",
+   "Silene vulgaris in Split, Croatia 20230522 02.jpg",
+   "Silene vulgaris in Split, Croatia 20230522 01.jpg",
+   "Taubenkopf-Leimkraut am Wachstein.jpg",
+   "Silene vulgaris StemandLeaves 11April2009 CampodeCalatrava.jpg",
+   "Silene vulgaris Lepnica rozdęta 2021-04-04 Radunia 02.jpg",
+   "Silene vulgaris in Aveyron (3).jpg",
+   "Silene vulgaris 15-p.bot-silene.cucu-50.jpg",
+   "Silene vulgaris 15-p.bot-silene.cucu-51.jpg",
+   "Silene vulgaris 212570365.jpg",
+   "Silene vulgaris in Split, Croatia 20230522 03.jpg"
   ]
  }
 };
