@@ -9,7 +9,7 @@ importScripts("versione.js", "foto/foto.js", "foto/malattie.js"); // VERSIONE_AP
 const VERSIONE = "orto-v" + VERSIONE_APP;
 // Modello delle malattie e motore (~17 MB): cache a parte, che non si svuota a
 // ogni versione; si riempie al primo uso del riconoscimento da foto.
-const MODELLO = "orto-modello-v1";
+const MODELLO = "orto-modello-v2";
 // File ricevuti con «Condividi → Il mio orto» (copia dell'orto da WhatsApp):
 // il service worker lo tiene qui e apre l'app su #ricevuto, che lo legge e lo toglie.
 const CONDIVISI = "orto-condivisi";

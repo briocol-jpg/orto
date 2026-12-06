@@ -404,7 +404,7 @@ function vistaLuna() {
         ${filtri.bio && g.sfavorevoli.length ? `<div class="piccolo">${testoSfavorevoli(g)}</div>` : ""}
       </div></div>`);
   }
-  const opzioni = elencoOrtaggi().map((x) => `<option value="${x.id}" ${x.id === lunaOrtaggio ? "selected" : ""}>${esc(x.nome)}</option>`).join("");
+  const opzioni = htmlOpzioni(elencoOrtaggi().map((x) => [x.id, x.nome, gruppoOrtaggio(x)]), lunaOrtaggio);
   const attOpz = Object.entries(ATTIVITA_LUNA).filter(([k]) => haAtt(k)).map(([k, a]) => `<option value="${k}" ${k === lunaAtt ? "selected" : ""}>${a.nome}</option>`).join("");
   return `<p><a href="#calendario">← Calendario</a></p>
     <h2>🌙 La luna giorno per giorno</h2>

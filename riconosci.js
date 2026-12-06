@@ -1,7 +1,8 @@
 // =============================================================================
-// Riconoscimento da foto (modello delle malattie v1, in prova)
+// Riconoscimento da foto (modello delle malattie v2, dal 1.0; prima la v1)
 //
-// Classificatore YOLO11n-cls (224 px, 15 classi) addestrato sulle foto di
+// Classificatore YOLO11n-cls (224 px, 22 classi: ortaggi, frutti, agrumi e
+// funghi del legno) addestrato sulle foto di
 // iNaturalist e PlantDoc (script in tools/malattie/), esportato in ONNX e
 // fatto girare sul telefono con onnxruntime-web (file in modello/). Tutto
 // resta sul telefono: la foto non viene mandata da nessuna parte.
@@ -9,26 +10,34 @@
 // service worker li tiene in cache e funziona anche senza rete.
 // =============================================================================
 
-const MODELLO_URL = "modello/malattie_v1.onnx";
+const MODELLO_URL = "modello/malattie_v2.onnx";
 // Ordine delle uscite del modello (names dell'export Ultralytics).
-const CLASSI_MODELLO = ["afidi", "aleurodidi", "alternaria", "altica", "botrite", "bruchi", "cimici",
-  "coccinella", "dorifora", "lumache", "oidio", "peronospora", "sana", "septoria", "virus"];
+const CLASSI_MODELLO = ["afidi", "aleurodidi", "alternaria", "altica", "bolla", "botrite", "bruchi", "cimici",
+  "coccinella", "cocciniglia", "dorifora", "funghi_legno", "lumache", "monilia", "mosca_olivo", "occhio_pavone",
+  "oidio", "peronospora", "sana", "septoria", "ticchiolatura", "virus"];
 // Classe del modello -> nome da mostrare e schede della guida (PROBLEMI in data.js).
 const CLASSI_INFO = {
   afidi: { nome: "Afidi", problemi: ["afidi"] },
   aleurodidi: { nome: "Mosca bianca", problemi: ["aleurodidi"] },
   alternaria: { nome: "Alternaria", problemi: ["alternaria"] },
   altica: { nome: "Altica", problemi: ["altica"] },
+  bolla: { nome: "Bolla del pesco", problemi: ["bolla-pesco"] },
   botrite: { nome: "Botrite (muffa grigia)", problemi: ["botrite"] },
   bruchi: { nome: "Bruchi", problemi: ["cavolaia", "nottue"] },
   cimici: { nome: "Cimici", problemi: ["cimici"] },
   coccinella: { nome: "Coccinella", problemi: [], nota: "È un'amica dell'orto: mangia gli afidi. Lasciala dov'è." },
+  cocciniglia: { nome: "Cocciniglia", problemi: ["cocciniglia"] },
   dorifora: { nome: "Dorifora", problemi: ["dorifora"] },
+  funghi_legno: { nome: "Funghi sul tronco (carie del legno)", problemi: ["carie-legno"] },
   lumache: { nome: "Lumache o limacce", problemi: ["lumache"] },
-  oidio: { nome: "Oidio (mal bianco)", problemi: ["oidio"] },
-  peronospora: { nome: "Peronospora", problemi: ["peronospora-pomodoro", "peronospora"] },
+  monilia: { nome: "Monilia", problemi: ["monilia"] },
+  mosca_olivo: { nome: "Mosca dell'olivo", problemi: ["mosca-olivo"] },
+  occhio_pavone: { nome: "Occhio di pavone dell'olivo", problemi: ["occhio-pavone"] },
+  oidio: { nome: "Oidio (mal bianco)", problemi: ["oidio", "oidio-vite"] },
+  peronospora: { nome: "Peronospora", problemi: ["peronospora-pomodoro", "peronospora", "peronospora-vite"] },
   sana: { nome: "Pianta sana", problemi: [], nota: "Non vede malattie né parassiti." },
   septoria: { nome: "Septoria", problemi: ["septoria"] },
+  ticchiolatura: { nome: "Ticchiolatura", problemi: ["ticchiolatura"] },
   virus: { nome: "Virus (mosaico)", problemi: ["virus"] },
 };
 const SICURO = 0.7; // sotto questa soglia mostra anche la seconda ipotesi

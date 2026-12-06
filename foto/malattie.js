@@ -2290,5 +2290,61 @@ const FOTO_MALATTIE = {
    "licenza": "CC BY-SA 4.0",
    "fonte": "Wikimedia Commons"
   }
+ ],
+ "carie-legno": [
+  {
+   "chiave": "inat:285765119",
+   "piccola": "https://inaturalist-open-data.s3.amazonaws.com/photos/285765119/medium.jpg",
+   "grande": "https://inaturalist-open-data.s3.amazonaws.com/photos/285765119/large.jpg",
+   "autore": "bernardwieser",
+   "licenza": "CC BY-NC",
+   "url": "https://www.inaturalist.org/photos/285765119",
+   "fonte": "iNaturalist"
+  },
+  {
+   "chiave": "inat:767354877",
+   "piccola": "https://inaturalist-open-data.s3.amazonaws.com/photos/767354877/medium.jpg",
+   "grande": "https://inaturalist-open-data.s3.amazonaws.com/photos/767354877/large.jpg",
+   "autore": "wild_about_nature",
+   "licenza": "CC BY-NC",
+   "url": "https://www.inaturalist.org/photos/767354877",
+   "fonte": "iNaturalist"
+  },
+  {
+   "chiave": "inat:465917391",
+   "piccola": "https://inaturalist-open-data.s3.amazonaws.com/photos/465917391/medium.jpeg",
+   "grande": "https://inaturalist-open-data.s3.amazonaws.com/photos/465917391/large.jpeg",
+   "autore": "Carlos Picanço",
+   "licenza": "CC BY-NC",
+   "url": "https://www.inaturalist.org/photos/465917391",
+   "fonte": "iNaturalist"
+  },
+  {
+   "chiave": "inat:442269720",
+   "piccola": "https://inaturalist-open-data.s3.amazonaws.com/photos/442269720/medium.jpg",
+   "grande": "https://inaturalist-open-data.s3.amazonaws.com/photos/442269720/large.jpg",
+   "autore": "Pablo Silvestre Pérez",
+   "licenza": "CC BY-NC",
+   "url": "https://www.inaturalist.org/photos/442269720",
+   "fonte": "iNaturalist"
+  },
+  {
+   "chiave": "inat:510937039",
+   "piccola": "https://inaturalist-open-data.s3.amazonaws.com/photos/510937039/medium.jpg",
+   "grande": "https://inaturalist-open-data.s3.amazonaws.com/photos/510937039/large.jpg",
+   "autore": "atom1998",
+   "licenza": "CC BY-NC",
+   "url": "https://www.inaturalist.org/photos/510937039",
+   "fonte": "iNaturalist"
+  },
+  {
+   "chiave": "inat:657941902",
+   "piccola": "https://inaturalist-open-data.s3.amazonaws.com/photos/657941902/medium.jpg",
+   "grande": "https://inaturalist-open-data.s3.amazonaws.com/photos/657941902/large.jpg",
+   "autore": "rebecagalicia",
+   "licenza": "CC BY-NC",
+   "url": "https://www.inaturalist.org/photos/657941902",
+   "fonte": "iNaturalist"
+  }
  ]
 };

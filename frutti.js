@@ -442,7 +442,14 @@ PROBLEMI.push(
     riconosci: "La pianta ingiallisce e appassisce anche se la terra è umida, rami che seccano; al colletto la corteccia si stacca e sotto c'è un feltro bianco con odore di funghi (armillaria). Succede dove l'acqua ristagna.",
     cura: "Scopri il colletto e lascia asciugare; migliora il drenaggio. Se la pianta è morta, toglila con le radici e non ripiantare frutti nello stesso punto per qualche anno.",
     previeni: "Pianta su un piccolo rialzo nei terreni pesanti; non interrare il punto d'innesto; annaffia senza ristagni." },
+  { id: "carie-legno", nome: "Funghi sul tronco (carie del legno)", tipo: "Fungo del legno",
+    colpisce: ORTAGGI.filter((o) => o.frutta).map((o) => o.id),
+    sintomi: ["funghiTronco", "rami"],
+    riconosci: "Funghi a mensola, a ventaglio o a crosta sul tronco o sui rami grossi (es. Trametes, Stereum, Phellinus, Laetiporus giallo). Sono il «frutto» di un fungo che vive dentro il legno e lo marcisce: entra da tagli di potatura grossi, rami spezzati e ferite. Il legno sotto diventa spugnoso o friabile.",
+    cura: "Non si guarisce: il fungo è già dentro il legno. Togli i funghi che vedi e, se sono su un ramo, taglialo nel legno sano, con le forbici disinfettate. Se sono sul tronco controlla se è vuoto o tenero (battilo con un bastone: suona sordo): un albero molto marcio può spezzarsi, va tolto se è vicino a case, strade o persone. Il legno colpito va bruciato o portato via, non nel compost.",
+    previeni: "Pota d'inverno con tagli puliti e piccoli, appena fuori dal collare del ramo, senza lasciare monconi; evita i tagli grossi (meglio potare un po' ogni anno). Ripara la pianta da ferite di decespugliatore e tosaerba. Niente mastice sui tagli: chiude l'umidità dentro." },
 );
+SINTOMI.funghiTronco = "Funghi (mensole o croste) sul tronco o sui rami";
 
 // Problemi «di tutti» che non riguardano gli alberi (la moria delle piantine).
 function problemaPerFrutta(p, o) { return !(o?.frutta && p.soloOrtaggi); }

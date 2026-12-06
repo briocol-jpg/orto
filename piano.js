@@ -725,7 +725,7 @@ function htmlListaPiano(P) {
       ${htmlDaChiudere(P.anno)}
       ${righe ? `<ul class="elenco">${righe}</ul>` : `<p class="tenue">Nessun ortaggio: aggiungili qui sotto.</p>`}
       <div class="riga-bottoni" style="align-items:center">
-        <select id="piano-nuovo" style="width:auto;flex:1;min-width:10em">${opzioniOrtaggi().map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("")}</select>
+        <select id="piano-nuovo" style="width:auto;flex:1;min-width:10em">${htmlOpzioni(opzioniOrtaggi(), "")}</select>
         <button class="secondario" id="piano-aggiungi">＋ Aggiungi</button>
       </div>
       ${htmlRestano(P.anno)}

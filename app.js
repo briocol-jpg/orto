@@ -418,9 +418,29 @@ function misureAiuola(a) {
   return a.misure || "";
 }
 function preferito(id) { return S.impostazioni.preferiti.includes(id); }
+// Prima i preferiti ★, poi ortaggi ed erbe, poi alberi da frutto e agrumi (non
+// mescolati: nelle tendine fanno tre gruppi, vedi gruppoOrtaggio e htmlOpzioni).
 function elencoOrtaggi() {
   const tutti = [...ORTAGGI].sort((a, b) => a.nome.localeCompare(b.nome, "it"));
-  return [...tutti.filter((o) => preferito(o.id)), ...tutti.filter((o) => !preferito(o.id))];
+  const altri = tutti.filter((o) => !preferito(o.id));
+  return [...tutti.filter((o) => preferito(o.id)), ...altri.filter((o) => !o.frutta), ...altri.filter((o) => o.frutta)];
+}
+function gruppoOrtaggio(o) {
+  return preferito(o.id) ? "★ I tuoi preferiti" : o.frutta ? "🍎 Alberi da frutto e agrumi" : "🥬 Ortaggi ed erbe aromatiche";
+}
+// <option> di una tendina da [[valore, testo, gruppo?]]: le voci di fila con lo
+// stesso gruppo vanno in un <optgroup> col titolo del gruppo.
+function htmlOpzioni(opzioni, scelto) {
+  let html = "", aperto = null;
+  for (const [v, t, g] of opzioni) {
+    if ((g || null) !== aperto) {
+      if (aperto) html += "</optgroup>";
+      if (g) html += `<optgroup label="${esc(g)}">`;
+      aperto = g || null;
+    }
+    html += `<option value="${esc(v)}" ${String(v) === String(scelto ?? "") ? "selected" : ""}>${esc(t)}</option>`;
+  }
+  return html + (aperto ? "</optgroup>" : "");
 }
 function amiciDi(id) {
   return AMICI.filter((p) => p.includes(id)).map((p) => (p[0] === id ? p[1] : p[0]));
@@ -933,7 +953,7 @@ function modulo({ titolo, campi, testoSalva = "Salva", salva, aggiorna, elimina,
       // mappa: true = sotto il menu c'è la pianta dell'orto, si sceglie toccando l'aiuola.
       const mappa = c.mappa ? htmlPianta(null, true) : "";
       return `<label for="m_${c.id}">${esc(c.etichetta)}</label><select id="m_${c.id}" name="${c.id}" ${req}>
-        ${c.opzioni.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(val) ? "selected" : ""}>${esc(t)}</option>`).join("")}
+        ${htmlOpzioni(c.opzioni, val)}
       </select>${mappa ? `<details class="mappa-scelta" open><summary>🗺️ Oppure tocca l'aiuola sulla mappa</summary>${mappa}</details>` : ""}`;
     }
     if (c.tipo === "textarea") {
@@ -1020,7 +1040,7 @@ function salva_e_ridisegna() {
 // Moduli: aiuole, colture, eventi
 // -----------------------------------------------------------------------------
 function opzioniOrtaggi() {
-  return [["", "— scegli —"], ...elencoOrtaggi().map((o) => [o.id, `${preferito(o.id) ? "★ " : ""}${o.emoji} ${o.nome}`])];
+  return [["", "— scegli —"], ...elencoOrtaggi().map((o) => [o.id, `${o.emoji} ${o.nome}`, gruppoOrtaggio(o)])];
 }
 function opzioniAiuole(conSemenzaio = true) {
   return aiuoleOrdinate().filter((a) => a.semenzaio ? conSemenzaio : coltivabile(a)).map((a) => [a.id, nomeAiuola(a)]);
@@ -1085,7 +1105,7 @@ function moduloAiuola(a) {
       { id: "porta", etichetta: "🚪 Porta (serra o capanno): da che lato si entra", tipo: "select", opzioni: Object.entries(PORTE), valore: a?.porta ?? "" },
       { id: "pacciamatura", etichetta: "Pacciamatura proposta per le colture nuove (ogni coltura poi può avere la sua)", tipo: "select", opzioni: Object.entries(PACCIAMATURE), valore: a?.pacciamatura ?? "" },
       { id: "fissa", etichetta: "Sempre lo stesso ortaggio, ogni anno (non si ruota: es. zucca che sale sul tetto)", tipo: "select",
-        opzioni: [["", "— no, si ruota —"], ...elencoOrtaggi().map((o) => [o.id, `${o.emoji} ${o.nome}`])], valore: a?.fissa ?? "" },
+        opzioni: [["", "— no, si ruota —"], ...elencoOrtaggi().map((o) => [o.id, `${o.emoji} ${o.nome}`, gruppoOrtaggio(o)])], valore: a?.fissa ?? "" },
       { id: "righe", etichetta: "Scacchiera proposta per le colture nuove: righe a, b, c… (dal fondo verso di te; ogni coltura poi può avere la sua)", tipo: "number", passo: "1", valore: grigliaAiuola(a).righe },
       { id: "colonne", etichetta: "… e colonne 1, 2, 3… (da sinistra a destra)", tipo: "number", passo: "1", valore: grigliaAiuola(a).colonne },
       { id: "caselleVasi", etichetta: "🏺 Le caselle sono vasi? (sulla mappa ogni casella diventa un vaso e ogni fila è centrata, come i vasi a piramide)", tipo: "select",
@@ -1264,7 +1284,7 @@ function moduloParte(b, p) {
       { id: "dal", etichetta: "C'è dal giorno (vuoto = da sempre)", tipo: "date", valore: b ? (b.dal ? inizioParte(b) : "") : annoPianta && annoPianta > String(oggi().getFullYear()) ? `${annoPianta}-01-01` : "" },
       { id: "fino", etichetta: "C'è fino al giorno (vuoto = sempre). Dopo non c'è più, ma resta nella storia di quel periodo (es. parti per le colture estive fino al 31 agosto, altre per quelle autunnali dal 1° settembre)", tipo: "date", valore: b?.fino ? fineParte(b) : "" },
       { id: "fissa", etichetta: "Sempre lo stesso ortaggio, ogni anno (non si ruota)", tipo: "select",
-        opzioni: [["", "— no, si ruota —"], ...elencoOrtaggi().map((o) => [o.id, `${o.emoji} ${o.nome}`])], valore: b?.fissa ?? "" },
+        opzioni: [["", "— no, si ruota —"], ...elencoOrtaggi().map((o) => [o.id, `${o.emoji} ${o.nome}`, gruppoOrtaggio(o)])], valore: b?.fissa ?? "" },
       { id: "note", etichetta: "Note", tipo: "textarea", valore: b?.note },
     ],
     extra: `<p class="tenue piccolo">Zona, numero, fila, serra e porta sono quelli di ${esc(nomeAiuola(p))}: si cambiano lì.</p>`,
@@ -1871,7 +1891,7 @@ function apriDiagnosi({ ortaggioId = "", aiuolaId = "", impiantoId = "" } = {}) 
     const o = PER_ID[ortaggio];
     return `
       <label for="d_ortaggio">Ortaggio</label>
-      <select id="d_ortaggio">${[["", "— tutti —"], ...opzioniOrtaggi().slice(1)].map(([v, t]) => `<option value="${v}" ${v === ortaggio ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
+      <select id="d_ortaggio">${htmlOpzioni([["", "— tutti —"], ...opzioniOrtaggi().slice(1)], ortaggio)}</select>
       <p style="margin:12px 0 4px"><b>Cosa vedi?</b> <span class="tenue piccolo">Tocca uno o più sintomi.</span></p>
       <div class="sintomi">${sintomi.map((k) => `<button type="button" class="chip${scelti.has(k) ? " attiva" : ""}" data-sintomo="${k}">${esc(SINTOMI[k])}</button>`).join("")}</div>
       <h3>${scelti.size ? "Può essere" : `Problemi più comuni${o ? ` ${icona(o)} ${esc(o.nome.toLowerCase())}` : ""}`}</h3>
@@ -2927,6 +2947,7 @@ function suggerimentiAiuola(a) {
   const dataISO = aISO(ora);
   const cand = [];
   for (const o of ORTAGGI) {
+    if (o.frutta) continue; // alberi da frutto e agrumi: non in un'aiuola dell'orto
     if (!["dir", "tra"].some((f) => finestreTra(o, f, da, fino).length)) continue;
     if (impiantiAttivi(a.id).some((i) => i.ortaggioId === o.id)) continue;
     const rot = avvisiRotazione(a.id, o.id, dataISO).length;
@@ -4042,16 +4063,20 @@ async function versioneInRete() {
   return n;
 }
 
-// Scarica la versione nuova (service worker) e ricarica l'app. Se il service
-// worker non si aggiorna entro 20 secondi (succede su iPad e iPhone) svuoto la
-// cache dei file dell'app: alla ricarica arrivano tutti nuovi dalla rete.
-async function installaVersione() {
+// Scarica la versione nuova (service worker) e ricarica l'app. Con il numero n
+// registro subito «sw.js?v=n»: indirizzo nuovo, quindi anche Safari (iPad,
+// iPhone) scarica il service worker nuovo senza aspettare. Se non arriva entro
+// 20 secondi svuoto la cache dei file dell'app: alla ricarica arrivano tutti
+// nuovi dalla rete.
+let aggiornamentoInCorso = false;
+async function installaVersione(n) {
+  aggiornamentoInCorso = true;
   const reg = await navigator.serviceWorker?.getRegistration().catch(() => null);
   let cambiato = false;
   if (reg) {
     await new Promise((fatto) => {
       navigator.serviceWorker.addEventListener("controllerchange", () => { cambiato = true; fatto(); }, { once: true });
-      reg.update().catch(() => {});
+      (n ? navigator.serviceWorker.register(`sw.js?v=${n}`, { updateViaCache: "none" }) : reg.update()).catch(() => {});
       setTimeout(fatto, 20000);
     });
   }
@@ -4073,7 +4098,7 @@ async function controllaVersione(b) {
       return;
     }
     b.textContent = `⬇️ Scarico la versione ${nomeVersione(n)}…`;
-    await installaVersione();
+    await installaVersione(n);
   } catch {
     b.textContent = "Non riesco a controllare: sei senza rete? Riprova";
     b.disabled = false;
@@ -4082,12 +4107,12 @@ async function controllaVersione(b) {
 
 // Striscia «C'è una versione nuova»: toccandola si scarica (se serve) e si ricarica.
 function proponiAggiornamento(n) {
-  if (el("aggiornamento")) return;
+  if (el("aggiornamento") || aggiornamentoInCorso) return;
   const b = document.createElement("button");
   b.id = "aggiornamento";
   b.textContent = `🔄 C'è una versione nuova dell'app${n ? ` (${nomeVersione(n)})` : ""}: tocca per aggiornare`;
   b.style.cssText = "position:fixed;left:12px;right:12px;bottom:84px;z-index:30;justify-content:center";
-  b.addEventListener("click", () => { b.disabled = true; b.textContent = "⬇️ Aggiorno…"; installaVersione(); });
+  b.addEventListener("click", () => { b.disabled = true; b.textContent = "⬇️ Aggiorno…"; installaVersione(n); });
   document.body.appendChild(b);
 }
 
@@ -4101,10 +4126,13 @@ function cercaVersioneNuova() {
 }
 
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
-  // Quando arriva una versione nuova dell'app (nuovo sw.js) la propongo.
+  // Quando arriva un service worker nuovo propongo l'aggiornamento, ma solo se
+  // in rete c'è davvero una versione più nuova di questa pagina: dopo un
+  // aggiornamento la pagina è già nuova e il service worker arriva dopo (su iPad
+  // la striscia ricompariva e l'aggiornamento si ripeteva 2–3 volte).
   const giaControllata = Boolean(navigator.serviceWorker.controller);
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (giaControllata) proponiAggiornamento();
+    if (giaControllata && !aggiornamentoInCorso) versioneInRete().then((n) => { if (n > VERSIONE_APP) proponiAggiornamento(n); }).catch(() => {});
   });
   // «?v=» cambia a ogni versione: Safari (iPad, iPhone) non guarda se cambia
   // versione.js letto da sw.js, quindi senza questo non si aggiornerebbe.

@@ -80,7 +80,7 @@ const GUIDA = [
     "In 🌱 Orto tocca <b>🩺 Malattie e parassiti</b>, oppure <b>🩺 Problema?</b> sotto la pianta.",
     "Tocca i segni che vedi (macchie, buchi, insetti…) e leggi cosa può essere e cosa fare.",
     "📷 Apri un problema (tocca il suo nome): in alto ci sono le foto di piante colpite, per confrontarle con la tua. Con internet sono fino a 6: scorri di lato e tocca una foto per ingrandirla. Senza internet ne vedi una.",
-    "Oppure fai una foto: <b>🎥 Inquadra dal vivo</b>, <b>📷 Scatta</b> o <b>🖼️ Dalla galleria</b>. Avvicinati alla foglia malata.",
+    "Oppure fai una foto: <b>🎥 Inquadra dal vivo</b>, <b>📷 Scatta</b> o <b>🖼️ Dalla galleria</b>. Avvicinati alla foglia malata. Riconosce 22 cose: parassiti e malattie di ortaggi, alberi da frutto, vite, olivo e agrumi, i funghi sul tronco e le piante sane. Se prima scegli l'ortaggio, sbaglia meno.",
     "Ha indovinato? 👍. Ha sbagliato? 👎 e scegli quella giusta: così l'app impara. Poi <b>📤 Invia le foto</b>.",
   ] },
   { ico: "📍", titolo: "La prima volta", righe: [
