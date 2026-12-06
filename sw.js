@@ -15,7 +15,7 @@ const CONDIVISI = "orto-condivisi";
 // non si svuota a ogni versione; all'installazione si scaricano solo quelle che mancano.
 const FOTO_CACHE = "orto-foto-v1";
 const FILE = [
-  "./", "index.html", "versione.js", "style.css", "data.js", "frutti.js", "foto/foto.js", "galleria.js", "icone.js", "piano.js", "aiuto.js", "profili.js", "app.js", "luna.js", "prova.js", "missioni.js", "riconosci.js", "manifest.webmanifest",
+  "./", "index.html", "versione.js", "style.css", "data.js", "frutti.js", "prati.js", "foto/foto.js", "galleria.js", "icone.js", "piano.js", "aiuto.js", "profili.js", "app.js", "luna.js", "prova.js", "missioni.js", "riconosci.js", "manifest.webmanifest",
   "icone/icona.svg", "icone/icona-192.png", "icone/icona-512.png",
 ];
 

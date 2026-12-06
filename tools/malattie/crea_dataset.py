@@ -5,7 +5,7 @@
 # rivedi_foto.py) da iNaturalist e da PlantDoc, toglie i doppioni tra le
 # sorgenti (dHash) e qualsiasi cosa somigli alle foto di prova dell'utente
 # (~/OrtoMalattie/test_orto: mai nel training), e le divide per classe in
-#   ~/OrtoMalattie/dataset_v1/{train,val,test}/<classe>/   (hard link)
+#   ~/OrtoMalattie/dataset_v2/{train,val,test}/<classe>/   (hard link)
 # 80/10/10 con seed fisso. Le foto non ancora riviste non entrano.
 #
 #   python3 -I tools/malattie/crea_dataset.py
@@ -24,7 +24,7 @@ BASE = Path.home() / "OrtoMalattie"
 SORGENTI = BASE / "sorgenti"
 ESITI = BASE / "revisione.csv"
 TEST_ORTO = BASE / "test_orto"
-USCITA = BASE / "dataset_v1"
+USCITA = BASE / "dataset_v2"  # v1: dataset_v1 (stesse regole, senza frutti)
 
 # cartella di revisione -> classe del modello (stessi nomi dell'app dove c'è)
 CLASSE = {
@@ -33,6 +33,10 @@ CLASSE = {
     "dorifora": "dorifora", "lumache": "lumache", "oidio": "oidio",
     "botrite": "botrite", "peronospora": "peronospora", "alternaria": "alternaria",
     "septoria": "septoria", "virus": "virus", "sana": "sana",
+    # v2: frutti e agrumi
+    "bolla_pesco": "bolla", "ticchiolatura": "ticchiolatura", "monilia": "monilia",
+    "cocciniglia": "cocciniglia", "occhio_pavone": "occhio_pavone", "mosca_olivo": "mosca_olivo", "funghi_legno": "funghi_legno",
+    "peronospora_vite": "peronospora", "oidio_vite": "oidio", "sana_frutti": "sana",
 }
 QUOTE = {"train": 0.8, "val": 0.1, "test": 0.1}
 SEED = 2026

@@ -24,6 +24,8 @@ Object.assign(FAMIGLIE, {
   ramnacee: "Ramnacee (giuggiolo)",
   eleagnacee: "Eleagnacee (goumi)",
   moracee: "Moracee (fico)",
+  juglandacee: "Juglandacee (noce)",
+  betulacee: "Betulacee (nocciolo)",
 });
 
 // Date comuni: piante a radice nuda in autunno o a fine inverno (non col gelo);
@@ -264,6 +266,26 @@ const FRUTTI = [
     potatura: "Poca: togli i polloni che nascono dalle radici (ne fa molti) e i rami secchi.",
     concime: CONCIME_POCO,
     note: "Le giuggiole si mangiano quando diventano marroni, fresche o un po' appassite (il «brodo di giuggiole»). Quasi senza malattie." },
+  { id: "noce", nome: "Noce", emoji: "🌰", fam: "juglandacee", esig: "bassa", latino: "Juglans regia",
+    tra: DIMORA_SPOGLIE, rac: [["09-15", "10-31"]], pot: [["08-01", "09-15"]], dist: "10 × 10 m (o più)", forma: "grande albero, 15–25 m",
+    terreno: "Profondo, fresco e drenato; teme i ristagni e le argille pesanti.",
+    esposizione: "Pieno sole, con molto spazio.",
+    freddo: "D'inverno regge −20 °C, ma le gelate di aprile bruciano germogli e fiori: scegli varietà che germogliano tardi (Lara, Franquette, Chandler).",
+    impollinazione: "In parte autofertile, ma spesso i fiori maschili e femminili si aprono in tempi diversi: con un altro noce vicino, anche selvatico, produce di più.",
+    produzione: "Innestato dal 4°–6° anno; da seme anche dopo 10–15 anni.",
+    potatura: "Poca, a fine estate (agosto–settembre): a fine inverno i tagli «piangono» linfa. Togli rami secchi, rotti e troppo bassi.",
+    concime: CONCIME_POCO,
+    note: "Raccogli le noci appena cadono. Se è rimasto attaccato del mallo, toglilo con i guanti, perché macchia le mani di nero. Fai asciugare le noci all'ombra e all'aria, in un solo strato, per qualche settimana, poi conservale al fresco e all'asciutto. Foglie e radici rilasciano juglone, che fa crescere male molte piante sotto la chioma, come pomodori, patate, meli e mirtilli: lì sotto niente orto. Negli anni piovosi arrivano la mosca del noce, che rende il mallo nero e molle a fine estate, l'antracnosi, con macchie nere su foglie e frutti, e la batteriosi, con macchie nere sui frutti piccoli." },
+  { id: "nocciolo", nome: "Nocciolo", emoji: "🌰", fam: "betulacee", esig: "bassa", latino: "Corylus avellana",
+    tra: DIMORA_SPOGLIE, rac: [["08-15", "09-30"]], pot: [["12-01", "02-28"]], dist: "4 × 5 m", forma: "cespuglio o alberello, 3–5 m",
+    terreno: "Quasi tutti, purché drenati; preferisce terreni freschi e un po' calcarei.",
+    esposizione: "Sole o mezz'ombra: è spontaneo nei nostri boschi.",
+    freddo: "Molto rustico. Gli amenti (fiori maschili) si aprono già a gennaio–febbraio e reggono il freddo.",
+    impollinazione: "Autosterile: serve un'altra varietà o un nocciolo selvatico nei dintorni. Lo impollina il vento a fine inverno.",
+    produzione: "Dal 3°–4° anno.",
+    potatura: "A fine inverno. Ogni anno togli i polloni alla base, oppure lasciane 4–6 se lo vuoi a cespuglio. Togli anche i rami secchi e quelli che riempiono il centro.",
+    concime: CONCIME_POCO,
+    note: "Raccogli le nocciole quando cadono da sole o si staccano dal «cappuccio» scuotendo i rami. Raccoglile spesso, prima che arrivino ghiri, scoiattoli e ghiandaie. Falle asciugare all'aria per 1–2 settimane e conservale col guscio. I parassiti più comuni sono il balanino, che lascia nocciole vuote o col forellino, la cimice asiatica, che le rende amare, e l'eriofide, che fa gonfiare le gemme come palline. Per fare piante nuove stacca un pollone con un po' di radice." },
   { id: "goumi", nome: "Goumi del Giappone (Elaeagnus multiflora)", emoji: "🔴", fam: "eleagnacee", esig: "bassa", latino: "Elaeagnus multiflora",
     tra: DIMORA_SPOGLIE, rac: [["06-01", "07-10"]], pot: [["07-15", "08-31"]], dist: "2 × 2,5 m", forma: "arbusto alto 2–3 m",
     terreno: "Qualsiasi, anche povero: le sue radici arricchiscono il terreno di azoto, come i legumi.",
@@ -302,7 +324,7 @@ aggiungiColpiti("oidio", ["melo", "pesco", "ribes"]);
 aggiungiColpiti("botrite", ["vite", "lampone", "mora", "mirtillo", "kiwi", "kiwi-giallo"]);
 aggiungiColpiti("ruggine", ["pero", "susino", "ribes"]);
 aggiungiColpiti("ragnetto", ["vite", "pesco", "melo", "pero", "lampone"]);
-aggiungiColpiti("cimici", ["pesco", "pero", "melo", "kiwi", "kiwi-giallo", "ciliegio", "albicocco", "susino"]);
+aggiungiColpiti("cimici", ["nocciolo", "pesco", "pero", "melo", "kiwi", "kiwi-giallo", "ciliegio", "albicocco", "susino"]);
 aggiungiColpiti("spaccature", ["ciliegio", "melograno", "fico", "susino", "giuggiolo"]);
 {
   const c = PROBLEMI.find((p) => p.id === "clorosi-agrumi");
@@ -405,7 +427,7 @@ PROBLEMI.push(
     nonBio: "Insetticidi specifici, dove l'etichetta li ammette.",
     previeni: "Non esagerare con l'azoto (germogli teneri); lascia lavorare gli insetti utili (antocoridi, coccinelle): niente insetticidi a largo spettro." },
   { id: "marciume-radicale", nome: "Marciume radicale (asfissia, armillaria)", tipo: "Fungo del terreno",
-    colpisce: ["pesco", "ciliegio", "albicocco", "kiwi", "kiwi-giallo", "olivo", "corbezzolo", "mirtillo", "lampone", "fam:rutacee"],
+    colpisce: ["pesco", "ciliegio", "albicocco", "noce", "kiwi", "kiwi-giallo", "olivo", "corbezzolo", "mirtillo", "lampone", "fam:rutacee"],
     sintomi: ["appassisce", "gialle", "rami"],
     riconosci: "La pianta ingiallisce e appassisce anche se la terra è umida, rami che seccano; al colletto la corteccia si stacca e sotto c'è un feltro bianco con odore di funghi (armillaria). Succede dove l'acqua ristagna.",
     cura: "Scopri il colletto e lascia asciugare; migliora il drenaggio. Se la pianta è morta, toglila con le radici e non ripiantare frutti nello stesso punto per qualche anno.",
@@ -452,7 +474,8 @@ function vistaFrutti() {
     <p style="margin:0 0 10px;font-size:1.1em"><b>Alberi e piccoli frutti</b></p>
     <p class="tenue piccolo">Le piante da frutto più comuni nella zona del lago di Lecco. Date calcolate per il tuo luogo (ultima brinata ${fmtMmdd(S.impostazioni.ultimaBrinata)}, prima brinata ${fmtMmdd(S.impostazioni.primaBrinata)}). Tocca una pianta per la scheda: terreno, esposizione, freddo, impollinazione, potatura, concime e malattie.</p>
     <div class="legenda">${FASI_FRUTTI.map(([, n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join("")}</div>
-    ${gruppo("🍑 Alberi da frutto", frutti.filter((o) => !o.agrume && !["vite", "kiwi", "kiwi-giallo", "ribes", "lampone", "mora", "mirtillo", "goumi"].includes(o.id)))}
+    ${gruppo("🍑 Alberi da frutto", frutti.filter((o) => !o.agrume && !["vite", "kiwi", "kiwi-giallo", "ribes", "lampone", "mora", "mirtillo", "goumi", "noce", "nocciolo"].includes(o.id)))}
+    ${gruppo("🌰 Noci e nocciole", frutti.filter((o) => ["noce", "nocciolo"].includes(o.id)))}
     ${gruppo("🍇 Rampicanti e piccoli frutti", frutti.filter((o) => ["vite", "kiwi", "kiwi-giallo", "ribes", "lampone", "mora", "mirtillo", "goumi"].includes(o.id)))}
     ${gruppo("🍋 Agrumi in vaso", frutti.filter((o) => o.agrume))}`;
 }

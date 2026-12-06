@@ -253,6 +253,11 @@ table.vicini .chip { margin: 2px 0; }
 .cal-barre .b.rac { top: 19px; background: var(--f-rac); }
 /* Frutti e agrumi (frutti.js): tre file, messa a dimora, potatura, raccolta */
 .cal-barre.frutti .b.tra { top: 3px; } .cal-barre.frutti .b.pot { top: 10px; background: var(--f-pot); } .cal-barre.frutti .b.rac { top: 17px; }
+/* Erbe selvatiche dei prati (prati.js): solo raccolta, barra più alta a righe */
+.cal-barre.selvatiche .b.rac { top: 8px; height: 10px; background: repeating-linear-gradient(45deg, var(--f-rac) 0 5px, transparent 5px 8px); border: 1px solid var(--f-rac); }
+.cal-gruppo { margin: 16px 0 4px; font-size: 1.05rem; }
+.cal-gruppo.selvatiche { margin-top: 22px; padding-top: 10px; border-top: 2px dashed var(--linea); }
+.sosia { padding: 8px 10px; border-radius: 8px; }
 .cal-barre .oggi { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--testo); opacity: 0.6; }
 
 /* Tabelle */
@@ -476,6 +481,7 @@ body.in-prova.guida-aperta main { padding-bottom: 210px; }
   .cal-barre .b { height: 6px; }
   .cal-barre .b.sem { top: 2px; } .cal-barre .b.dir { top: 10px; } .cal-barre .b.tra { top: 18px; } .cal-barre .b.rac { top: 26px; }
   .cal-barre.frutti .b.tra { top: 4px; } .cal-barre.frutti .b.pot { top: 14px; } .cal-barre.frutti .b.rac { top: 24px; }
+  .cal-barre.selvatiche .b.rac { top: 11px; height: 12px; }
   table.vicini { font-size: 1.05rem; }
   table.vicini th:first-child { width: 14rem; }
 }

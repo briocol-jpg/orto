@@ -51,6 +51,16 @@ ISTRUZIONI = {
     "alternaria": "ALTERNARIA: tieni foglie con macchie brune ad anelli concentrici. Scarta disegni, schemi, foto non di foglie.",
     "septoria": "SEPTORIA: tieni foglie con tante macchioline chiare bordate di scuro. Scarta disegni, schemi, foto non di foglie.",
     "virus": "VIRUS (mosaico, foglie gialle accartocciate): tieni foglie a mosaico chiaro/scuro o gialle e arricciate. Scarta il resto.",
+    "bolla_pesco": "BOLLA DEL PESCO: tieni foglie di pesco (o mandorlo) gonfie, arricciate, rosse o giallastre. Scarta foglie sane e foto senza foglie.",
+    "ticchiolatura": "TICCHIOLATURA: tieni mele, pere o foglie con macchie scure vellutate o croste. Scarta frutti marci senza macchie tipiche.",
+    "monilia": "MONILIA: tieni frutti marci bruni con cerchi di cuscinetti chiari, o frutti mummificati sull'albero. Scarta frutti a terra irriconoscibili.",
+    "cocciniglia": "COCCINIGLIA: tieni scudetti, cotonosità bianche o cocciniglie su rami, foglie o frutti. Scarta coccinelle e altri insetti.",
+    "occhio_pavone": "OCCHIO DI PAVONE dell'olivo: tieni foglie di olivo con macchie rotonde scure ad alone giallo. Scarta foglie senza macchie.",
+    "mosca_olivo": "MOSCA DELL'OLIVO: tieni la mosca adulta (ali con macchia scura in punta) e olive bucate o con larve. Scarta altre mosche.",
+    "peronospora_vite": "PERONOSPORA DELLA VITE: tieni foglie di vite con macchie gialle 'a olio' o muffa bianca sotto, e grappoli grigi o bruni avvizziti. Scarta il resto.",
+    "oidio_vite": "OIDIO DELLA VITE: tieni foglie o acini di vite coperti di polvere bianco-grigia, acini spaccati. Scarta foto al microscopio.",
+    "funghi_legno": "FUNGHI DEL LEGNO (carie): tieni funghi a mensola, a ventaglio o a crosta su tronchi e rami di alberi. Scarta funghi a terra, al microscopio, tagliati o in mano.",
+    "sana_frutti": "FOGLIE SANE DI FRUTTI E AGRUMI: tieni piante con foglie sane ben visibili (anche con frutti sani). Scarta piante lontane, solo fiori, frutti raccolti, foglie con macchie o insetti.",
     "sana": "FOGLIE SANE: tieni piante dell'orto (anche in vaso) con foglie sane ben visibili. Scarta ortaggi al mercato o in cucina, semi, fiori da soli, piante con insetti o macchie.",
 }
 COMUNE = "Scarta sempre: foto sfocate, al microscopio, disegni, collage, scritte, insetto in mano senza pianta, dubbi."

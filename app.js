@@ -1934,6 +1934,8 @@ function schedaOrtaggio(id) {
       <tr><th>Distanze</th><td>${esc(o.dist)}</td></tr>
     </table>
     <p>${esc(o.note)}</p>
+    ${CUCINA[id] ? `<p><b>🍳 In cucina:</b> ${esc(CUCINA[id].cucina)}</p>` : ""}
+    ${CUCINA[id]?.sosia ? `<p class="pericolo sosia"><b>☠️ Non confonderla con:</b> ${esc(CUCINA[id].sosia)}</p>` : ""}
     ${amici.length ? `<p><b>Buoni vicini:</b> ${esc(amici.join(", "))}</p>` : ""}
     ${nemici.length ? `<p><b>Da tenere lontano:</b> ${esc(nemici.join(", "))}</p>` : ""}
     ${!PERENNI.has(id) && o.fam !== "rutacee" ? `<p><b>🔄 Dopo, nella stessa aiuola:</b> ${esc(dopoDi(id).ideali.map((x) => x.nome.split(" (")[0].toLowerCase()).join(", "))}.</p>
@@ -2420,9 +2422,16 @@ function vistaCalendario() {
       <span><i style="background:var(--f-tra)"></i>Trapianto</span>
       <span><i style="background:var(--f-rac)"></i>Raccolta</span>
     </div>
+    <h3 class="cal-gruppo">🥕 Ortaggi ed erbe aromatiche dell'orto</h3>
     <div class="cal">
       <div class="cal-mesi"><div></div><div class="mesi">${MESI.map((m) => `<span>${m[0].toUpperCase()}</span>`).join("")}</div></div>
       ${righe}
+    </div>
+    <h3 class="cal-gruppo selvatiche">🌼 Erbe selvatiche dei prati</h3>
+    <p class="tenue piccolo" style="margin-top:0">Non si coltivano: si raccolgono nei prati e ai bordi dei boschi. La barra a righe è il periodo di raccolta. Tocca un'erba per sapere come riconoscerla, come usarla in cucina e con quali piante velenose non confonderla.</p>
+    <div class="cal">
+      <div class="cal-mesi"><div></div><div class="mesi">${MESI.map((m) => `<span>${m[0].toUpperCase()}</span>`).join("")}</div></div>
+      ${righeCalendarioPrati(anno, inizioAnno, pos, ora)}
     </div>`;
 }
 
@@ -3909,6 +3918,7 @@ function collega(root) {
   const su = (sel, fn) => root.querySelectorAll(sel).forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); fn(b, e); }));
   const imp = (id) => S.impianti.find((i) => i.id === id);
   su("[data-ortaggio]", (b) => schedaOrtaggio(b.dataset.ortaggio));
+  su("[data-prato]", (b) => schedaPrato(b.dataset.prato));
   su("[data-modifica-padre]", (b) => moduloAiuola(aiuola(b.dataset.modificaPadre)));
   su("[data-vasi]", (b) => {
     const o = PER_ID[b.dataset.vasi];

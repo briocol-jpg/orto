@@ -30,6 +30,9 @@ EUROPA = 97391
 LARVA = {"term_id": 1, "term_value_id": 6}  # annotazione "Life Stage = Larva"
 # Piante coltivate: su iNaturalist sono "captive" e quindi sempre casual.
 COLTIVATA = {"captive": "true", "quality_grade": "casual"}
+# Funghi con poche osservazioni "research": prendo anche quelle ancora da confermare
+# (la revisione a vista scarta quelle sbagliate).
+ANCHE_DA_ID = {"quality_grade": "research,needs_id"}
 
 # classe -> [(taxon, filtri extra, luogo o None = mondo, quante osservazioni)]
 CLASSI = {
@@ -67,6 +70,52 @@ CLASSI = {
         ("Solanum tuberosum", COLTIVATA, EUROPA, 80),
         ("Phaseolus vulgaris", COLTIVATA, EUROPA, 60),
         ("Petroselinum crispum", COLTIVATA, EUROPA, 60),
+    ],
+    # --- v2 (2026-12-06): malattie e parassiti di frutti e agrumi ---
+    "bolla_pesco": [("Taphrina deformans", {}, None, 400)],
+    "ticchiolatura": [("Venturia inaequalis", ANCHE_DA_ID, None, 350), ("Venturia pyrina", ANCHE_DA_ID, None, 70)],
+    "monilia": [
+        ("Monilinia fructigena", ANCHE_DA_ID, None, 300),
+        ("Monilinia laxa", ANCHE_DA_ID, None, 100),
+        ("Monilinia fructicola", ANCHE_DA_ID, None, 60),
+    ],
+    "cocciniglia": [
+        ("Icerya purchasi", {}, EUROPA, 90),
+        ("Saissetia oleae", {}, None, 100),
+        ("Coccus hesperidum", {}, None, 90),
+        ("Ceroplastes", {}, EUROPA, 90),
+        ("Lepidosaphes ulmi", {}, None, 60),
+        ("Aonidiella aurantii", ANCHE_DA_ID, None, 60),
+        ("Planococcus citri", ANCHE_DA_ID, None, 60),
+    ],
+    "occhio_pavone": [("Venturia oleaginea", ANCHE_DA_ID, None, 260)],
+    "mosca_olivo": [("Bactrocera oleae", ANCHE_DA_ID, None, 400)],
+    # entrano nelle classi "peronospora", "oidio" e "sana" del modello
+    "peronospora_vite": [("Plasmopara viticola", ANCHE_DA_ID, None, 300)],
+    "oidio_vite": [("Erysiphe necator", {}, None, 300)],
+    # funghi che crescono sul legno di alberi vivi (carie): come quelli sull'olivo dell'utente
+    "funghi_legno": [
+        ("Trametes versicolor", {}, EUROPA, 120),
+        ("Trametes hirsuta", {}, EUROPA, 50),
+        ("Stereum hirsutum", {}, EUROPA, 70),
+        ("Chondrostereum purpureum", ANCHE_DA_ID, EUROPA, 60),
+        ("Schizophyllum commune", {}, EUROPA, 60),
+        ("Bjerkandera adusta", {}, EUROPA, 50),
+        ("Laetiporus sulphureus", {}, EUROPA, 60),
+        ("Inonotus hispidus", {}, EUROPA, 50),
+        ("Phellinus", {}, EUROPA, 50),
+        ("Ganoderma", {}, EUROPA, 50),
+    ],
+    "sana_frutti": [
+        ("Prunus persica", COLTIVATA, EUROPA, 80),
+        ("Malus domestica", COLTIVATA, EUROPA, 80),
+        ("Pyrus communis", COLTIVATA, EUROPA, 60),
+        ("Prunus avium", COLTIVATA, EUROPA, 60),
+        ("Olea europaea", COLTIVATA, EUROPA, 80),
+        ("Vitis vinifera", COLTIVATA, EUROPA, 80),
+        ("Citrus limon", COLTIVATA, EUROPA, 60),
+        ("Actinidia", COLTIVATA, EUROPA, 40),
+        ("Diospyros kaki", COLTIVATA, EUROPA, 40),
     ],
 }
 
