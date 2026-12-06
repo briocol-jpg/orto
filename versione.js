@@ -1,7 +1,7 @@
 // Numero di versione dell'app: lo mostra la pagina ❓ e lo usa il service worker
 // (sw.js) per la cache. Per far arrivare una modifica ai telefoni cambiare QUI
 // numero e data: i telefoni vedono «🔄 C'è una versione nuova».
-var VERSIONE_APP = 97;
+var VERSIONE_APP = 98;
 var DATA_VERSIONE = "2026-12-06";
 // Come si mostra: 82 → «0.82», 100 → «1.0» (la prima versione definitiva), 105 → «1.05».
 function nomeVersione(n = VERSIONE_APP) {

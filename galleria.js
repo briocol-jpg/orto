@@ -71,17 +71,21 @@ async function caricaGalleria(radice) {
   } catch { /* senza rete resta la foto dentro l'app */ }
 }
 
-// Tocca una foto: si apre grande sopra la scheda; si chiude toccandola.
+// Tocca una foto: si apre grande sopra la scheda; si chiude toccandola (o con Esc).
+// È un <dialog> aperto con showModal: la scheda è già un dialog modale, che sta
+// sopra a tutto, e solo un altro dialog modale può starle sopra.
 function collegaIngrandimento(box) {
   box.querySelectorAll("img[data-grande]").forEach((img) => {
     img.onclick = () => {
-      const v = document.createElement("div");
+      const v = document.createElement("dialog");
       v.className = "foto-grande";
       v.innerHTML = `<img src="${img.dataset.grande}" alt=""><p>${img.dataset.credito} · tocca per chiudere</p>`;
       // senza rete la foto grande di Commons non arriva: resta quella piccola
       v.querySelector("img").onerror = (e) => { e.target.onerror = null; e.target.src = img.src; };
-      v.addEventListener("click", (e) => { if (e.target.tagName !== "A") v.remove(); });
+      v.addEventListener("click", (e) => { if (e.target.tagName !== "A") v.close(); });
+      v.addEventListener("close", () => v.remove());
       document.body.appendChild(v);
+      if (v.showModal) v.showModal(); else v.setAttribute("open", "");
     };
   });
 }
