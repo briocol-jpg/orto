@@ -2427,7 +2427,7 @@ function vistaCalendario() {
       <div class="cal-mesi"><div></div><div class="mesi">${MESI.map((m) => `<span>${m[0].toUpperCase()}</span>`).join("")}</div></div>
       ${righe}
     </div>
-    <h3 class="cal-gruppo selvatiche">🌼 Erbe selvatiche dei prati</h3>
+    <h3 class="cal-gruppo selvatiche">🌼 Erbe selvatiche dei prati e dei boschi</h3>
     <p class="tenue piccolo" style="margin-top:0">Non si coltivano: si raccolgono nei prati e ai bordi dei boschi. La barra a righe è il periodo di raccolta. Tocca un'erba per sapere come riconoscerla, come usarla in cucina e con quali piante velenose non confonderla.</p>
     <div class="cal">
       <div class="cal-mesi"><div></div><div class="mesi">${MESI.map((m) => `<span>${m[0].toUpperCase()}</span>`).join("")}</div></div>
