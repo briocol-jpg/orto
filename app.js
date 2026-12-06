@@ -4094,7 +4094,9 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (giaControllata) proponiAggiornamento();
   });
-  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch((e) => console.warn("service worker", e));
+  // «?v=» cambia a ogni versione: Safari (iPad, iPhone) non guarda se cambia
+  // versione.js letto da sw.js, quindi senza questo non si aggiornerebbe.
+  navigator.serviceWorker.register(`sw.js?v=${VERSIONE_APP}`, { updateViaCache: "none" }).catch((e) => console.warn("service worker", e));
 }
 navigator.storage?.persist?.();
 

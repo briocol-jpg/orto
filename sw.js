@@ -4,6 +4,8 @@
 // Ogni download salta la cache HTTP del browser (GitHub Pages la tiene 10
 // minuti): altrimenti una versione nuova potrebbe partire coi file vecchi.
 importScripts("versione.js", "foto/foto.js"); // VERSIONE_APP, DATA_VERSIONE e FOTO
+// Safari (iPad, iPhone) si accorge di una versione nuova solo se cambia questo
+// file: per questo app.js lo registra come «sw.js?v=<VERSIONE_APP>» (dal 0.95).
 const VERSIONE = "orto-v" + VERSIONE_APP;
 // Modello delle malattie e motore (~17 MB): cache a parte, che non si svuota a
 // ogni versione; si riempie al primo uso del riconoscimento da foto.
