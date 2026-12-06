@@ -79,6 +79,7 @@ const GUIDA = [
   { ico: "🩺", titolo: "Una pianta sta male", righe: [
     "In 🌱 Orto tocca <b>🩺 Malattie e parassiti</b>, oppure <b>🩺 Problema?</b> sotto la pianta.",
     "Tocca i segni che vedi (macchie, buchi, insetti…) e leggi cosa può essere e cosa fare.",
+    "📷 Apri un problema (tocca il suo nome): in alto ci sono le foto di piante colpite, per confrontarle con la tua. Con internet sono fino a 6: scorri di lato e tocca una foto per ingrandirla. Senza internet ne vedi una.",
     "Oppure fai una foto: <b>🎥 Inquadra dal vivo</b>, <b>📷 Scatta</b> o <b>🖼️ Dalla galleria</b>. Avvicinati alla foglia malata.",
     "Ha indovinato? 👍. Ha sbagliato? 👎 e scegli quella giusta: così l'app impara. Poi <b>📤 Invia le foto</b>.",
   ] },
@@ -106,9 +107,10 @@ const GUIDA = [
     "© 2026 Antonio Colombo. L'app è gratuita: puoi usarla, copiarla e regalarla, anche a scuole e associazioni.",
     "Il programma ha la licenza <b>GNU GPL 3</b>: chi lo modifica e lo distribuisce deve lasciarlo libero e citare l'autore.",
     "I testi (schede, calendari, consigli, guida, missioni, quiz) hanno la licenza <b>Creative Commons BY-NC-SA 4.0</b>: si possono copiare e adattare, anche per le lezioni, citando «Antonio Colombo – Il mio orto», ma non per guadagnarci.",
-    "Foto delle piante: <b>Wikimedia Commons</b> (autore e licenza sotto ogni foto). Meteo: <b>Open-Meteo</b> (CC BY 4.0). Terreno: <b>ISRIC SoilGrids</b> (CC BY 4.0). Nome del luogo: <b>BigDataCloud</b>.",
+    "Foto delle piante: <b>Wikimedia Commons</b>. Foto delle malattie: <b>iNaturalist</b> e <b>Wikimedia Commons</b>. Autore e licenza sono sotto ogni foto. Meteo: <b>Open-Meteo</b> (CC BY 4.0). Terreno: <b>ISRIC SoilGrids</b> (CC BY 4.0). Nome del luogo: <b>BigDataCloud</b>.",
     "Riconoscimento delle malattie: modello fatto con <b>Ultralytics YOLO</b> su foto di <b>PlantDoc</b> e <b>iNaturalist</b>, e fatto girare con <b>ONNX Runtime</b>. La luna è calcolata dall'app (algoritmi di J. Meeus; metodo biodinamico di Maria Thun).",
     "Tutti i dettagli sono nel file <b>LICENZA.md</b> del progetto su GitHub.",
+    "Hai trovato un errore, hai un'idea o vuoi usare i testi in un altro modo? Scrivi a <b>ilmioorto.app&#64;gmail.com</b> <button type=\"button\" class=\"secondario piccolo\" data-scrivimi>✉️ Scrivimi</button>",
   ] },
 ];
 

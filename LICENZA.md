@@ -11,6 +11,11 @@ script in `tools/`) è distribuito con licenza **GNU GPL versione 3 o successiva
 (testo completo nel file `LICENSE`). Chi lo modifica e lo distribuisce deve
 lasciarlo libero con la stessa licenza e citare l'autore.
 
+## Contatti
+
+Per segnalare errori, proporre idee o chiedere il permesso per usi non previsti
+dalle licenze (per esempio commerciali): **ilmioorto.app (chiocciola) gmail.com**.
+
 ## I testi e i dati dell'orto
 
 I contenuti scritti per l'app — schede di ortaggi, erbe, frutti e agrumi,
@@ -27,6 +32,10 @@ licenza.
 
 - **Foto delle piante**: Wikimedia Commons; autore e licenza di ogni foto sono
   sotto la foto nell'app e in `foto/foto.js`.
+- **Foto delle malattie e dei parassiti**: iNaturalist e Wikimedia Commons
+  (licenze CC0, CC BY, CC BY-SA, CC BY-NC e CC BY-NC-SA, pubblico dominio);
+  autore e licenza di ogni foto sono sotto la foto nell'app e in
+  `foto/malattie.js`.
 - **Riconoscimento delle malattie**: modello addestrato con Ultralytics YOLO
   (AGPL-3.0) su foto di PlantDoc (CC BY 4.0) e di iNaturalist (licenze dei
   singoli autori, alcune non commerciali); fatto girare con ONNX Runtime Web

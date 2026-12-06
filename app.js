@@ -1877,6 +1877,7 @@ function apriDiagnosi({ ortaggioId = "", aiuolaId = "", impiantoId = "" } = {}) 
       <h3>${scelti.size ? "Può essere" : `Problemi più comuni${o ? ` ${icona(o)} ${esc(o.nome.toLowerCase())}` : ""}`}</h3>
       ${trovati.length ? trovati.map(({ p, n }, k) => `<details class="problema" ${scelti.size && k === 0 ? "open" : ""}>
         <summary><b>${esc(p.nome)}</b> <span class="tenue piccolo">· ${esc(p.tipo)}${scelti.size ? ` · ${n} sintom${n === 1 ? "o" : "i"} su ${scelti.size}` : ""}</span></summary>
+        ${htmlFotoMalattia(p.id)}
         <p><b>Come riconoscerlo.</b> ${esc(p.riconosci)}</p>
         <p><b>🌿 Cosa fare (biologico).</b> ${esc(p.cura)}</p>
         ${p.nonBio ? `<p><b>⚗️ Non biologico.</b> ${esc(p.nonBio)}</p>` : ""}
@@ -1891,6 +1892,7 @@ function apriDiagnosi({ ortaggioId = "", aiuolaId = "", impiantoId = "" } = {}) 
     const box = f.querySelector("#diagnosi");
     const ridisegna = () => {
       box.innerHTML = corpo();
+      collegaIngrandimento(box);
       box.querySelectorAll("[data-chiudi]").forEach((b) => b.addEventListener("click", () => f.close()));
     };
     box.addEventListener("change", (e) => { if (e.target.id === "d_ortaggio") { ortaggio = e.target.value; ridisegna(); } });
@@ -3926,6 +3928,8 @@ function collega(root) {
   const su = (sel, fn) => root.querySelectorAll(sel).forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); fn(b, e); }));
   const imp = (id) => S.impianti.find((i) => i.id === id);
   su("[data-ortaggio]", (b) => schedaOrtaggio(b.dataset.ortaggio));
+  // Indirizzo spezzato: i programmi che cercano email nelle pagine lo trovano meno.
+  su("[data-scrivimi]", () => { location.href = `mailto:${["ilmioorto.app", "gmail.com"].join("@")}?subject=${encodeURIComponent("Il mio orto")}`; });
   su("[data-prato]", (b) => schedaPrato(b.dataset.prato));
   su("[data-modifica-padre]", (b) => moduloAiuola(aiuola(b.dataset.modificaPadre)));
   su("[data-vasi]", (b) => {

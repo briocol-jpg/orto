@@ -3,7 +3,7 @@
 // le richieste ai servizi esterni (meteo, clima, terreno) vanno sempre in rete.
 // Ogni download salta la cache HTTP del browser (GitHub Pages la tiene 10
 // minuti): altrimenti una versione nuova potrebbe partire coi file vecchi.
-importScripts("versione.js", "foto/foto.js"); // VERSIONE_APP, DATA_VERSIONE e FOTO
+importScripts("versione.js", "foto/foto.js", "foto/malattie.js"); // VERSIONE_APP, DATA_VERSIONE, FOTO e FOTO_MALATTIE
 // Safari (iPad, iPhone) si accorge di una versione nuova solo se cambia questo
 // file: per questo app.js lo registra come «sw.js?v=<VERSIONE_APP>» (dal 0.95).
 const VERSIONE = "orto-v" + VERSIONE_APP;
@@ -17,7 +17,7 @@ const CONDIVISI = "orto-condivisi";
 // non si svuota a ogni versione; all'installazione si scaricano solo quelle che mancano.
 const FOTO_CACHE = "orto-foto-v1";
 const FILE = [
-  "./", "index.html", "versione.js", "style.css", "data.js", "frutti.js", "prati.js", "foto/foto.js", "galleria.js", "icone.js", "piano.js", "aiuto.js", "profili.js", "app.js", "luna.js", "prova.js", "missioni.js", "riconosci.js", "manifest.webmanifest",
+  "./", "index.html", "versione.js", "style.css", "data.js", "frutti.js", "prati.js", "foto/foto.js", "foto/malattie.js", "galleria.js", "icone.js", "piano.js", "aiuto.js", "profili.js", "app.js", "luna.js", "prova.js", "missioni.js", "riconosci.js", "manifest.webmanifest",
   "icone/icona.svg", "icone/icona-192.png", "icone/icona-512.png",
 ];
 
@@ -34,8 +34,11 @@ async function salvaFoto() {
   try {
     const cache = await caches.open(FOTO_CACHE);
     const ver = typeof FOTO === "undefined" ? {} : FOTO;
-    for (const id of Object.keys(ver)) {
-      const url = `foto/${id}.jpg?f=${encodeURIComponent(ver[id].file)}`; // cambia se cambia la foto
+    const mal = typeof FOTO_MALATTIE === "undefined" ? {} : FOTO_MALATTIE;
+    // ?f= cambia se cambia la foto
+    const urls = [...Object.keys(ver).map((id) => `foto/${id}.jpg?f=${encodeURIComponent(ver[id].file)}`),
+      ...Object.keys(mal).filter((id) => mal[id].length).map((id) => `foto/malattie/${id}.jpg?f=${encodeURIComponent(mal[id][0].chiave)}`)];
+    for (const url of urls) {
       if (!(await cache.match(url))) {
         const r = await fetch(url, { cache: "reload" }).catch(() => null);
         if (r && r.ok) await cache.put(url, r);

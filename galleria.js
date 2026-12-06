@@ -89,3 +89,32 @@ function collegaIngrandimento(box) {
     };
   });
 }
+
+// -----------------------------------------------------------------------------
+// Foto delle malattie e dei parassiti (dal 0.99), nella guida «Malattie e
+// parassiti»: FOTO_MALATTIE[id] in foto/malattie.js (fatto da
+// tools/foto/scarica_malattie.py da tools/foto/scelte_malattie.json), foto scelte
+// a mano da iNaturalist e Wikimedia Commons, con autore e licenza.
+// La prima è anche dentro l'app (foto/malattie/<id>.jpg, piccola), per vederla
+// senza internet; le altre arrivano dalla rete.
+// -----------------------------------------------------------------------------
+function fotoLocaleMalattia(id) { return `foto/malattie/${id}.jpg?f=${encodeURIComponent(FOTO_MALATTIE[id][0].chiave)}`; }
+
+function creditoFotoMalattia(f) {
+  return `Foto: ${esc(f.autore || "sconosciuto")} · ${esc(f.licenza)} · <a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.fonte)}</a>`;
+}
+
+function htmlFotoMalattia(id) {
+  const tutte = typeof FOTO_MALATTIE !== "undefined" && FOTO_MALATTIE[id];
+  if (!tutte || !tutte.length) return "";
+  const conRete = navigator.onLine;
+  const foto = conRete ? tutte : tutte.slice(0, 1);
+  return `<div class="galleria${foto.length > 1 ? " piu-foto" : ""}">
+      ${foto.map((f, k) => {
+        const src = k === 0 ? fotoLocaleMalattia(id) : f.piccola;
+        return `<figure><img src="${esc(src)}" loading="lazy" alt="" data-grande="${esc(conRete ? f.grande : src)}" data-credito="${esc(creditoFotoMalattia(f))}">
+        <figcaption>${creditoFotoMalattia(f)}</figcaption></figure>`;
+      }).join("")}
+    </div>
+    <p class="tenue piccolo" style="margin:2px 0 8px">${foto.length > 1 ? `📷 ${foto.length} foto: scorri di lato, tocca una foto per ingrandirla.` : tutte.length > 1 ? "📶 Senza internet vedi una foto sola." : "Tocca la foto per ingrandirla."}</p>`;
+}
