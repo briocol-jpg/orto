@@ -15,6 +15,7 @@
   --f-dir: #3f9b4f;
   --f-tra: #d98b2b;
   --f-rac: #c2453f;
+  --f-pot: #8a6bbf;
   --ombra: 0 1px 3px rgba(0, 0, 0, 0.08);
   color-scheme: light;
 }
@@ -37,6 +38,7 @@
     --f-dir: #67c377;
     --f-tra: #f0a64d;
     --f-rac: #ec7068;
+    --f-pot: #b49be0;
     --ombra: none;
     color-scheme: dark;
   }
@@ -82,7 +84,7 @@ body {
 
 main { max-width: 760px; margin: 0 auto; padding: 12px 16px; }
 @media (min-width: 1000px) {
-  body[data-vista="orto"] main, body[data-vista="calendario"] main, body[data-vista="vicini"] main, body[data-vista="dopo"] main { max-width: 1200px; }
+  body[data-vista="orto"] main, body[data-vista="calendario"] main, body[data-vista="vicini"] main, body[data-vista="dopo"] main, body[data-vista="frutti"] main { max-width: 1200px; }
 }
 }
 
@@ -236,6 +238,8 @@ table.vicini .chip { margin: 2px 0; }
 .cal-barre .b.dir { top: 7px; background: var(--f-dir); }
 .cal-barre .b.tra { top: 13px; background: var(--f-tra); }
 .cal-barre .b.rac { top: 19px; background: var(--f-rac); }
+/* Frutti e agrumi (frutti.js): tre file, messa a dimora, potatura, raccolta */
+.cal-barre.frutti .b.tra { top: 3px; } .cal-barre.frutti .b.pot { top: 10px; background: var(--f-pot); } .cal-barre.frutti .b.rac { top: 17px; }
 .cal-barre .oggi { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--testo); opacity: 0.6; }
 
 /* Tabelle */
@@ -458,6 +462,7 @@ body.in-prova.guida-aperta main { padding-bottom: 210px; }
   .cal-barre { height: 34px; }
   .cal-barre .b { height: 6px; }
   .cal-barre .b.sem { top: 2px; } .cal-barre .b.dir { top: 10px; } .cal-barre .b.tra { top: 18px; } .cal-barre .b.rac { top: 26px; }
+  .cal-barre.frutti .b.tra { top: 4px; } .cal-barre.frutti .b.pot { top: 14px; } .cal-barre.frutti .b.rac { top: 24px; }
   table.vicini { font-size: 1.05rem; }
   table.vicini th:first-child { width: 14rem; }
 }
@@ -472,3 +477,14 @@ body.in-prova.guida-aperta main { padding-bottom: 210px; }
 .luna-testo { flex: 1; display: flex; flex-direction: column; gap: 3px; font-size: 0.95em; }
 .luna-voto { font-size: 1.05em; }
 .avviso-testo { color: var(--avviso); }
+
+/* Foto delle piante nelle schede (galleria.js) */
+.galleria { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 6px 0 4px; }
+.galleria figure { margin: 0; flex: 0 0 auto; width: min(100%, 320px); scroll-snap-align: start; }
+.galleria.piu-foto figure { width: min(80%, 300px); }
+.galleria img { width: 100%; height: 200px; object-fit: cover; border-radius: 8px; display: block; background: var(--linea); cursor: zoom-in; }
+.galleria figcaption { font-size: 0.72rem; color: var(--tenue); margin-top: 2px; overflow-wrap: anywhere; }
+.foto-grande { position: fixed; inset: 0; z-index: 1000; background: rgba(0, 0, 0, 0.88); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px; }
+.foto-grande img { max-width: 100%; max-height: 82vh; object-fit: contain; border-radius: 6px; }
+.foto-grande p { color: #eee; font-size: 0.8rem; text-align: center; margin: 8px 0 0; }
+.foto-grande a { color: #bfe0ff; }

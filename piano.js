@@ -26,6 +26,7 @@
 const PERENNI = new Set(["fragola", "asparago", "carciofo", "rosmarino", "salvia", "rafano", "menta", "timo",
   "origano", "melissa", "erbacipollina", "dragoncello", "alloro", "lavanda",
   "limone", "arancio", "mandarino", "kumquat", "bergamotto", "lime", "calamondino", "pompelmo", "cedro", "chinotto"]);
+for (const o of ORTAGGI) if (o.frutta) PERENNI.add(o.id); // alberi e piccoli frutti (frutti.js)
 // Ortaggi che producono a lungo: restano fino alla fine del periodo di raccolta.
 const RACCOLTA_LUNGA = new Set(["fagiolino", "fagiolo", "bietola", "porro", "prezzemolo", "basilico", "cavolonero",
   "sedano", "peperoncino", "radicchio", "cicoria"]);

@@ -1854,7 +1854,7 @@ function testoConcimazione(a) {
 // -----------------------------------------------------------------------------
 function problemiDi(ortaggioId) {
   const o = PER_ID[ortaggioId];
-  return PROBLEMI.filter((p) => !ortaggioId || p.colpisce.some((c) => c === "*" || c === ortaggioId || (o && c === "fam:" + o.fam)));
+  return PROBLEMI.filter((p) => problemaPerFrutta(p, o)).filter((p) => !ortaggioId || p.colpisce.some((c) => c === "*" || c === ortaggioId || (o && c === "fam:" + o.fam)));
 }
 function apriDiagnosi({ ortaggioId = "", aiuolaId = "", impiantoId = "" } = {}) {
   let ortaggio = ortaggioId;
@@ -1912,6 +1912,7 @@ function apriDiagnosi({ ortaggioId = "", aiuolaId = "", impiantoId = "" } = {}) 
 // -----------------------------------------------------------------------------
 function schedaOrtaggio(id) {
   const o = PER_ID[id];
+  if (o?.frutta) return schedaFrutto(id);
   const anno = oggi().getFullYear();
   const righeFasi = Object.keys(FASI).map((f) => {
     const fin = finestreAnno(o, f, anno);
@@ -1926,6 +1927,7 @@ function schedaOrtaggio(id) {
       <button class="stella" id="stella" aria-label="Preferito">${preferito(id) ? "★" : "☆"}</button>
     </div>
     <p class="tenue">${esc(FAMIGLIE[o.fam])} · ${esc(ESIGENZE[o.esig])}</p>
+    ${htmlFotoScheda(o)}
     <table>${righeFasi}
       ${o.gg ? `<tr><th>Alla raccolta</th><td>circa ${o.gg} giorni dalla semina a terra o dal trapianto</td></tr>` : ""}
       ${o.semTrap ? `<tr><th>In semenzaio</th><td>${o.semTrap >= 40 ? "circa un anno: si trapianta la primavera dopo" : `circa ${o.semTrap} settimane prima del trapianto`}</td></tr>` : ""}
@@ -1934,7 +1936,8 @@ function schedaOrtaggio(id) {
     <p>${esc(o.note)}</p>
     ${amici.length ? `<p><b>Buoni vicini:</b> ${esc(amici.join(", "))}</p>` : ""}
     ${nemici.length ? `<p><b>Da tenere lontano:</b> ${esc(nemici.join(", "))}</p>` : ""}
-    ${!PERENNI.has(id) && o.fam !== "rutacee" ? `<p><b>🔄 Dopo, nella stessa aiuola:</b> ${esc(dopoDi(id).ideali.map((x) => x.nome.split(" (")[0].toLowerCase()).join(", "))}. Non ${esc(FAMIGLIE[o.fam].split(" (")[0].toLowerCase())} per ${ANNI_ROTAZIONE} anni. <a href="#dopo">Tabella</a></p>` : ""}
+    ${!PERENNI.has(id) && o.fam !== "rutacee" ? `<p><b>🔄 Dopo, nella stessa aiuola:</b> ${esc(dopoDi(id).ideali.map((x) => x.nome.split(" (")[0].toLowerCase()).join(", "))}.</p>
+      <p><b>⚠️ Per ${ANNI_ROTAZIONE} anni, nella stessa aiuola, non rimettere</b> ${esc(testoEvitaDopo(o))}: hanno gli stessi parassiti e le stesse malattie del terreno. <a href="#dopo">Tabella</a></p>` : ""}
     ${INTERCALARI[id] ? `<p><b>🌱 Colture veloci da mettere ${esc(INTERCALARI[id].dove)}</b> (nei primi ${INTERCALARI[id].giorni} giorni, finché è piccolo): ${esc(INTERCALARI[id].tra.map((x) => PER_ID[x].nome.split(" (")[0].toLowerCase()).join(", "))}.</p>` : ""}
     ${htmlLunaScheda(o)}
     <p class="tenue piccolo">Date calcolate per il tuo luogo (ultima brinata ${fmtMmdd(S.impostazioni.ultimaBrinata)}, prima brinata ${fmtMmdd(S.impostazioni.primaBrinata)}).</p>
@@ -1950,6 +1953,7 @@ function schedaOrtaggio(id) {
       salva_e_ridisegna();
     });
     f.querySelector("#malattie-ortaggio").addEventListener("click", () => apriDiagnosi({ ortaggioId: id }));
+    caricaGalleria(f);
     f.querySelector("[data-luna-ortaggio]")?.addEventListener("click", (e) => apriLunaOrtaggio(id, e.currentTarget.dataset.lunaAtt));
     f.querySelector("#aggiungi").addEventListener("click", () => {
       const ora = oggi();
@@ -2031,7 +2035,7 @@ function htmlMeteo(m) {
 // lavoro con agrumi: "riparo"); in primavera, dopo l'ultima brinata, «riportali
 // fuori» (agrumi: "fuori"). Le voci vanno in «Da fare» di Oggi.
 function agrumiNellOrto() {
-  return S.impianti.filter((i) => !i.finito && PER_ID[i.ortaggioId]?.fam === "rutacee" && !aiuola(i.aiuolaId)?.semenzaio);
+  return S.impianti.filter((i) => !i.finito && PER_ID[i.ortaggioId]?.fam === "rutacee" && !PER_ID[i.ortaggioId].rustico && !aiuola(i.aiuolaId)?.semenzaio);
 }
 function statoAgrumi() {
   const ora = oggi(), imp = S.impostazioni;
@@ -2159,8 +2163,9 @@ function vistaOggi() {
   const ora = oggi();
   const fino = piuGiorni(ora, ORIZZONTE);
   const imp = S.impostazioni;
-  const lista = imp.soloPreferiti && imp.preferiti.length
-    ? elencoOrtaggi().filter((o) => preferito(o.id)) : elencoOrtaggi();
+  // Gli alberi da frutto (frutti.js) solo se sono tra i preferiti ★.
+  const lista = (imp.soloPreferiti && imp.preferiti.length
+    ? elencoOrtaggi().filter((o) => preferito(o.id)) : elencoOrtaggi()).filter((o) => !o.frutta || preferito(o.id));
 
   const blocchi = ["sem", "dir", "tra"].map((f) => {
     const voci = [];
@@ -2258,7 +2263,7 @@ function dopoOggi() {
 function vistaVicini() {
   const nomi = (l) => l.map((x) => PER_ID[x]).filter(Boolean).sort((p, q) => p.nome.localeCompare(q.nome, "it"))
     .map((o) => `<span class="chip">${icona(o)} ${esc(o.nome)}</span>`).join(" ") || `<span class="tenue">—</span>`;
-  const righe = [...ORTAGGI].sort((p, q) => p.nome.localeCompare(q.nome, "it")).map((o) => {
+  const righe = ORTAGGI.filter((o) => !o.frutta).sort((p, q) => p.nome.localeCompare(q.nome, "it")).map((o) => {
     const amici = amiciDi(o.id), nemici = nemiciDi(o.id);
     const cerca = [o.nome, ...amici, ...nemici].map((x) => (PER_ID[x]?.nome ?? x).toLowerCase()).join(" ");
     return `<tr data-cerca="${esc(cerca)}">
@@ -2266,12 +2271,13 @@ function vistaVicini() {
       <td data-titolo="🤝 Buoni vicini">${nomi(amici)}</td>
       <td data-titolo="⚠️ Cattivi vicini">${nomi(nemici)}</td></tr>`;
   }).join("");
-  return `<p><a href="#calendario">← Calendario</a></p>
-    <h2>🤝 Buoni e cattivi vicini</h2>
+  return `<p><a href="#calendario">← Calendario</a> · <a href="#dopo">🔄 Rotazione delle colture</a></p>
+    <h2 style="margin-bottom:2px">🤝 Consociazioni</h2>
+    <p style="margin:0 0 10px;font-size:1.1em"><b>Buoni e cattivi vicini</b></p>
     <p class="tenue piccolo">Le consociazioni della tradizione degli orticoltori: quali ortaggi stanno bene vicini (si aiutano contro parassiti e malattie, o usano il terreno in modo diverso) e quali è meglio tenere lontani. Sono consigli, non regole: molte coppie vengono dall'esperienza più che dagli studi. L'app li usa negli avvisi ⚠️ e 🤝 quando semini e nel piano dell'anno nuovo. Tocca un ortaggio per la sua scheda.</p>
     <input type="search" id="cerca-vicini" placeholder="🔎 Cerca un ortaggio (es. pomodoro)" style="width:100%;margin:6px 0 10px">
     <table class="vicini"><thead><tr><th>Ortaggio</th><th>🤝 Buoni vicini</th><th>⚠️ Cattivi vicini</th></tr></thead><tbody>${righe}</tbody></table>
-    <p class="tenue piccolo">Gli agrumi, l'alloro e la canapa non hanno consociazioni note; il lattughino ha gli stessi vicini della lattuga.</p>`;
+    <p class="tenue piccolo">Alberi da frutto e agrumi sono nella pagina <a href="#frutti">🌳 Frutti e agrumi</a>; l'alloro e la canapa non hanno consociazioni note; il lattughino ha gli stessi vicini della lattuga.</p>`;
 }
 
 // Cosa mettere dopo (rotazione): stesse regole del piano (piano.js, punteggio):
@@ -2306,6 +2312,16 @@ function dopoDi(id) {
   return { ideali, evita, perche, malattia, nellAiuola };
 }
 
+// «non rimettere pisello né altre leguminose (fagiolo, fagiolino, fava)»: per la scheda dell'ortaggio.
+function testoEvitaDopo(o) {
+  const nome = (x) => x.nome.split(" (")[0].toLowerCase();
+  const { evita } = dopoDi(o.id);
+  const stessa = evita.filter((x) => x.fam === o.fam).map(nome), altre = evita.filter((x) => x.fam !== o.fam).map(nome);
+  return nome(o)
+    + (stessa.length ? ` né altre ${FAMIGLIE[o.fam].split(" (")[0].toLowerCase()} (${stessa.join(", ")})` : "")
+    + (altre.length ? `, né ${altre.join(", ")} (stesse malattie del terreno)` : "");
+}
+
 // Finestra di una coltura degli anni passati (pagina dell'aiuola): cosa mettere
 // dopo (chip = nuova coltura qui), da evitare fino a quando, vicini, modifica.
 function finestraStorico(i) {
@@ -2330,7 +2346,7 @@ function finestraStorico(i) {
     <h3>🤝 Vicini</h3>
     <p class="piccolo"><b>Buoni:</b></p><p>${lista(amici, false)}</p>
     <p class="piccolo"><b>Cattivi:</b></p><p>${lista(nemici, false)}</p>
-    <p class="tenue piccolo"><a href="#dopo" data-chiudi>Tabella completa: cosa mettere dopo</a> · <a href="#vicini" data-chiudi>buoni e cattivi vicini</a></p>
+    <p class="tenue piccolo"><a href="#dopo" data-chiudi>Rotazione delle colture</a> · <a href="#vicini" data-chiudi>Consociazioni (buoni e cattivi vicini)</a></p>
     <div class="riga-bottoni">
       <button type="button" class="secondario" id="storico-modifica">✏️ Modifica o elimina</button>
       <button type="button" class="secondario" id="storico-scheda">📖 Scheda</button>
@@ -2345,7 +2361,7 @@ function finestraStorico(i) {
 function vistaDopo() {
   const chip = (x) => `<span class="chip">${icona(x)} ${esc(x.nome)}</span>`;
   const nomi = (l) => [...l].sort((p, q) => p.nome.localeCompare(q.nome, "it")).map(chip).join(" ") || `<span class="tenue">—</span>`;
-  const elenco = ORTAGGI.filter((o) => dopoDi(o.id).nellAiuola(o));
+  const elenco = ORTAGGI.filter((o) => !o.frutta && dopoDi(o.id).nellAiuola(o));
   const righe = [...elenco].sort((p, q) => p.nome.localeCompare(q.nome, "it")).map((o) => {
     const { ideali, evita, perche, malattia } = dopoDi(o.id);
     const conMal = evita.filter((x) => malattia(x));
@@ -2356,8 +2372,9 @@ function vistaDopo() {
       <td data-titolo="🌱 Ideali dopo"><div class="piccolo tenue">${esc(perche)}</div>${nomi(ideali)}</td>
       <td data-titolo="⚠️ Da evitare per ${ANNI_ROTAZIONE} anni">${nomi(evita)}${conMal.length ? `<div class="piccolo tenue">${esc(conMal.map((x) => x.nome).join(", "))}: hanno la stessa malattia del terreno (${esc(malattia(conMal[0]).perche)}).</div>` : ""}</td></tr>`;
   }).join("");
-  return `<p><a href="#calendario">← Calendario</a> · <a href="#vicini">🤝 Buoni e cattivi vicini</a></p>
-    <h2>🔄 Cosa mettere dopo</h2>
+  return `<p><a href="#calendario">← Calendario</a> · <a href="#vicini">🤝 Consociazioni</a></p>
+    <h2 style="margin-bottom:2px">🔄 Rotazione delle colture</h2>
+    <p style="margin:0 0 10px;font-size:1.1em"><b>Cosa mettere dopo</b></p>
     <p class="tenue piccolo">La rotazione: cosa mettere in un'aiuola la stagione o l'anno dopo, al posto di quello che c'era. Non è la stessa cosa dei buoni vicini (che crescono insieme, nello stesso momento). Due regole: <b>mai la stessa famiglia per ${ANNI_ROTAZIONE} anni</b> (ha gli stessi parassiti e le stesse malattie, che restano nel terreno), e <b>alternare</b> chi consuma molto con chi consuma poco o arricchisce il terreno (fagioli, piselli, fave). L'app usa queste regole negli avvisi 🔄 quando semini e nel piano dell'anno nuovo. Se in un'aiuola hai cambiato la terra (🪣) si riparte da zero.</p>
     <input type="search" id="cerca-dopo" placeholder="🔎 Cerca un ortaggio (es. pomodoro)" style="width:100%;margin:6px 0 10px">
     <table class="vicini"><thead><tr><th>Prima c'era</th><th>🌱 Ideali dopo</th><th>⚠️ Da evitare per ${ANNI_ROTAZIONE} anni</th></tr></thead><tbody>${righe}</tbody></table>
@@ -2371,7 +2388,7 @@ function vistaCalendario() {
   const durata = giorniTra(inizioAnno, new Date(anno + 1, 0, 1, 12));
   const pos = (d) => Math.min(100, Math.max(0, (giorniTra(inizioAnno, d) / durata) * 100));
 
-  const righe = elencoOrtaggi().map((o) => {
+  const righe = elencoOrtaggi().filter((o) => !o.frutta).map((o) => {
     let barre = "";
     for (const f of Object.keys(FASI)) {
       // Le finestre dell'anno e quelle dell'anno prima che scavalcano a gennaio.
@@ -2391,7 +2408,7 @@ function vistaCalendario() {
   return `
     <h2>Calendario ${anno}</h2>
     <p class="tenue piccolo">Calcolato per il tuo luogo: ultima brinata ${fmtMmdd(S.impostazioni.ultimaBrinata)}, prima brinata ${fmtMmdd(S.impostazioni.primaBrinata)}. Tocca un ortaggio per la scheda.</p>
-    <p><a class="chip" href="#vicini">🤝 Tabella dei buoni e cattivi vicini</a> <a class="chip" href="#dopo">🔄 Cosa mettere dopo</a>${modoLuna() !== "no" ? ` <a class="chip" href="#luna">🌙 La luna giorno per giorno</a>` : ""}</p>
+    <p><a class="chip" href="#vicini">🤝 Consociazioni</a> <a class="chip" href="#dopo">🔄 Rotazione delle colture</a> <a class="chip" href="#frutti">🌳 Frutti e agrumi</a>${modoLuna() !== "no" ? ` <a class="chip" href="#luna">🌙 La luna giorno per giorno</a>` : ""}</p>
     <div class="legenda">
       <span><i style="background:var(--f-sem)"></i>Semenzaio</span>
       <span><i style="background:var(--f-dir)"></i>Semina a terra</span>
@@ -3226,7 +3243,7 @@ function lavoriAnno(anno) {
       stato: fatto ? "fatto" : da <= ora && fino >= ora ? "dafare" : da <= ora ? "previsto" : "programma" });
   }
   // Agrumi in vaso: fuori in primavera, al riparo in autunno.
-  const agrumi = S.impianti.filter((i) => PER_ID[i.ortaggioId]?.fam === "rutacee" && !semenzaio(i.aiuolaId) && i.data < `${Y + 1}` && (!i.finito || (i.dataFine || "") >= `${Y}`));
+  const agrumi = S.impianti.filter((i) => PER_ID[i.ortaggioId]?.fam === "rutacee" && !PER_ID[i.ortaggioId].rustico && !semenzaio(i.aiuolaId) && i.data < `${Y + 1}` && (!i.finito || (i.dataFine || "") >= `${Y}`));
   if (agrumi.length) {
     const imp = S.impostazioni;
     const fuori = daISO(`${Y}-${imp.ultimaBrinata || "04-20"}`), riparo = piuGiorni(daISO(`${Y}-${imp.primaBrinata || BASE_PRIMA_BRINATA}`), -21);
@@ -3843,7 +3860,7 @@ function esportaIcs() {
 function rotta() {
   const h = location.hash.replace(/^#/, "") || "oggi";
   const [vista, param] = h.split("/");
-  return { vista: ["oggi", "calendario", "orto", "diario", "luogo", "piano", "aiuto", "missioni", "medaglie", "vicini", "dopo", "lavori", "luna"].includes(vista) ? vista : "oggi", param };
+  return { vista: ["oggi", "calendario", "orto", "diario", "luogo", "piano", "aiuto", "missioni", "medaglie", "vicini", "dopo", "lavori", "luna", "frutti"].includes(vista) ? vista : "oggi", param };
 }
 
 // Se la finestra cambia molto di larghezza (PC, telefono girato), ridisegno la pianta.
@@ -3865,10 +3882,10 @@ function disegna() {
   const imp = S.impostazioni;
   el("sottotitolo").textContent = (!IN_PROVA && profili().length > 1 ? `👤 ${nomeProfilo(profiloAttivo())} · ` : "")
     + (imp.luogo ? `${imp.luogo}${imp.altitudine != null ? ` · ${Math.round(imp.altitudine)} m` : ""}` : fmtLungo(oggi()));
-  document.querySelectorAll(".schede a").forEach((a) => a.classList.toggle("attiva", a.dataset.vista === (vista === "piano" ? "orto" : vista === "medaglie" || vista === "lavori" ? "diario" : ["vicini", "dopo", "luna"].includes(vista) ? "calendario" : vista)));
+  document.querySelectorAll(".schede a").forEach((a) => a.classList.toggle("attiva", a.dataset.vista === (vista === "piano" ? "orto" : vista === "medaglie" || vista === "lavori" ? "diario" : ["vicini", "dopo", "luna", "frutti"].includes(vista) ? "calendario" : vista)));
 
   document.body.dataset.vista = vista; // sul PC la scheda Orto è più larga (vedi style.css)
-  const viste = { oggi: vistaOggi, calendario: vistaCalendario, orto: () => vistaOrto(param), diario: vistaDiario, luogo: vistaLuogo, piano: vistaPiano, aiuto: vistaAiuto, missioni: () => vistaMissioni(), medaglie: () => vistaMedaglie(), vicini: vistaVicini, dopo: vistaDopo, lavori: vistaLavori, luna: vistaLuna };
+  const viste = { oggi: vistaOggi, calendario: vistaCalendario, orto: () => vistaOrto(param), diario: vistaDiario, luogo: vistaLuogo, piano: vistaPiano, aiuto: vistaAiuto, missioni: () => vistaMissioni(), medaglie: () => vistaMedaglie(), vicini: vistaVicini, dopo: vistaDopo, lavori: vistaLavori, luna: vistaLuna, frutti: vistaFrutti };
   const scroll = window.scrollY;
   app.innerHTML = viste[vista]();
   if (disegna.ultima === location.hash) window.scrollTo(0, scroll);

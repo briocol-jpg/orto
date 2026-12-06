@@ -116,6 +116,7 @@ const ORGANO = {
   aneto: "foglia", coriandolo: "foglia", dragoncello: "foglia", alloro: "foglia", canapa: "foglia",
 };
 function organo(o) {
+  if (o.frutta) return "frutto";
   return ORGANO[o.id] || (["liliacee"].includes(o.fam) ? "radice"
     : ["solanacee", "cucurbitacee", "leguminose", "rosacee", "rutacee", "graminacee"].includes(o.fam) ? "frutto" : "foglia");
 }
@@ -314,7 +315,7 @@ function htmlLunaOggi() {
   if (modo === "no") return "";
   const ora = oggi(), g = lunaGiorno(ora);
   const imp = S.impostazioni;
-  const lista = imp.soloPreferiti && imp.preferiti.length ? elencoOrtaggi().filter((o) => preferito(o.id)) : elencoOrtaggi();
+  const lista = (imp.soloPreferiti && imp.preferiti.length ? elencoOrtaggi().filter((o) => preferito(o.id)) : elencoOrtaggi()).filter((o) => !o.frutta || preferito(o.id));
   const adatti = [];
   for (const o of lista) {
     for (const att of ["semenzaio", "terra", "trapianto"]) {
