@@ -2408,7 +2408,12 @@ function vistaCalendario() {
   return `
     <h2>Calendario ${anno}</h2>
     <p class="tenue piccolo">Calcolato per il tuo luogo: ultima brinata ${fmtMmdd(S.impostazioni.ultimaBrinata)}, prima brinata ${fmtMmdd(S.impostazioni.primaBrinata)}. Tocca un ortaggio per la scheda.</p>
-    <p><a class="chip" href="#vicini">🤝 Consociazioni</a> <a class="chip" href="#dopo">🔄 Rotazione delle colture</a> <a class="chip" href="#frutti">🌳 Frutti e agrumi</a>${modoLuna() !== "no" ? ` <a class="chip" href="#luna">🌙 La luna giorno per giorno</a>` : ""}</p>
+    <nav class="pagine-cal">
+      <a href="#frutti"><span class="pc-ico">🌳</span><span><b>Frutti e agrumi</b><small>Alberi, piccoli frutti, agrumi</small></span></a>
+      <a href="#vicini"><span class="pc-ico">🤝</span><span><b>Consociazioni</b><small>Buoni e cattivi vicini</small></span></a>
+      <a href="#dopo"><span class="pc-ico">🔄</span><span><b>Rotazione delle colture</b><small>Cosa mettere dopo</small></span></a>
+      ${modoLuna() !== "no" ? `<a href="#luna"><span class="pc-ico">🌙</span><span><b>La luna</b><small>Giorno per giorno</small></span></a>` : ""}
+    </nav>
     <div class="legenda">
       <span><i style="background:var(--f-sem)"></i>Semenzaio</span>
       <span><i style="background:var(--f-dir)"></i>Semina a terra</span>

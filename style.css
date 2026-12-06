@@ -134,6 +134,19 @@ button.secondario, .bottone.secondario {
 }
 button.piccolo { padding: 4px 10px; min-height: 34px; font-size: 0.85rem; }
 button:disabled { opacity: 0.5; }
+/* Bottoni delle pagine collegate, in cima al Calendario */
+.pagine-cal { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 12px 0 16px; }
+.pagine-cal a { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px;
+  background: var(--carta); border: 1px solid var(--linea); border-left: 5px solid var(--verde);
+  color: var(--testo); text-decoration: none; box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  transition: transform .12s, box-shadow .12s, background .12s; }
+.pagine-cal a:hover { background: var(--verde-chiaro); box-shadow: 0 3px 8px rgba(0,0,0,.12); transform: translateY(-1px); }
+.pagine-cal a:active { transform: translateY(0); }
+.pagine-cal .pc-ico { font-size: 1.7rem; line-height: 1; width: 44px; height: 44px; display: grid; place-items: center;
+  background: var(--verde-chiaro); border-radius: 12px; flex: none; }
+.pagine-cal b { display: block; font-size: 1rem; }
+.pagine-cal small { display: block; color: var(--tenue); font-size: 0.82rem; }
+@media (max-width: 520px) { .pagine-cal { grid-template-columns: 1fr 1fr; } .pagine-cal b { font-size: 0.9rem; } .pagine-cal small { font-size: 0.75rem; } .pagine-cal a { padding: 8px 10px; gap: 8px; } .pagine-cal .pc-ico { width: 36px; height: 36px; font-size: 1.4rem; } }
 .riga-bottoni { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
 
 .chip {
