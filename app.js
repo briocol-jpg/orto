@@ -2383,17 +2383,15 @@ function vistaDopo() {
     <p class="tenue piccolo">Mancano gli agrumi, l'alloro e le aromatiche perenni, che restano anni nello stesso posto. Nella stessa stagione vale lo stesso: dopo l'aglio raccolto a giugno vanno bene cavoli, finocchi o insalate, non porri o cipolle.</p>`;
 }
 
-// Anno mostrato nel Calendario: quest'anno o il prossimo (selettore in alto).
-let annoCal = null;
+// Il calendario vale per ogni anno (le date dipendono dalle brinate del luogo):
+// si disegna sull'anno in corso, con la riga di «oggi».
 function vistaCalendario() {
   const ora = oggi();
-  const quest = ora.getFullYear();
-  const anno = annoCal === quest + 1 ? quest + 1 : quest;
+  const anno = ora.getFullYear();
   const inizioAnno = new Date(anno, 0, 1, 12);
   const durata = giorniTra(inizioAnno, new Date(anno + 1, 0, 1, 12));
   const pos = (d) => Math.min(100, Math.max(0, (giorniTra(inizioAnno, d) / durata) * 100));
-  // La riga verticale di «oggi» solo nell'anno in corso.
-  const lineaOggi = anno === quest ? `<div class="oggi" style="left:${pos(ora)}%"></div>` : "";
+  const lineaOggi = `<div class="oggi" style="left:${pos(ora)}%"></div>`;
 
   const righe = elencoOrtaggi().filter((o) => !o.frutta).map((o) => {
     let barre = "";
@@ -2407,20 +2405,19 @@ function vistaCalendario() {
       }
     }
     return `<div class="cal-riga" data-ortaggio="${o.id}">
-      <div class="nome">${preferito(o.id) ? "★ " : ""}${icona(o)} ${esc(o.nome)}</div>
+      <div class="nome"><span class="t">${preferito(o.id) ? "★ " : ""}${icona(o)} ${esc(o.nome)}</span><span class="apri" aria-hidden="true">›</span></div>
       <div class="cal-barre">${barre}${lineaOggi}</div>
     </div>`;
   }).join("");
 
   return `
-    <div class="titolo-cal">
-      <h2>Calendario delle semine ${anno}</h2>
-      <div class="scelta-anno-cal" role="group" aria-label="Anno del calendario">
-        ${[quest, quest + 1].map((y) => `<button class="${y === anno ? "attiva" : ""}" data-anno-cal="${y}" aria-pressed="${y === anno}">${y}</button>`).join("")}
-      </div>
+    <h2>Calendario annuale delle semine e dei raccolti</h2>
+    <p class="tenue piccolo">Date calcolate per il tuo luogo: ultima brinata ${fmtMmdd(S.impostazioni.ultimaBrinata)}, prima brinata ${fmtMmdd(S.impostazioni.primaBrinata)}. La riga verticale è oggi.</p>
+    <div class="nota-cal" role="note">
+      <span class="nota-cal-mano" aria-hidden="true">👆</span>
+      <div><b>Tocca il nome di una coltura</b> per aprire la sua scheda<br>
+      <small>date precise, distanze, vicini buoni e cattivi, malattie, luna, consigli e foto</small></div>
     </div>
-    <p class="tenue piccolo">Calcolato per il tuo luogo: ultima brinata ${fmtMmdd(S.impostazioni.ultimaBrinata)}, prima brinata ${fmtMmdd(S.impostazioni.primaBrinata)}.</p>
-    <p class="nota-cal">👆 <b>Tocca una riga</b> (il nome o le barre colorate) e si apre la <b>scheda della coltura</b>: date precise di semina, trapianto e raccolta, distanze, vicini buoni e cattivi, malattie, giorni di luna, consigli e foto.</p>
     <nav class="pagine-cal">
       <a href="#frutti"><span class="pc-ico">🌳</span><span><b>Frutti e agrumi</b><small>Alberi, piccoli frutti, agrumi</small></span></a>
       <a href="#vicini"><span class="pc-ico">🤝</span><span><b>Consociazioni</b><small>Buoni e cattivi vicini</small></span></a>
@@ -3929,7 +3926,6 @@ function collega(root) {
   const su = (sel, fn) => root.querySelectorAll(sel).forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); fn(b, e); }));
   const imp = (id) => S.impianti.find((i) => i.id === id);
   su("[data-ortaggio]", (b) => schedaOrtaggio(b.dataset.ortaggio));
-  su("[data-anno-cal]", (b) => { annoCal = Number(b.dataset.annoCal); disegna(); });
   su("[data-prato]", (b) => schedaPrato(b.dataset.prato));
   su("[data-modifica-padre]", (b) => moduloAiuola(aiuola(b.dataset.modificaPadre)));
   su("[data-vasi]", (b) => {

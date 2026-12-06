@@ -244,14 +244,17 @@ table.vicini .chip { margin: 2px 0; }
   cursor: pointer;
 }
 .cal-riga:hover { background: var(--verde-chiaro); }
-.titolo-cal { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin: 18px 0 8px; }
-.titolo-cal h2 { margin: 0; }
-.scelta-anno-cal { display: inline-flex; border: 1px solid var(--verde); border-radius: 999px; overflow: hidden; }
-.scelta-anno-cal button { background: transparent; color: var(--verde); border: 0; border-radius: 0; padding: 6px 16px; min-height: 36px; font-weight: 600; box-shadow: none; }
-.scelta-anno-cal button.attiva { background: var(--verde); color: #fff; }
-@media (prefers-color-scheme: dark) { .scelta-anno-cal button { color: var(--testo); } .scelta-anno-cal button.attiva { color: #10180f; } }
-.nota-cal { background: var(--verde-chiaro); border-left: 4px solid var(--verde); border-radius: 8px; padding: 8px 12px; font-size: 0.9rem; }
-.cal-riga .nome { font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 6px; }
+.nota-cal { display: flex; align-items: center; gap: 12px; margin: 12px 0; padding: 12px 14px; border-radius: 12px;
+  background: #fff3c4; color: #4a3a00; border: 2px solid #f0b400; font-size: 1.05rem; box-shadow: var(--ombra); }
+.nota-cal small { font-size: 0.85rem; color: #6b5a1a; }
+.nota-cal-mano { font-size: 2rem; line-height: 1; animation: tocca 1.6s ease-in-out 4; }
+@keyframes tocca { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .nota-cal-mano { animation: none; } }
+@media (prefers-color-scheme: dark) { .nota-cal { background: #4a3f12; color: #fff3c4; border-color: #b08a1a; } .nota-cal small { color: #e8dca8; } }
+.cal-riga .nome { font-size: 0.85rem; display: flex; align-items: center; min-width: 0; padding-right: 6px; }
+.cal-riga .nome .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; color: var(--verde); font-weight: 600; text-decoration: underline; text-decoration-color: rgba(47, 107, 58, 0.35); text-underline-offset: 3px; }
+.cal-riga .nome .apri { color: var(--verde); font-weight: 700; font-size: 1.2rem; line-height: 1; padding-left: 4px; }
+@media (prefers-color-scheme: dark) { .cal-riga .nome .t, .cal-riga .nome .apri { color: var(--testo); } }
 .cal-barre { position: relative; height: 26px; background-image: linear-gradient(to right, var(--linea) 1px, transparent 1px); background-size: calc(100% / 12) 100%; }
 .cal-barre .b { position: absolute; height: 5px; border-radius: 3px; }
 .cal-barre .b.sem { top: 1px; background: var(--f-sem); }

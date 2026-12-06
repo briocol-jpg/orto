@@ -470,7 +470,7 @@ function vistaFrutti() {
       }
     }
     return `<div class="cal-riga" data-ortaggio="${o.id}">
-      <div class="nome">${preferito(o.id) ? "★ " : ""}${icona(o)} ${esc(o.nome)}</div>
+      <div class="nome"><span class="t">${preferito(o.id) ? "★ " : ""}${icona(o)} ${esc(o.nome)}</span><span class="apri" aria-hidden="true">›</span></div>
       <div class="cal-barre frutti">${barre}<div class="oggi" style="left:${pos(ora)}%"></div></div>
     </div>`;
   };

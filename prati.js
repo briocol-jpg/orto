@@ -53,7 +53,7 @@ function righeCalendarioPrati(anno, inizioAnno, pos, ora, lineaOggi) {
       barre += `<div class="b rac" style="left:${a}%;width:${Math.max(0.8, b - a)}%"></div>`;
     }
     return `<div class="cal-riga" data-prato="${o.id}">
-      <div class="nome">${o.emoji} ${esc(o.nome)}</div>
+      <div class="nome"><span class="t">${o.emoji} ${esc(o.nome)}</span><span class="apri" aria-hidden="true">›</span></div>
       <div class="cal-barre selvatiche">${barre}${lineaOggi}</div>
     </div>`;
   }).join("");
