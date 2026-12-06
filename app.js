@@ -4018,50 +4018,81 @@ window.addEventListener("hashchange", () => { chiudiFinestra(); disegna(); });
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && rotta().vista === "oggi") dopoOggi();
   // Tornando sull'app (senza chiuderla) controllo se c'è una versione nuova.
-  if (document.visibilityState === "visible") navigator.serviceWorker?.getRegistration().then((r) => r?.update()).catch(() => {});
+  if (document.visibilityState === "visible") { navigator.serviceWorker?.getRegistration().then((r) => r?.update()).catch(() => {}); cercaVersioneNuova(); }
 });
 
 // Bottone «Controlla aggiornamenti» (pagina ❓): chiede versione.js alla rete;
 // se è più nuova scarica la versione nuova (service worker) e ricarica l'app.
+async function versioneInRete() {
+  const t = await (await fetch(`versione.js?controlla=${Date.now()}`, { cache: "no-store" })).text();
+  const n = Number(t.match(/VERSIONE_APP\s*=\s*(\d+)/)?.[1]);
+  if (!n) throw new Error("risposta strana");
+  return n;
+}
+
+// Scarica la versione nuova (service worker) e ricarica l'app. Se il service
+// worker non si aggiorna entro 20 secondi (succede su iPad e iPhone) svuoto la
+// cache dei file dell'app: alla ricarica arrivano tutti nuovi dalla rete.
+async function installaVersione() {
+  const reg = await navigator.serviceWorker?.getRegistration().catch(() => null);
+  let cambiato = false;
+  if (reg) {
+    await new Promise((fatto) => {
+      navigator.serviceWorker.addEventListener("controllerchange", () => { cambiato = true; fatto(); }, { once: true });
+      reg.update().catch(() => {});
+      setTimeout(fatto, 20000);
+    });
+  }
+  if (!cambiato && window.caches) {
+    const nomi = await caches.keys().catch(() => []);
+    await Promise.all(nomi.filter((n) => /^orto-v\d+$/.test(n)).map((n) => caches.delete(n)));
+  }
+  location.reload();
+}
+
 async function controllaVersione(b) {
   b.disabled = true;
   b.textContent = "Controllo…";
   try {
-    const t = await (await fetch(`versione.js?controlla=${Date.now()}`, { cache: "no-store" })).text();
-    const n = Number(t.match(/VERSIONE_APP\s*=\s*(\d+)/)?.[1]);
-    if (!n) throw new Error("risposta strana");
+    const n = await versioneInRete();
     if (n <= VERSIONE_APP) {
       b.textContent = `✅ Hai già l'ultima versione (${nomeVersione()})`;
       b.disabled = false;
       return;
     }
     b.textContent = `⬇️ Scarico la versione ${nomeVersione(n)}…`;
-    const reg = await navigator.serviceWorker?.getRegistration();
-    if (reg) {
-      await new Promise((fatto) => {
-        navigator.serviceWorker.addEventListener("controllerchange", fatto, { once: true });
-        reg.update().catch(fatto);
-        setTimeout(fatto, 20000);
-      });
-    }
-    location.reload();
+    await installaVersione();
   } catch {
     b.textContent = "Non riesco a controllare: sei senza rete? Riprova";
     b.disabled = false;
   }
 }
 
+// Striscia «C'è una versione nuova»: toccandola si scarica (se serve) e si ricarica.
+function proponiAggiornamento(n) {
+  if (el("aggiornamento")) return;
+  const b = document.createElement("button");
+  b.id = "aggiornamento";
+  b.textContent = `🔄 C'è una versione nuova dell'app${n ? ` (${nomeVersione(n)})` : ""}: tocca per aggiornare`;
+  b.style.cssText = "position:fixed;left:12px;right:12px;bottom:84px;z-index:30;justify-content:center";
+  b.addEventListener("click", () => { b.disabled = true; b.textContent = "⬇️ Aggiorno…"; installaVersione(); });
+  document.body.appendChild(b);
+}
+
+// All'avvio e quando si torna sull'app chiedo versione.js alla rete: su iPad e
+// iPhone il service worker a volte non si accorge da solo della versione nuova.
+let ultimoControllo = 0;
+function cercaVersioneNuova() {
+  if (location.protocol === "file:" || Date.now() - ultimoControllo < 60000) return;
+  ultimoControllo = Date.now();
+  versioneInRete().then((n) => { if (n > VERSIONE_APP) proponiAggiornamento(n); }).catch(() => {});
+}
+
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   // Quando arriva una versione nuova dell'app (nuovo sw.js) la propongo.
   const giaControllata = Boolean(navigator.serviceWorker.controller);
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (!giaControllata || el("aggiornamento")) return;
-    const b = document.createElement("button");
-    b.id = "aggiornamento";
-    b.textContent = "🔄 C'è una versione nuova dell'app: tocca per aggiornare";
-    b.style.cssText = "position:fixed;left:12px;right:12px;bottom:84px;z-index:30;justify-content:center";
-    b.addEventListener("click", () => location.reload());
-    document.body.appendChild(b);
+    if (giaControllata) proponiAggiornamento();
   });
   navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch((e) => console.warn("service worker", e));
 }
@@ -4069,4 +4100,4 @@ navigator.storage?.persist?.();
 
 // Primo disegno quando sono caricati tutti i file (prova.js e riconosci.js vengono dopo).
 // Poi la copia automatica dell'orto (se è cambiato dall'ultima).
-document.addEventListener("DOMContentLoaded", () => { disegna(); setTimeout(copiaAutomatica, 1500); });
+document.addEventListener("DOMContentLoaded", () => { disegna(); setTimeout(copiaAutomatica, 1500); setTimeout(cercaVersioneNuova, 3000); });

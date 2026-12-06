@@ -86,7 +86,6 @@ main { max-width: 760px; margin: 0 auto; padding: 12px 16px; }
 @media (min-width: 1000px) {
   body[data-vista="orto"] main, body[data-vista="calendario"] main, body[data-vista="vicini"] main, body[data-vista="dopo"] main, body[data-vista="frutti"] main { max-width: 1200px; }
 }
-}
 
 h2 { font-size: 1.1rem; margin: 18px 0 8px; }
 h3 { font-size: 1rem; margin: 14px 0 6px; }
