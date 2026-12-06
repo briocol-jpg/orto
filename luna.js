@@ -108,7 +108,7 @@ function costellazione(siderea) {
 // La parte della pianta che si raccoglie (per i giorni Thun e per la tradizione).
 const ORGANO = {
   patata: "radice", carota: "radice", cipolla: "radice", aglio: "radice", ravanello: "radice", rafano: "radice",
-  barbabietola: "radice", rapa: "radice", sedanorapa: "radice", topinambur: "radice", batata: "radice",
+  barbabietola: "radice", rapa: "radice", sedanorapa: "radice", topinambur: "radice", batata: "radice", zenzero: "radice", cappero: "fiore",
   cavolfiore: "fiore", carciofo: "fiore", lavanda: "fiore",
   lattuga: "foglia", lattughino: "foglia", radicchio: "foglia", spinacio: "foglia", bietola: "foglia", rucola: "foglia",
   prezzemolo: "foglia", finocchio: "foglia", sedano: "foglia", porro: "foglia", verza: "foglia", cavolonero: "foglia",

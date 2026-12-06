@@ -23,7 +23,7 @@ Object.assign(FAMIGLIE, {
   ericacee: "Ericacee (corbezzolo, mirtillo)",
   ramnacee: "Ramnacee (giuggiolo)",
   eleagnacee: "Eleagnacee (goumi)",
-  moracee: "Moracee (fico)",
+  moracee: "Moracee (fico, gelso)",
   juglandacee: "Juglandacee (noce)",
   betulacee: "Betulacee (nocciolo)",
 });
@@ -156,6 +156,16 @@ const FRUTTI = [
     potatura: "Poca, a fine inverno dopo le gelate: togli rami secchi, mal messi e polloni.",
     concime: CONCIME_POCO,
     note: "Le varietà bifere danno i fioroni a giugno-luglio e i fichi veri a fine estate. Il lattice irrita la pelle: usa i guanti." },
+  { id: "gelso", nome: "Gelso (more di gelso)", emoji: "🟣", fam: "moracee", esig: "bassa", latino: "Morus alba, Morus nigra",
+    tra: DIMORA_SPOGLIE, rac: [["06-05", "07-31"]], pot: [["12-01", "02-28"]], dist: "6 × 6 m", forma: "albero, 8–15 m (con la potatura si tiene basso)",
+    terreno: "Qualsiasi, anche povero o sassoso, purché non resti fradicio.",
+    esposizione: "Pieno sole.",
+    freddo: "Molto rustico: il gelso bianco regge −20 °C, il gelso nero un po' meno.",
+    impollinazione: "Il gelso bianco spesso ha piante maschili, senza frutti, e piante femminili; le varietà da frutto e il gelso nero fanno frutti anche da sole.",
+    produzione: "Dal 3°–5° anno; un albero adulto ne dà moltissime.",
+    potatura: "A fine inverno, quando è spoglio. Per i frutti basta togliere i rami secchi o incrociati e tenerlo basso, così le more si raccolgono comodamente. La vecchia potatura a «capitozza», con i rami tagliati tutti ogni 1–2 anni, serviva a fare foglie per i bachi e toglie quasi tutti i frutti.",
+    concime: CONCIME_POCO,
+    note: "In Brianza e attorno al lago i gelsi si piantavano per i bachi da seta, che mangiano solo le loro foglie: molti di quelli rimasti sono gelsi bianchi. Il gelso bianco (Morus alba) fa more bianche, rosa o viola, dolci e delicate. Il gelso nero (Morus nigra) fa more nere più grandi e aromatiche, un po' acidule. Le more maturano poco alla volta tra giugno e luglio e cadono da sole: stendi un telo sotto l'albero e scuoti i rami. Si mangiano fresche (durano 1–2 giorni), in marmellata, sciroppo, gelato o seccate. Le more scure macchiano pavimenti, auto e vestiti: non piantarlo vicino al parcheggio o al terrazzo. Mangia solo le more mature: quelle acerbe e il lattice bianco di foglie e rametti possono dare mal di pancia." },
   { id: "ribes", nome: "Ribes", emoji: "🔴", fam: "grossulariacee", esig: "media", latino: "Ribes rubrum, Ribes nigrum",
     tra: DIMORA_SPOGLIE, rac: [["06-15", "07-31"]], pot: [["11-15", "02-28"]], dist: "1,2 m in fila, file a 2 m", forma: "cespuglio alto 1–1,5 m",
     terreno: "Fresco, ricco di humus.",
@@ -325,7 +335,7 @@ aggiungiColpiti("botrite", ["vite", "lampone", "mora", "mirtillo", "kiwi", "kiwi
 aggiungiColpiti("ruggine", ["pero", "susino", "ribes"]);
 aggiungiColpiti("ragnetto", ["vite", "pesco", "melo", "pero", "lampone"]);
 aggiungiColpiti("cimici", ["nocciolo", "pesco", "pero", "melo", "kiwi", "kiwi-giallo", "ciliegio", "albicocco", "susino"]);
-aggiungiColpiti("spaccature", ["ciliegio", "melograno", "fico", "susino", "giuggiolo"]);
+aggiungiColpiti("spaccature", ["gelso", "ciliegio", "melograno", "fico", "susino", "giuggiolo"]);
 {
   const c = PROBLEMI.find((p) => p.id === "clorosi-agrumi");
   if (c) {
