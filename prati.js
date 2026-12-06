@@ -44,7 +44,7 @@ const PER_ID_PRATI = Object.fromEntries(PRATI.map((o) => [o.id, o]));
 const AVVISO_PRATI = "Raccogli solo le piante che riconosci con sicurezza. Evita i bordi delle strade trafficate, i campi concimati col liquame o trattati e i prati dove passano i cani. Lava tutto bene. Taglia senza strappare le radici e lascia sempre una parte delle piante. Rispetta le regole del parco o del comune e le proprietà private.";
 
 // Righe del gruppo «Erbe selvatiche dei prati» nel Calendario (solo raccolta).
-function righeCalendarioPrati(anno, inizioAnno, pos, ora) {
+function righeCalendarioPrati(anno, inizioAnno, pos, ora, lineaOggi) {
   return PRATI.map((o) => {
     let barre = "";
     for (const w of [...finestreAnno(o, "rac", anno - 1), ...finestreAnno(o, "rac", anno)]) {
@@ -54,7 +54,7 @@ function righeCalendarioPrati(anno, inizioAnno, pos, ora) {
     }
     return `<div class="cal-riga" data-prato="${o.id}">
       <div class="nome">${o.emoji} ${esc(o.nome)}</div>
-      <div class="cal-barre selvatiche">${barre}<div class="oggi" style="left:${pos(ora)}%"></div></div>
+      <div class="cal-barre selvatiche">${barre}${lineaOggi}</div>
     </div>`;
   }).join("");
 }

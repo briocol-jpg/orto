@@ -243,6 +243,14 @@ table.vicini .chip { margin: 2px 0; }
   padding: 5px 0;
   cursor: pointer;
 }
+.cal-riga:hover { background: var(--verde-chiaro); }
+.titolo-cal { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin: 18px 0 8px; }
+.titolo-cal h2 { margin: 0; }
+.scelta-anno-cal { display: inline-flex; border: 1px solid var(--verde); border-radius: 999px; overflow: hidden; }
+.scelta-anno-cal button { background: transparent; color: var(--verde); border: 0; border-radius: 0; padding: 6px 16px; min-height: 36px; font-weight: 600; box-shadow: none; }
+.scelta-anno-cal button.attiva { background: var(--verde); color: #fff; }
+@media (prefers-color-scheme: dark) { .scelta-anno-cal button { color: var(--testo); } .scelta-anno-cal button.attiva { color: #10180f; } }
+.nota-cal { background: var(--verde-chiaro); border-left: 4px solid var(--verde); border-radius: 8px; padding: 8px 12px; font-size: 0.9rem; }
 .cal-riga .nome { font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 6px; }
 .cal-barre { position: relative; height: 26px; background-image: linear-gradient(to right, var(--linea) 1px, transparent 1px); background-size: calc(100% / 12) 100%; }
 .cal-barre .b { position: absolute; height: 5px; border-radius: 3px; }
