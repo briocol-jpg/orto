@@ -39,3 +39,7 @@ App web installabile (PWA) per l'orto: calendario di semina, trapianto e raccolt
 
 ## Pubblicazione
 Online su GitHub Pages: https://briocol-jpg.github.io/orto/ (repository pubblico `briocol-jpg/orto`, ramo `main`, cartella root). Il computer non ha credenziali GitHub: l'utente carica i file cambiati dal sito (Add file → Upload files). Il repository git locale non ha remote.
+
+## Licenza
+
+© 2026 Antonio Colombo. Codice GPL-3.0-or-later (`LICENSE`), testi e dati dell'orto CC BY-NC-SA 4.0; crediti delle parti altrui in `LICENZA.md` e nella guida (sezione «📜 Licenza e crediti» in aiuto.js): aggiornarli quando si aggiunge un servizio o una fonte esterna.

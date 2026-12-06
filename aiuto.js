@@ -101,6 +101,14 @@ const GUIDA = [
     "Quando sul telefono ci sono più orti, all'apertura l'app chiede <b>Di chi è l'orto?</b>. In alto vedi 👤 e il nome.",
     "In 📍 Luogo puoi aprire un altro orto, cambiargli nome ✏️ o eliminare una copia che non serve più 🗑️.",
   ] },
+  { ico: "📜", titolo: "Licenza e crediti", righe: [
+    "© 2026 Antonio Colombo. L'app è gratuita: puoi usarla, copiarla e regalarla, anche a scuole e associazioni.",
+    "Il programma ha la licenza <b>GNU GPL 3</b>: chi lo modifica e lo distribuisce deve lasciarlo libero e citare l'autore.",
+    "I testi (schede, calendari, consigli, guida, missioni, quiz) hanno la licenza <b>Creative Commons BY-NC-SA 4.0</b>: si possono copiare e adattare, anche per le lezioni, citando «Antonio Colombo – Il mio orto», ma non per guadagnarci.",
+    "Foto delle piante: <b>Wikimedia Commons</b> (autore e licenza sotto ogni foto). Meteo: <b>Open-Meteo</b> (CC BY 4.0). Terreno: <b>ISRIC SoilGrids</b> (CC BY 4.0). Nome del luogo: <b>BigDataCloud</b>.",
+    "Riconoscimento delle malattie: modello fatto con <b>Ultralytics YOLO</b> su foto di <b>PlantDoc</b> e <b>iNaturalist</b>, e fatto girare con <b>ONNX Runtime</b>. La luna è calcolata dall'app (algoritmi di J. Meeus; metodo biodinamico di Maria Thun).",
+    "Tutti i dettagli sono nel file <b>LICENZA.md</b> del progetto su GitHub.",
+  ] },
 ];
 
 function vistaAiuto() {
