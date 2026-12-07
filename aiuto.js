@@ -79,7 +79,7 @@ const GUIDA = [
   { ico: "🩺", titolo: "Una pianta sta male", righe: [
     "In 🌱 Orto tocca <b>🩺 Malattie e parassiti</b>, oppure <b>🩺 Problema?</b> sotto la pianta.",
     "Tocca i segni che vedi (macchie, buchi, insetti…) e leggi cosa può essere e cosa fare.",
-    "📷 Apri un problema (tocca il suo nome): in alto ci sono le foto di piante colpite, per confrontarle con la tua. Con internet sono fino a 6: scorri di lato e tocca una foto per ingrandirla. Senza internet ne vedi una.",
+    "📷 Apri un problema (tocca il suo nome): in alto ci sono le foto di piante colpite, per confrontarle con la tua. Se in alto hai scelto l'ortaggio, vengono prima le foto di quell'ortaggio; sotto ogni foto c'è scritto su che pianta è («su fragola»). Con internet sono fino a 8: scorri di lato e tocca una foto per ingrandirla. Senza internet ne vedi una.",
     "Oppure fai una foto: <b>🎥 Inquadra dal vivo</b>, <b>📷 Scatta</b> o <b>🖼️ Dalla galleria</b>. Avvicinati alla foglia malata. Riconosce 22 cose: parassiti e malattie di ortaggi, alberi da frutto, vite, olivo e agrumi, i funghi sul tronco e le piante sane. Se prima scegli l'ortaggio, sbaglia meno.",
     "Ha indovinato? 👍. Ha sbagliato? 👎 e scegli quella giusta: così l'app impara. Poi <b>📤 Invia le foto</b>.",
   ] },
@@ -91,7 +91,7 @@ const GUIDA = [
   ] },
   { ico: "💾", titolo: "Non perdere i dati", righe: [
     "I dati stanno solo su questo telefono.",
-    "Ogni volta che apri l'app, se l'orto è cambiato, l'app ne tiene una <b>🕘 copia automatica</b> sul telefono (le ultime 20). Hai cancellato qualcosa per sbaglio? In 📍 Luogo tocca <b>🕘 Copie automatiche</b> e <b>↩️ Ripristina</b> quella giusta; <b>🗑️</b> elimina una copia che non ti serve.",
+    "Ogni volta che apri l'app, se l'orto è cambiato, l'app ne tiene una <b>🕘 copia automatica</b> sul telefono. In 📍 Luogo scegli per quanti giorni conservarle (di solito 30): quelle più vecchie l'app le elimina da sola quando la apri, ma la più recente resta sempre. Hai cancellato qualcosa per sbaglio? In 📍 Luogo tocca <b>🕘 Copie automatiche</b> e <b>↩️ Ripristina</b> quella giusta; <b>🗑️</b> elimina una copia che non ti serve.",
     "Le copie automatiche però stanno sul telefono: ogni tanto, in 📍 Luogo, tocca <b>📤 Invia copia</b> e mandala a te stesso (WhatsApp o email). Se non lo fai da un mese, ☀️ Oggi te lo ricorda.",
     "Telefono nuovo? <b>📂 Ripristina da file</b> e scegli la copia.",
     "Compare <b>🔄 C'è una versione nuova</b>? Toccalo: l'app si aggiorna. L'app controlla da sola quando la apri o ci torni; per controllare subito, in fondo a questa pagina ❓ tocca <b>🔄 Controlla aggiornamenti</b> (lì c'è anche il numero della versione).",

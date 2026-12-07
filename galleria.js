@@ -104,17 +104,27 @@ function creditoFotoMalattia(f) {
   return `Foto: ${esc(f.autore || "sconosciuto")} · ${esc(f.licenza)} · <a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.fonte)}</a>`;
 }
 
-function htmlFotoMalattia(id) {
+// Con l'ortaggio scelto nella guida: prima le foto di quell'ortaggio, poi della
+// stessa famiglia, poi quelle senza pianta indicata, poi le altre. Sotto ogni
+// foto «su fragola» ecc. (campo «su» di FOTO_MALATTIE).
+function htmlFotoMalattia(id, ortaggioId = "") {
   const tutte = typeof FOTO_MALATTIE !== "undefined" && FOTO_MALATTIE[id];
   if (!tutte || !tutte.length) return "";
+  const o = PER_ID[ortaggioId];
+  const voto = (f) => !o ? 0 : f.su === o.id ? 0 : f.su && PER_ID[f.su]?.fam === o.fam ? 1 : !f.su ? 2 : 3;
+  const ordinate = tutte.map((f, k) => ({ f, k })).sort((x, y) => voto(x.f) - voto(y.f) || x.k - y.k);
   const conRete = navigator.onLine;
-  const foto = conRete ? tutte : tutte.slice(0, 1);
+  // senza rete c'è solo la prima foto (quella salvata nell'app)
+  // al massimo 6 foto (8 con l'ortaggio scelto, perché le sue vengono prima)
+  const foto = conRete ? ordinate.slice(0, o ? 8 : 6) : ordinate.filter((x) => x.k === 0);
+  const pianta = (f) => f.su && PER_ID[f.su] ? `<b>su ${esc(PER_ID[f.su].nome.split(" (")[0].toLowerCase())}</b> · ` : "";
+  const nessuna = o && conRete && !tutte.some((f) => voto(f) <= 1);
   return `<div class="galleria${foto.length > 1 ? " piu-foto" : ""}">
-      ${foto.map((f, k) => {
+      ${foto.map(({ f, k }) => {
         const src = k === 0 ? fotoLocaleMalattia(id) : f.piccola;
         return `<figure><img src="${esc(src)}" loading="lazy" alt="" data-grande="${esc(conRete ? f.grande : src)}" data-credito="${esc(creditoFotoMalattia(f))}">
-        <figcaption>${creditoFotoMalattia(f)}</figcaption></figure>`;
+        <figcaption>${pianta(f)}${creditoFotoMalattia(f)}</figcaption></figure>`;
       }).join("")}
     </div>
-    <p class="tenue piccolo" style="margin:2px 0 8px">${foto.length > 1 ? `📷 ${foto.length} foto: scorri di lato, tocca una foto per ingrandirla.` : tutte.length > 1 ? "📶 Senza internet vedi una foto sola." : "Tocca la foto per ingrandirla."}</p>`;
+    <p class="tenue piccolo" style="margin:2px 0 8px">${nessuna ? `Non ho foto su ${esc(o.nome.toLowerCase())}: queste sono su altre piante, ma i segni sono simili. ` : ""}${foto.length > 1 ? `📷 ${foto.length} foto${o && !nessuna ? (tutte.some((f) => f.su === o.id) ? `, prima quelle su ${esc(o.nome.split(" (")[0].toLowerCase())}` : ", prima quelle su piante simili") : ""}: scorri di lato, tocca una foto per ingrandirla.` : tutte.length > 1 ? "📶 Senza internet vedi una foto sola." : "Tocca la foto per ingrandirla."}</p>`;
 }

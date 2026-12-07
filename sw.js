@@ -7,9 +7,9 @@ importScripts("versione.js", "foto/foto.js", "foto/malattie.js"); // VERSIONE_AP
 // Safari (iPad, iPhone) si accorge di una versione nuova solo se cambia questo
 // file: per questo app.js lo registra come «sw.js?v=<VERSIONE_APP>» (dal 0.95).
 const VERSIONE = "orto-v" + VERSIONE_APP;
-// Modello delle malattie e motore (~17 MB): cache a parte, che non si svuota a
+// Modello delle malattie e motore (~23 MB): cache a parte, che non si svuota a
 // ogni versione; si riempie al primo uso del riconoscimento da foto.
-const MODELLO = "orto-modello-v2";
+const MODELLO = "orto-modello-v3";
 // File ricevuti con «Condividi → Il mio orto» (copia dell'orto da WhatsApp):
 // il service worker lo tiene qui e apre l'app su #ricevuto, che lo legge e lo toglie.
 const CONDIVISI = "orto-condivisi";

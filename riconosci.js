@@ -1,16 +1,20 @@
 // =============================================================================
-// Riconoscimento da foto (modello delle malattie v2, dal 1.0; prima la v1)
+// Riconoscimento da foto (modelli delle malattie v2 e v3 insieme, dal 1.01;
+// nella 1.0 solo la v2, prima la v1)
 //
 // Classificatore YOLO11n-cls (224 px, 22 classi: ortaggi, frutti, agrumi e
 // funghi del legno) addestrato sulle foto di
 // iNaturalist e PlantDoc (script in tools/malattie/), esportato in ONNX e
 // fatto girare sul telefono con onnxruntime-web (file in modello/). Tutto
 // resta sul telefono: la foto non viene mandata da nessuna parte.
-// Il modello e il motore (~17 MB) si scaricano solo al primo uso; poi il
+// Le due reti guardano la stessa foto e si fa la media: insieme sbagliano meno
+// di ognuna da sola (sulle foto dell'orto 18/22 giuste, contro 16/22).
+// I modelli e il motore (~23 MB) si scaricano solo al primo uso; poi il
 // service worker li tiene in cache e funziona anche senza rete.
 // =============================================================================
 
-const MODELLO_URL = "modello/malattie_v2.onnx";
+const MODELLI_URL = ["modello/malattie_v2.onnx", "modello/malattie_v3.onnx"];
+const MODELLO_URL = MODELLI_URL.join(" + "); // per le foto corrette
 // Ordine delle uscite del modello (names dell'export Ultralytics).
 const CLASSI_MODELLO = ["afidi", "aleurodidi", "alternaria", "altica", "bolla", "botrite", "bruchi", "cimici",
   "coccinella", "cocciniglia", "dorifora", "funghi_legno", "lumache", "monilia", "mosca_olivo", "occhio_pavone",
@@ -60,7 +64,7 @@ async function modelloMalattie() {
   if (!window.ort) await caricaScript("modello/ort.wasm.min.js");
   ort.env.wasm.wasmPaths = new URL("modello/", location.href).href;
   ort.env.wasm.numThreads = 1; // GitHub Pages non permette i thread
-  sessioneModello = await ort.InferenceSession.create(MODELLO_URL, { executionProviders: ["wasm"] });
+  sessioneModello = await Promise.all(MODELLI_URL.map((u) => ort.InferenceSession.create(u, { executionProviders: ["wasm"] })));
   return sessioneModello;
 }
 
@@ -92,10 +96,14 @@ function tensoreDa(sorgente, larghezza, altezza, { zoom = 1, sx = 0, sy = 0, spe
   return { tensore: new ort.Tensor("float32", dati, [1, 3, 224, 224]), tela: c };
 }
 
+// Media delle probabilità date dai modelli.
 async function probabilita(tensore) {
-  const s = await modelloMalattie();
-  const uscita = await s.run({ [s.inputNames[0]]: tensore });
-  return Array.from(uscita[s.outputNames[0]].data);
+  let media = null;
+  for (const s of await modelloMalattie()) {
+    const p = Array.from((await s.run({ [s.inputNames[0]]: tensore }))[s.outputNames[0]].data);
+    media = media ? media.map((x, i) => x + p[i]) : p;
+  }
+  return media.map((x) => x / sessioneModello.length);
 }
 
 // Classi possibili per un ortaggio: quelle con almeno un problema che lo colpisce
@@ -372,7 +380,7 @@ function collegaVivo(f, mostraRisultato, ortaggioAttuale) {
     box.hidden = false;
     usa.disabled = true;
     media = null;
-    testo.textContent = sessioneModello ? "Accendo la fotocamera…" : "Preparo il riconoscimento (la prima volta scarica circa 17 MB)…";
+    testo.textContent = sessioneModello ? "Accendo la fotocamera…" : "Preparo il riconoscimento (la prima volta scarica circa 23 MB)…";
     try {
       await modelloMalattie();
       flusso = await navigator.mediaDevices.getUserMedia({
@@ -434,7 +442,7 @@ function collegaRiconosci(f, { aiuolaId = "", impiantoId = "" } = {}) {
     const file = input.files[0];
     input.value = "";
     if (!file) return;
-    esito.innerHTML = `<p class="tenue">${sessioneModello ? "Guardo la foto…" : "Preparo il riconoscimento (la prima volta scarica circa 17 MB, poi funziona anche senza rete)…"}</p>`;
+    esito.innerHTML = `<p class="tenue">${sessioneModello ? "Guardo la foto…" : "Preparo il riconoscimento (la prima volta scarica circa 23 MB, poi funziona anche senza rete)…"}</p>`;
     try {
       mostra(await riconosciFoto(file, ortaggioAttuale()));
     } catch (e) {

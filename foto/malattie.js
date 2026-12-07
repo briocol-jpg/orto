@@ -11,7 +11,8 @@ const FOTO_MALATTIE = {
    "autore": "tarabithia",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/63795155",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "cavolonero"
   },
   {
    "chiave": "inat:1212741",
@@ -67,7 +68,8 @@ const FOTO_MALATTIE = {
    "autore": "stjayaaa",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/150532766",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "verza"
   },
   {
    "chiave": "commons:CSIRO ScienceImage 7704 Silverleaf whitefly Bemisia tabaci biotype B.jpg",
@@ -76,7 +78,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_7704_Silverleaf_whitefly_Bemisia_tabaci_biotype_B.jpg",
    "autore": "division, CSIRO",
    "licenza": "CC BY 3.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "cavolonero"
   },
   {
    "chiave": "inat:726386716",
@@ -170,7 +173,8 @@ const FOTO_MALATTIE = {
    "autore": "selly1965",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/371048934",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "verza"
   },
   {
    "chiave": "inat:337680595",
@@ -179,7 +183,8 @@ const FOTO_MALATTIE = {
    "autore": "Donatas Pocius",
    "licenza": "CC BY",
    "url": "https://www.inaturalist.org/photos/337680595",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "verza"
   },
   {
    "chiave": "commons:Cabbage White butterfly larvae (Pieris brassicae) - geograph.org.uk - 4111658.jpg",
@@ -188,7 +193,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Cabbage_White_butterfly_larvae_(Pieris_brassicae)_-_geograph.org.uk_-_4111658.jpg",
    "autore": "Walter Baxter",
    "licenza": "CC BY-SA 2.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "verza"
   },
   {
    "chiave": "inat:337399721",
@@ -197,7 +203,8 @@ const FOTO_MALATTIE = {
    "autore": "elena_luegger",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/337399721",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "verza"
   },
   {
    "chiave": "inat:201172120",
@@ -215,7 +222,8 @@ const FOTO_MALATTIE = {
    "autore": "Lyn Craggs",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/348780904",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "verza"
   }
  ],
  "dorifora": [
@@ -226,7 +234,8 @@ const FOTO_MALATTIE = {
    "autore": "naturellemoe",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/284920218",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "patata"
   },
   {
    "chiave": "inat:728964609",
@@ -356,7 +365,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Brown_marmorated_stink_bug_feeding_on_apple.jpg",
    "autore": "U.S. Department of Agriculture",
    "licenza": "Public domain",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "melo"
   },
   {
    "chiave": "inat:766272367",
@@ -450,7 +460,8 @@ const FOTO_MALATTIE = {
    "autore": "Jarro Nevsbaru",
    "licenza": "CC BY",
    "url": "https://www.inaturalist.org/photos/541454555",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "zucchino"
   },
   {
    "chiave": "inat:524711584",
@@ -459,7 +470,8 @@ const FOTO_MALATTIE = {
    "autore": "Jake Dalzell",
    "licenza": "CC BY",
    "url": "https://www.inaturalist.org/photos/524711584",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "zucchino"
   },
   {
    "chiave": "inat:695852483",
@@ -468,7 +480,8 @@ const FOTO_MALATTIE = {
    "autore": "no rights reserved",
    "licenza": "CC0",
    "url": "https://www.inaturalist.org/photos/695852483",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "zucchino"
   },
   {
    "chiave": "inat:692067536",
@@ -477,7 +490,8 @@ const FOTO_MALATTIE = {
    "autore": "Dirk Mezger",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/692067536",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "zucchino"
   },
   {
    "chiave": "inat:573070608",
@@ -486,7 +500,8 @@ const FOTO_MALATTIE = {
    "autore": "David Rankin",
    "licenza": "CC BY",
    "url": "https://www.inaturalist.org/photos/573070608",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "zucchino"
   },
   {
    "chiave": "inat:189180528",
@@ -496,6 +511,66 @@ const FOTO_MALATTIE = {
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/189180528",
    "fonte": "iNaturalist"
+  },
+  {
+   "chiave": "commons:Tomaten-Echter Mehltau-JS-1.jpg",
+   "piccola": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Tomaten-Echter_Mehltau-JS-1.jpg/500px-Tomaten-Echter_Mehltau-JS-1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "grande": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Tomaten-Echter_Mehltau-JS-1.jpg/1280px-Tomaten-Echter_Mehltau-JS-1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url": "https://commons.wikimedia.org/wiki/File:Tomaten-Echter_Mehltau-JS-1.jpg",
+   "autore": "Schlaghecken Josef",
+   "licenza": "CC BY 4.0",
+   "fonte": "Wikimedia Commons",
+   "su": "pomodoro"
+  },
+  {
+   "chiave": "commons:5573619-PPT-powdery mildew (Leveillula taurica).jpg",
+   "piccola": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/5573619-PPT-powdery_mildew_%28Leveillula_taurica%29.jpg/500px-5573619-PPT-powdery_mildew_%28Leveillula_taurica%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "grande": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/5573619-PPT-powdery_mildew_%28Leveillula_taurica%29.jpg/1280px-5573619-PPT-powdery_mildew_%28Leveillula_taurica%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url": "https://commons.wikimedia.org/wiki/File:5573619-PPT-powdery_mildew_(Leveillula_taurica).jpg",
+   "autore": "Dr. Parthasarathy Seethapathy, Amrita School of Agricultural Sciences, Bugwood.o",
+   "licenza": "CC BY 3.0",
+   "fonte": "Wikimedia Commons",
+   "su": "peperone"
+  },
+  {
+   "chiave": "commons:Oïdium du Fraisier.JPG",
+   "piccola": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/O%C3%AFdium_du_Fraisier.JPG/500px-O%C3%AFdium_du_Fraisier.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "grande": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/O%C3%AFdium_du_Fraisier.JPG/1280px-O%C3%AFdium_du_Fraisier.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url": "https://commons.wikimedia.org/wiki/File:O%C3%AFdium_du_Fraisier.JPG",
+   "autore": "Dollymoon",
+   "licenza": "CC BY-SA 3.0",
+   "fonte": "Wikimedia Commons",
+   "su": "fragola"
+  },
+  {
+   "chiave": "commons:Erbsen Echter Mehltau-4-JS.jpg",
+   "piccola": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Erbsen_Echter_Mehltau-4-JS.jpg/500px-Erbsen_Echter_Mehltau-4-JS.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "grande": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Erbsen_Echter_Mehltau-4-JS.jpg/1280px-Erbsen_Echter_Mehltau-4-JS.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url": "https://commons.wikimedia.org/wiki/File:Erbsen_Echter_Mehltau-4-JS.jpg",
+   "autore": "Schlaghecken Josef",
+   "licenza": "CC BY-SA 4.0",
+   "fonte": "Wikimedia Commons",
+   "su": "pisello"
+  },
+  {
+   "chiave": "commons:Erbsen Echter Mehltau-3-JS.jpg",
+   "piccola": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Erbsen_Echter_Mehltau-3-JS.jpg/500px-Erbsen_Echter_Mehltau-3-JS.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "grande": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Erbsen_Echter_Mehltau-3-JS.jpg/1280px-Erbsen_Echter_Mehltau-3-JS.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url": "https://commons.wikimedia.org/wiki/File:Erbsen_Echter_Mehltau-3-JS.jpg",
+   "autore": "Schlaghecken Josef",
+   "licenza": "CC BY-SA 4.0",
+   "fonte": "Wikimedia Commons",
+   "su": "pisello"
+  },
+  {
+   "chiave": "commons:Erysiphe pisi DK16 (3).jpg",
+   "piccola": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Erysiphe_pisi_DK16_%283%29.jpg/500px-Erysiphe_pisi_DK16_%283%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "grande": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Erysiphe_pisi_DK16_%283%29.jpg/1280px-Erysiphe_pisi_DK16_%283%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url": "https://commons.wikimedia.org/wiki/File:Erysiphe_pisi_DK16_(3).jpg",
+   "autore": "Jerzy Opioła",
+   "licenza": "CC BY-SA 4.0",
+   "fonte": "Wikimedia Commons",
+   "su": "pisello"
   }
  ],
  "botrite": [
@@ -506,7 +581,8 @@ const FOTO_MALATTIE = {
    "autore": "melanie stewart",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/680081005",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "fragola"
   },
   {
    "chiave": "inat:467834128",
@@ -515,7 +591,8 @@ const FOTO_MALATTIE = {
    "autore": "stripesby",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/467834128",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "pomodoro"
   },
   {
    "chiave": "inat:149622274",
@@ -524,7 +601,8 @@ const FOTO_MALATTIE = {
    "autore": "Vytautas",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/149622274",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "lampone"
   },
   {
    "chiave": "inat:56560159",
@@ -533,7 +611,8 @@ const FOTO_MALATTIE = {
    "autore": "hairiestyak",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/56560159",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "fragola"
   },
   {
    "chiave": "inat:565159082",
@@ -542,7 +621,8 @@ const FOTO_MALATTIE = {
    "autore": "Karsten Mody",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/565159082",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "mirtillo"
   },
   {
    "chiave": "commons:Aardbei Lambada vruchtrot Botrytis cinerea.jpg",
@@ -551,7 +631,48 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Aardbei_Lambada_vruchtrot_Botrytis_cinerea.jpg",
    "autore": "Rasbak",
    "licenza": "CC BY-SA 3.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "fragola"
+  },
+  {
+   "chiave": "inat:219920300",
+   "piccola": "https://inaturalist-open-data.s3.amazonaws.com/photos/219920300/medium.jpeg",
+   "grande": "https://inaturalist-open-data.s3.amazonaws.com/photos/219920300/large.jpeg",
+   "autore": "no rights reserved",
+   "licenza": "CC0",
+   "url": "https://www.inaturalist.org/photos/219920300",
+   "fonte": "iNaturalist",
+   "su": "cipolla"
+  },
+  {
+   "chiave": "commons:Basilikum Botrytis cinerea Befall--J-Gabler.jpg",
+   "piccola": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Basilikum_Botrytis_cinerea_Befall--J-Gabler.jpg/500px-Basilikum_Botrytis_cinerea_Befall--J-Gabler.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "grande": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Basilikum_Botrytis_cinerea_Befall--J-Gabler.jpg/1280px-Basilikum_Botrytis_cinerea_Befall--J-Gabler.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url": "https://commons.wikimedia.org/wiki/File:Basilikum_Botrytis_cinerea_Befall--J-Gabler.jpg",
+   "autore": "Dr. Jutta Gabler, Institute for Epidemiology and Pathogen Diagnostics of the Jul",
+   "licenza": "CC BY-SA 4.0",
+   "fonte": "Wikimedia Commons",
+   "su": "basilico"
+  },
+  {
+   "chiave": "commons:Basilikum Botrytis cinerea Topfpflanze-3-JS.jpg",
+   "piccola": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Basilikum_Botrytis_cinerea_Topfpflanze-3-JS.jpg/500px-Basilikum_Botrytis_cinerea_Topfpflanze-3-JS.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "grande": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Basilikum_Botrytis_cinerea_Topfpflanze-3-JS.jpg/1280px-Basilikum_Botrytis_cinerea_Topfpflanze-3-JS.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url": "https://commons.wikimedia.org/wiki/File:Basilikum_Botrytis_cinerea_Topfpflanze-3-JS.jpg",
+   "autore": "Schlaghecken Josef",
+   "licenza": "CC BY-SA 4.0",
+   "fonte": "Wikimedia Commons",
+   "su": "basilico"
+  },
+  {
+   "chiave": "inat:471044410",
+   "piccola": "https://inaturalist-open-data.s3.amazonaws.com/photos/471044410/medium.jpeg",
+   "grande": "https://inaturalist-open-data.s3.amazonaws.com/photos/471044410/large.jpeg",
+   "autore": "konichiwaflygon",
+   "licenza": "CC BY-NC",
+   "url": "https://www.inaturalist.org/photos/471044410",
+   "fonte": "iNaturalist",
+   "su": "lattuga"
   }
  ],
  "bolla-pesco": [
@@ -562,7 +683,8 @@ const FOTO_MALATTIE = {
    "autore": "Cindy \"Annie\" Howland-Hodson",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/66992562",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "pesco"
   },
   {
    "chiave": "inat:522998044",
@@ -571,7 +693,8 @@ const FOTO_MALATTIE = {
    "autore": "Robert Lücking",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/522998044",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "pesco"
   },
   {
    "chiave": "inat:660814836",
@@ -580,7 +703,8 @@ const FOTO_MALATTIE = {
    "autore": "u_phantasticus",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/660814836",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "pesco"
   },
   {
    "chiave": "inat:664061841",
@@ -589,7 +713,8 @@ const FOTO_MALATTIE = {
    "autore": "Ben King",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/664061841",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "pesco"
   },
   {
    "chiave": "commons:Taphrina deformans 105925634.jpg",
@@ -598,7 +723,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Taphrina_deformans_105925634.jpg",
    "autore": "Daniel Das",
    "licenza": "CC0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "pesco"
   },
   {
    "chiave": "commons:Taphrina deformans 73707297.jpg",
@@ -607,7 +733,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Taphrina_deformans_73707297.jpg",
    "autore": "Duarte Frade",
    "licenza": "CC BY 4.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "pesco"
   }
  ],
  "monilia": [
@@ -618,7 +745,8 @@ const FOTO_MALATTIE = {
    "autore": "Sokolov Yuriy Ivanovich",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/719131519",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "melo"
   },
   {
    "chiave": "inat:575912235",
@@ -654,7 +782,8 @@ const FOTO_MALATTIE = {
    "autore": "Peter Karasch",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/577716561",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "melo"
   },
   {
    "chiave": "commons:Monilinia fructigena a3 (1).jpg",
@@ -663,7 +792,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Monilinia_fructigena_a3_(1).jpg",
    "autore": "Jerzy Opioła",
    "licenza": "CC BY-SA 4.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "susino"
   }
  ],
  "ticchiolatura": [
@@ -674,7 +804,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Schurft_bij_appel_(Venturia_inaequalis_on_Malus_domestica_%27Schone_van_Boskoop%27).jpg",
    "autore": "Rasbak",
    "licenza": "CC BY-SA 3.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "melo"
   },
   {
    "chiave": "inat:733070645",
@@ -683,7 +814,8 @@ const FOTO_MALATTIE = {
    "autore": "Michal Svit",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/733070645",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "melo"
   },
   {
    "chiave": "inat:706710924",
@@ -692,7 +824,8 @@ const FOTO_MALATTIE = {
    "autore": "Ben Quisenberry",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/706710924",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "pero"
   },
   {
    "chiave": "inat:557281274",
@@ -701,7 +834,8 @@ const FOTO_MALATTIE = {
    "autore": "pes_c515",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/557281274",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "melo"
   },
   {
    "chiave": "inat:757299738",
@@ -710,7 +844,8 @@ const FOTO_MALATTIE = {
    "autore": "almerj",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/757299738",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "melo"
   },
   {
    "chiave": "inat:753106111",
@@ -719,7 +854,8 @@ const FOTO_MALATTIE = {
    "autore": "Justin Chan",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/753106111",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "melo"
   }
  ],
  "oidio-vite": [
@@ -730,7 +866,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Maladeye_farineuse_vegne.jpg",
    "autore": "Lucyin",
    "licenza": "CC BY-SA 4.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "vite"
   },
   {
    "chiave": "commons:Maladeye farineuse roejhéns.jpg",
@@ -739,7 +876,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Maladeye_farineuse_roejh%C3%A9ns.jpg",
    "autore": "Lucyin",
    "licenza": "CC BY-SA 4.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "vite"
   },
   {
    "chiave": "commons:UncinulaNecatorOnGrapes.jpg",
@@ -748,7 +886,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:UncinulaNecatorOnGrapes.jpg",
    "autore": "sconosciuto",
    "licenza": "CC BY-SA 3.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "vite"
   },
   {
    "chiave": "inat:574787529",
@@ -757,7 +896,8 @@ const FOTO_MALATTIE = {
    "autore": "Aleksandr_Levon",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/574787529",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "vite"
   },
   {
    "chiave": "inat:433066293",
@@ -766,7 +906,8 @@ const FOTO_MALATTIE = {
    "autore": "Bonnie Semmling",
    "licenza": "CC BY",
    "url": "https://www.inaturalist.org/photos/433066293",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "vite"
   },
   {
    "chiave": "inat:577488801",
@@ -775,7 +916,8 @@ const FOTO_MALATTIE = {
    "autore": "Dan Tucker",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/577488801",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "vite"
   }
  ],
  "peronospora-vite": [
@@ -786,7 +928,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Plasmopara_viticola_a1_(4).jpg",
    "autore": "Jerzy Opioła",
    "licenza": "CC BY-SA 4.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "vite"
   },
   {
    "chiave": "commons:Plasmopara viticola a1 (5).jpg",
@@ -795,7 +938,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Plasmopara_viticola_a1_(5).jpg",
    "autore": "Jerzy Opioła",
    "licenza": "CC BY-SA 4.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "vite"
   },
   {
    "chiave": "inat:667441335",
@@ -804,7 +948,8 @@ const FOTO_MALATTIE = {
    "autore": "Silverado Jim",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/667441335",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "vite"
   },
   {
    "chiave": "inat:737949685",
@@ -813,7 +958,8 @@ const FOTO_MALATTIE = {
    "autore": "Michael, Antoni and Nihat Hinczewski",
    "licenza": "CC BY",
    "url": "https://www.inaturalist.org/photos/737949685",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "vite"
   },
   {
    "chiave": "inat:414651292",
@@ -822,7 +968,8 @@ const FOTO_MALATTIE = {
    "autore": "mnajjar61",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/414651292",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "vite"
   },
   {
    "chiave": "inat:418184645",
@@ -831,7 +978,8 @@ const FOTO_MALATTIE = {
    "autore": "Nicolas Schwab",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/418184645",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "vite"
   }
  ],
  "mosca-olivo": [
@@ -842,7 +990,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Bactrocera_oleae_g1.jpg",
    "autore": "sconosciuto",
    "licenza": "CC BY-SA 3.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "olivo"
   },
   {
    "chiave": "commons:Bactrocera oleae g5.jpg",
@@ -851,7 +1000,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Bactrocera_oleae_g5.jpg",
    "autore": "sconosciuto",
    "licenza": "CC BY-SA 3.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "olivo"
   },
   {
    "chiave": "inat:753231830",
@@ -860,7 +1010,8 @@ const FOTO_MALATTIE = {
    "autore": "GIlgen Erwin",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/753231830",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "olivo"
   },
   {
    "chiave": "inat:721295844",
@@ -869,7 +1020,8 @@ const FOTO_MALATTIE = {
    "autore": "Derek Armstrong",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/721295844",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "olivo"
   },
   {
    "chiave": "inat:578036187",
@@ -878,7 +1030,8 @@ const FOTO_MALATTIE = {
    "autore": "Hubert Lagrange",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/578036187",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "olivo"
   },
   {
    "chiave": "inat:584842537",
@@ -887,7 +1040,8 @@ const FOTO_MALATTIE = {
    "autore": "Alexei Kouprianov",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/584842537",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "olivo"
   }
  ],
  "occhio-pavone": [
@@ -898,7 +1052,8 @@ const FOTO_MALATTIE = {
    "autore": "julian_alonso",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/311269195",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "olivo"
   },
   {
    "chiave": "inat:678366244",
@@ -907,7 +1062,8 @@ const FOTO_MALATTIE = {
    "autore": "Anonimous Pug",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/678366244",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "olivo"
   },
   {
    "chiave": "inat:650715033",
@@ -916,7 +1072,8 @@ const FOTO_MALATTIE = {
    "autore": "Julien Bottinelli",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/650715033",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "olivo"
   },
   {
    "chiave": "inat:696554219",
@@ -925,7 +1082,8 @@ const FOTO_MALATTIE = {
    "autore": "Fatima Carrasco",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/696554219",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "olivo"
   },
   {
    "chiave": "inat:663457189",
@@ -934,7 +1092,8 @@ const FOTO_MALATTIE = {
    "autore": "Nicolas Schwab",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/663457189",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "olivo"
   },
   {
    "chiave": "inat:175049982",
@@ -943,7 +1102,8 @@ const FOTO_MALATTIE = {
    "autore": "Charcos Companhia",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/175049982",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "olivo"
   }
  ],
  "marciume-radicale": [
@@ -1001,7 +1161,8 @@ const FOTO_MALATTIE = {
    "autore": "Sean",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/413510029",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "limone"
   },
   {
    "chiave": "inat:153653420",
@@ -1010,7 +1171,8 @@ const FOTO_MALATTIE = {
    "autore": "Gaurav S. Soman.",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/153653420",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "limone"
   },
   {
    "chiave": "inat:500816584",
@@ -1019,7 +1181,8 @@ const FOTO_MALATTIE = {
    "autore": "RattyExplores",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/500816584",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "limone"
   },
   {
    "chiave": "inat:85041846",
@@ -1028,7 +1191,8 @@ const FOTO_MALATTIE = {
    "autore": "Davide",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/85041846",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "limone"
   },
   {
    "chiave": "inat:646455509",
@@ -1037,7 +1201,8 @@ const FOTO_MALATTIE = {
    "autore": "Suzi Balaban",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/646455509",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "limone"
   },
   {
    "chiave": "commons:Phyllocnistis citrella larva.jpg",
@@ -1046,7 +1211,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Phyllocnistis_citrella_larva.jpg",
    "autore": "Jeffrey W. Lotz",
    "licenza": "CC BY 3.0 us",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "limone"
   }
  ],
  "clorosi-agrumi": [
@@ -1057,7 +1223,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Clorosi_fulles_llimonerhu.JPG",
    "autore": "Victor M. Vicente Selvas",
    "licenza": "Public domain",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "limone"
   },
   {
    "chiave": "commons:Cinnamomum camphora mineral deficiency IMG 4396.JPG",
@@ -1066,7 +1233,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Cinnamomum_camphora_mineral_deficiency_IMG_4396.JPG",
    "autore": "JonRichfield",
    "licenza": "CC BY-SA 3.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "limone"
   },
   {
    "chiave": "commons:Chlorose ferrique sur Citrus aurantium.jpg",
@@ -1075,7 +1243,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Chlorose_ferrique_sur_Citrus_aurantium.jpg",
    "autore": "Eiku en exil",
    "licenza": "CC BY-SA 4.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "limone"
   },
   {
    "chiave": "commons:ChloroticBlueberryLeaf.JPG",
@@ -1095,7 +1264,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Tomato_with_Phytophthora_infestans_(late_blight)_2.jpg",
    "autore": "Downtowngal",
    "licenza": "CC BY-SA 3.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "pomodoro"
   },
   {
    "chiave": "inat:586150975",
@@ -1104,7 +1274,8 @@ const FOTO_MALATTIE = {
    "autore": "toinedev",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/586150975",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "pomodoro"
   },
   {
    "chiave": "commons:Late blight of tomato caused by Phytophthora infestans (5815188381).jpg",
@@ -1113,7 +1284,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Late_blight_of_tomato_caused_by_Phytophthora_infestans_(5815188381).jpg",
    "autore": "Scot Nelson from Honolulu, Hawaii, USA",
    "licenza": "CC0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "pomodoro"
   },
   {
    "chiave": "inat:94652901",
@@ -1122,7 +1294,8 @@ const FOTO_MALATTIE = {
    "autore": "Jackson W.F. Chu",
    "licenza": "CC BY-NC-SA",
    "url": "https://www.inaturalist.org/photos/94652901",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "patata"
   },
   {
    "chiave": "inat:36345965",
@@ -1131,7 +1304,8 @@ const FOTO_MALATTIE = {
    "autore": "Mateo Hernandez Schmidt",
    "licenza": "CC BY-NC-SA",
    "url": "https://www.inaturalist.org/photos/36345965",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "patata"
   },
   {
    "chiave": "inat:101591144",
@@ -1140,7 +1314,8 @@ const FOTO_MALATTIE = {
    "autore": "aurelieannet",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/101591144",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "pomodoro"
   }
  ],
  "peronospora": [
@@ -1151,7 +1326,8 @@ const FOTO_MALATTIE = {
    "autore": "Sokolov Yuriy Ivanovich",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/248817223",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "cetriolo"
   },
   {
    "chiave": "inat:61783908",
@@ -1160,7 +1336,8 @@ const FOTO_MALATTIE = {
    "autore": "Gennadiy Okatov",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/61783908",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "cetriolo"
   },
   {
    "chiave": "inat:61787904",
@@ -1178,7 +1355,8 @@ const FOTO_MALATTIE = {
    "autore": "nicolasuy",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/644899353",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "lattuga"
   },
   {
    "chiave": "inat:126431390",
@@ -1187,7 +1365,8 @@ const FOTO_MALATTIE = {
    "autore": "Pavel Šinkyřík",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/126431390",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "cetriolo"
   },
   {
    "chiave": "inat:403123237",
@@ -1197,6 +1376,106 @@ const FOTO_MALATTIE = {
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/403123237",
    "fonte": "iNaturalist"
+  },
+  {
+   "chiave": "inat:551670083",
+   "piccola": "https://inaturalist-open-data.s3.amazonaws.com/photos/551670083/medium.jpg",
+   "grande": "https://inaturalist-open-data.s3.amazonaws.com/photos/551670083/large.jpg",
+   "autore": "Gaby Biordi",
+   "licenza": "CC BY-NC",
+   "url": "https://www.inaturalist.org/photos/551670083",
+   "fonte": "iNaturalist",
+   "su": "basilico"
+  },
+  {
+   "chiave": "inat:85102398",
+   "piccola": "https://inaturalist-open-data.s3.amazonaws.com/photos/85102398/medium.jpeg",
+   "grande": "https://inaturalist-open-data.s3.amazonaws.com/photos/85102398/large.jpeg",
+   "autore": "Michael Skvarla",
+   "licenza": "CC BY-NC-SA",
+   "url": "https://www.inaturalist.org/photos/85102398",
+   "fonte": "iNaturalist",
+   "su": "basilico"
+  },
+  {
+   "chiave": "inat:148603166",
+   "piccola": "https://inaturalist-open-data.s3.amazonaws.com/photos/148603166/medium.jpeg",
+   "grande": "https://inaturalist-open-data.s3.amazonaws.com/photos/148603166/large.jpeg",
+   "autore": "Nate Hartley",
+   "licenza": "CC BY-NC",
+   "url": "https://www.inaturalist.org/photos/148603166",
+   "fonte": "iNaturalist",
+   "su": "basilico"
+  },
+  {
+   "chiave": "inat:104420378",
+   "piccola": "https://inaturalist-open-data.s3.amazonaws.com/photos/104420378/medium.jpeg",
+   "grande": "https://inaturalist-open-data.s3.amazonaws.com/photos/104420378/large.jpeg",
+   "autore": "James Kameron Mitchell",
+   "licenza": "CC BY-NC-SA",
+   "url": "https://www.inaturalist.org/photos/104420378",
+   "fonte": "iNaturalist",
+   "su": "basilico"
+  },
+  {
+   "chiave": "inat:85454620",
+   "piccola": "https://inaturalist-open-data.s3.amazonaws.com/photos/85454620/medium.jpeg",
+   "grande": "https://inaturalist-open-data.s3.amazonaws.com/photos/85454620/large.jpeg",
+   "autore": "kate_spasyuk",
+   "licenza": "CC BY-NC",
+   "url": "https://www.inaturalist.org/photos/85454620",
+   "fonte": "iNaturalist",
+   "su": "cipolla"
+  },
+  {
+   "chiave": "inat:85995740",
+   "piccola": "https://inaturalist-open-data.s3.amazonaws.com/photos/85995740/medium.jpg",
+   "grande": "https://inaturalist-open-data.s3.amazonaws.com/photos/85995740/large.jpg",
+   "autore": "Tomáš Hovorka",
+   "licenza": "CC BY-NC",
+   "url": "https://www.inaturalist.org/photos/85995740",
+   "fonte": "iNaturalist",
+   "su": "cipolla"
+  },
+  {
+   "chiave": "inat:403122606",
+   "piccola": "https://inaturalist-open-data.s3.amazonaws.com/photos/403122606/medium.jpeg",
+   "grande": "https://inaturalist-open-data.s3.amazonaws.com/photos/403122606/large.jpeg",
+   "autore": "Светлана Нестерова",
+   "licenza": "CC BY-NC",
+   "url": "https://www.inaturalist.org/photos/403122606",
+   "fonte": "iNaturalist",
+   "su": "cipolla"
+  },
+  {
+   "chiave": "inat:32037080",
+   "piccola": "https://inaturalist-open-data.s3.amazonaws.com/photos/32037080/medium.jpeg",
+   "grande": "https://inaturalist-open-data.s3.amazonaws.com/photos/32037080/large.jpeg",
+   "autore": "大肚魚",
+   "licenza": "CC BY-NC",
+   "url": "https://www.inaturalist.org/photos/32037080",
+   "fonte": "iNaturalist",
+   "su": "lattuga"
+  },
+  {
+   "chiave": "inat:329396658",
+   "piccola": "https://inaturalist-open-data.s3.amazonaws.com/photos/329396658/medium.jpg",
+   "grande": "https://inaturalist-open-data.s3.amazonaws.com/photos/329396658/large.jpg",
+   "autore": "lilian2456",
+   "licenza": "CC BY-NC",
+   "url": "https://www.inaturalist.org/photos/329396658",
+   "fonte": "iNaturalist",
+   "su": "lattuga"
+  },
+  {
+   "chiave": "inat:240271576",
+   "piccola": "https://inaturalist-open-data.s3.amazonaws.com/photos/240271576/medium.jpg",
+   "grande": "https://inaturalist-open-data.s3.amazonaws.com/photos/240271576/large.jpg",
+   "autore": "mathieucollart",
+   "licenza": "CC BY-NC",
+   "url": "https://www.inaturalist.org/photos/240271576",
+   "fonte": "iNaturalist",
+   "su": "spinacio"
   }
  ],
  "alternaria": [
@@ -1207,7 +1486,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Alternaria_solani_-_leaf_lesions.jpg",
    "autore": "Clemson University - USDA Cooperative Extension Slide Series",
    "licenza": "CC BY 3.0 us",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "pomodoro"
   },
   {
    "chiave": "inat:218363615",
@@ -1216,7 +1496,8 @@ const FOTO_MALATTIE = {
    "autore": "maricel patino",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/218363615",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "peperone"
   },
   {
    "chiave": "inat:432095703",
@@ -1225,7 +1506,8 @@ const FOTO_MALATTIE = {
    "autore": "Michal Maňas",
    "licenza": "CC BY",
    "url": "https://www.inaturalist.org/photos/432095703",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "pomodoro"
   },
   {
    "chiave": "inat:29165682",
@@ -1234,7 +1516,8 @@ const FOTO_MALATTIE = {
    "autore": "Royce H",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/29165682",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "pomodoro"
   },
   {
    "chiave": "commons:Alternaria solani - stem lesions.jpg",
@@ -1243,7 +1526,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Alternaria_solani_-_stem_lesions.jpg",
    "autore": "Clemson University - USDA Cooperative Extension Slide Series",
    "licenza": "CC BY 3.0 us",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "pomodoro"
   },
   {
    "chiave": "inat:135500016",
@@ -1253,6 +1537,26 @@ const FOTO_MALATTIE = {
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/135500016",
    "fonte": "iNaturalist"
+  },
+  {
+   "chiave": "inat:32030463",
+   "piccola": "https://inaturalist-open-data.s3.amazonaws.com/photos/32030463/medium.jpg",
+   "grande": "https://inaturalist-open-data.s3.amazonaws.com/photos/32030463/large.jpg",
+   "autore": "大肚魚",
+   "licenza": "CC BY-NC",
+   "url": "https://www.inaturalist.org/photos/32030463",
+   "fonte": "iNaturalist",
+   "su": "verza"
+  },
+  {
+   "chiave": "inat:546363531",
+   "piccola": "https://inaturalist-open-data.s3.amazonaws.com/photos/546363531/medium.jpg",
+   "grande": "https://inaturalist-open-data.s3.amazonaws.com/photos/546363531/large.jpg",
+   "autore": "nicolasuy",
+   "licenza": "CC BY-NC",
+   "url": "https://www.inaturalist.org/photos/546363531",
+   "fonte": "iNaturalist",
+   "su": "verza"
   }
  ],
  "ruggine": [
@@ -1263,7 +1567,8 @@ const FOTO_MALATTIE = {
    "autore": "doro64",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/566428023",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "fagiolo"
   },
   {
    "chiave": "inat:318763731",
@@ -1272,7 +1577,8 @@ const FOTO_MALATTIE = {
    "autore": "Michał Górski",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/318763731",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "fagiolo"
   },
   {
    "chiave": "inat:295418794",
@@ -1281,7 +1587,8 @@ const FOTO_MALATTIE = {
    "autore": "Pavel Šinkyřík",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/295418794",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "porro"
   },
   {
    "chiave": "inat:316107933",
@@ -1308,7 +1615,8 @@ const FOTO_MALATTIE = {
    "autore": "pjk922",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/751982750",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "fagiolo"
   }
  ],
  "septoria": [
@@ -1319,7 +1627,8 @@ const FOTO_MALATTIE = {
    "autore": "Dustin Edmundson",
    "licenza": "CC BY",
    "url": "https://www.inaturalist.org/photos/338168122",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "sedano"
   },
   {
    "chiave": "inat:242158903",
@@ -1328,7 +1637,8 @@ const FOTO_MALATTIE = {
    "autore": "Dustin Edmundson",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/242158903",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "prezzemolo"
   },
   {
    "chiave": "inat:328346195",
@@ -1346,7 +1656,8 @@ const FOTO_MALATTIE = {
    "autore": "no rights reserved",
    "licenza": "CC0",
    "url": "https://www.inaturalist.org/photos/600401524",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "sedano"
   },
   {
    "chiave": "inat:343803521",
@@ -1364,7 +1675,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Septoria_lycopersici_malagutii_leaf_spot_on_tomato_leaf.jpg",
    "autore": "Dr Parthasarathy Seethapathy, Tamil Nadu Agricultural University, Bugwood.org",
    "licenza": "CC BY 3.0 us",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "pomodoro"
   }
  ],
  "ernia": [
@@ -1375,7 +1687,8 @@ const FOTO_MALATTIE = {
    "autore": "DeeF",
    "licenza": "CC BY",
    "url": "https://www.inaturalist.org/photos/171466541",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "verza"
   },
   {
    "chiave": "inat:78104879",
@@ -1384,7 +1697,8 @@ const FOTO_MALATTIE = {
    "autore": "Juha Tuomola",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/78104879",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "verza"
   },
   {
    "chiave": "commons:Plasmodiophora brassicae on cauliflower, Knolvoet bij bloemkool (5).jpg",
@@ -1393,7 +1707,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Plasmodiophora_brassicae_on_cauliflower,_Knolvoet_bij_bloemkool_(5).jpg",
    "autore": "Rasbak",
    "licenza": "CC BY-SA 3.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "verza"
   },
   {
    "chiave": "inat:446820914",
@@ -1402,7 +1717,8 @@ const FOTO_MALATTIE = {
    "autore": "gab_1",
    "licenza": "CC BY",
    "url": "https://www.inaturalist.org/photos/446820914",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "verza"
   },
   {
    "chiave": "inat:532307489",
@@ -1411,7 +1727,8 @@ const FOTO_MALATTIE = {
    "autore": "faluke",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/532307489",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "verza"
   },
   {
    "chiave": "commons:Plasmodiophora brassicae on cauliflower, Knolvoet bij bloemkool (1).jpg",
@@ -1420,7 +1737,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Plasmodiophora_brassicae_on_cauliflower,_Knolvoet_bij_bloemkool_(1).jpg",
    "autore": "Rasbak",
    "licenza": "CC BY-SA 3.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "verza"
   }
  ],
  "ragnetto": [
@@ -1487,7 +1805,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Gurkenmosaikvirus.JPG",
    "autore": "DieterO",
    "licenza": "Public domain",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "cetriolo"
   },
   {
    "chiave": "commons:Young tomato fruit infected by tomato chlorotic spot virus.jpg",
@@ -1496,7 +1815,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Young_tomato_fruit_infected_by_tomato_chlorotic_spot_virus.jpg",
    "autore": "Shouan Zhang",
    "licenza": "CC BY-SA 2.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "pomodoro"
   },
   {
    "chiave": "commons:Zucchini Gurkenmosaikvirus-R-Ulrich.jpg",
@@ -1505,7 +1825,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Zucchini_Gurkenmosaikvirus-R-Ulrich.jpg",
    "autore": "Roswitha Ulrich",
    "licenza": "CC BY-SA 4.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "zucchino"
   },
   {
    "chiave": "commons:Zucchini yellow mosaic virus leaf.jpg",
@@ -1514,7 +1835,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Zucchini_yellow_mosaic_virus_leaf.jpg",
    "autore": "Downtowngal",
    "licenza": "CC BY-SA 4.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "zucchino"
   },
   {
    "chiave": "commons:Blumenkohl Turnip-mosaic-virus-2-DLR-jk.jpg",
@@ -1523,7 +1845,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Blumenkohl_Turnip-mosaic-virus-2-DLR-jk.jpg",
    "autore": "Jochen Kreiselmaier, Pflanzenschutzberatr am DKR-rheinpfalz in Neustadt/Wstr.",
    "licenza": "CC BY-SA 4.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "verza"
   },
   {
    "chiave": "commons:\"Feathering\" of taro (Colocasia esculenta) leaf infected with Dasheen mosaic virus (DsMV).jpg",
@@ -1533,6 +1856,46 @@ const FOTO_MALATTIE = {
    "autore": "Plant pests and diseases",
    "licenza": "CC0",
    "fonte": "Wikimedia Commons"
+  },
+  {
+   "chiave": "commons:Lactuca Salat 1 - Lettuce mosaic virus - Roswitha Ulrich.jpg",
+   "piccola": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Lactuca_Salat_1_-_Lettuce_mosaic_virus_-_Roswitha_Ulrich.jpg/500px-Lactuca_Salat_1_-_Lettuce_mosaic_virus_-_Roswitha_Ulrich.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "grande": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Lactuca_Salat_1_-_Lettuce_mosaic_virus_-_Roswitha_Ulrich.jpg/1280px-Lactuca_Salat_1_-_Lettuce_mosaic_virus_-_Roswitha_Ulrich.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url": "https://commons.wikimedia.org/wiki/File:Lactuca_Salat_1_-_Lettuce_mosaic_virus_-_Roswitha_Ulrich.jpg",
+   "autore": "Roswitha Ulrich, Pflanzenschutzdienst, Hessen",
+   "licenza": "CC BY-SA 4.0",
+   "fonte": "Wikimedia Commons",
+   "su": "lattuga"
+  },
+  {
+   "chiave": "commons:Lactuca Salat 2 - Lettuce mosaic virus - Roswitha Ulrich.jpg",
+   "piccola": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Lactuca_Salat_2_-_Lettuce_mosaic_virus_-_Roswitha_Ulrich.jpg/500px-Lactuca_Salat_2_-_Lettuce_mosaic_virus_-_Roswitha_Ulrich.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "grande": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Lactuca_Salat_2_-_Lettuce_mosaic_virus_-_Roswitha_Ulrich.jpg/1280px-Lactuca_Salat_2_-_Lettuce_mosaic_virus_-_Roswitha_Ulrich.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url": "https://commons.wikimedia.org/wiki/File:Lactuca_Salat_2_-_Lettuce_mosaic_virus_-_Roswitha_Ulrich.jpg",
+   "autore": "Roswitha Ulrich, Pflanzenschutzdienst, Hessen",
+   "licenza": "CC BY-SA 4.0",
+   "fonte": "Wikimedia Commons",
+   "su": "lattuga"
+  },
+  {
+   "chiave": "commons:Bohnen - Phaseolus - Bean common mosaic virus (BCMV) - Howard F. Schwartz.jpg",
+   "piccola": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Bohnen_-_Phaseolus_-_Bean_common_mosaic_virus_%28BCMV%29_-_Howard_F._Schwartz.jpg/500px-Bohnen_-_Phaseolus_-_Bean_common_mosaic_virus_%28BCMV%29_-_Howard_F._Schwartz.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "grande": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Bohnen_-_Phaseolus_-_Bean_common_mosaic_virus_%28BCMV%29_-_Howard_F._Schwartz.jpg/1280px-Bohnen_-_Phaseolus_-_Bean_common_mosaic_virus_%28BCMV%29_-_Howard_F._Schwartz.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url": "https://commons.wikimedia.org/wiki/File:Bohnen_-_Phaseolus_-_Bean_common_mosaic_virus_(BCMV)_-_Howard_F._Schwartz.jpg",
+   "autore": "Howard F. Schwartz, Colorado State University, Bugwood.org",
+   "licenza": "CC BY 3.0",
+   "fonte": "Wikimedia Commons",
+   "su": "fagiolo"
+  },
+  {
+   "chiave": "commons:Bean plant infected with BGMV.jpg",
+   "piccola": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Bean_plant_infected_with_BGMV.jpg/500px-Bean_plant_infected_with_BGMV.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "grande": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Bean_plant_infected_with_BGMV.jpg/1280px-Bean_plant_infected_with_BGMV.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "url": "https://commons.wikimedia.org/wiki/File:Bean_plant_infected_with_BGMV.jpg",
+   "autore": "Howard F. Schwartz, Colorado State University, Bugwood.org",
+   "licenza": "CC BY 3.0",
+   "fonte": "Wikimedia Commons",
+   "su": "fagiolo"
   }
  ],
  "mosca-carota": [
@@ -1543,7 +1906,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Wortelvlieg_Amsterdamse_Bak.jpg",
    "autore": "Rasbak",
    "licenza": "CC BY-SA 3.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "carota"
   },
   {
    "chiave": "inat:58690701",
@@ -1552,7 +1916,8 @@ const FOTO_MALATTIE = {
    "autore": "Сергей",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/58690701",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "carota"
   },
   {
    "chiave": "inat:197925050",
@@ -1581,7 +1946,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:73.274_BF2154_Cabbage_Moth,_Mamestra_brassicae_(14607394615).jpg",
    "autore": "Patrick Clement from West Midlands, England",
    "licenza": "CC BY 2.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "verza"
   },
   {
    "chiave": "commons:Kooluil Mamestra brassicae op boerenkool (Curly kale).jpg",
@@ -1599,7 +1965,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Groene_savooiekool_schade_van_kooluil_(Mamestra_brassicae_damage).jpg",
    "autore": "Rasbak",
    "licenza": "CC BY-SA 3.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "verza"
   },
   {
    "chiave": "inat:123373461",
@@ -1637,7 +2004,8 @@ const FOTO_MALATTIE = {
    "autore": "Andrew Lamb",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/247065876",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "porro"
   },
   {
    "chiave": "inat:398587433",
@@ -1646,7 +2014,8 @@ const FOTO_MALATTIE = {
    "autore": "Ron Neville",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/398587433",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "porro"
   },
   {
    "chiave": "inat:173768283",
@@ -1655,7 +2024,8 @@ const FOTO_MALATTIE = {
    "autore": "freckles_215",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/173768283",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "porro"
   },
   {
    "chiave": "inat:376146719",
@@ -1693,7 +2063,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Blossom_end_rot.JPG",
    "autore": "A13ean",
    "licenza": "CC BY-SA 3.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "pomodoro"
   },
   {
    "chiave": "commons:3 x Blossom end rot tomato 2017 A.jpg",
@@ -1702,7 +2073,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:3_x_Blossom_end_rot_tomato_2017_A.jpg",
    "autore": "Fructibus",
    "licenza": "CC0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "pomodoro"
   },
   {
    "chiave": "commons:Blossomrotcloseup.jpg",
@@ -1720,7 +2092,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Blossom_end_rot_tomato_2017_A.jpg",
    "autore": "Fructibus",
    "licenza": "CC0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "pomodoro"
   }
  ],
  "spaccature": [
@@ -1731,7 +2104,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:TomateFleischrosaPinkBrandywinePlatzer.jpg",
    "autore": "Goldlocki",
    "licenza": "CC BY-SA 3.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "pomodoro"
   },
   {
    "chiave": "commons:2 x Cracked tomato 2017 A.jpg",
@@ -1740,7 +2114,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:2_x_Cracked_tomato_2017_A.jpg",
    "autore": "Fructibus",
    "licenza": "CC0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "pomodoro"
   },
   {
    "chiave": "commons:2 x Cracked fruit - Nectarine - Tomato - 2017.jpg",
@@ -1760,7 +2135,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Agromyzidae_tomato_Leaf_miners_%D0%9C%D0%B8%D0%BD%D0%B8%D1%80%D1%83%D1%8E%D1%89%D0%B8%D0%B5_%D0%BC%D1%83%D1%85%D0%B8_DSCN3625.jpg",
    "autore": "Flowersabc",
    "licenza": "CC BY-SA 2.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "pomodoro"
   },
   {
    "chiave": "commons:Tuta absoluta Tomato loss.jpg",
@@ -1769,7 +2145,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Tuta_absoluta_Tomato_loss.jpg",
    "autore": "Metin GULESCI, Leaf Tobacco, Bugwood.org",
    "licenza": "CC BY 3.0 us",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "pomodoro"
   },
   {
    "chiave": "commons:Agromyzidae tomato Leaf miners Минирующие мухи DSCN3626.jpg",
@@ -1778,7 +2155,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Agromyzidae_tomato_Leaf_miners_%D0%9C%D0%B8%D0%BD%D0%B8%D1%80%D1%83%D1%8E%D1%89%D0%B8%D0%B5_%D0%BC%D1%83%D1%85%D0%B8_DSCN3626.jpg",
    "autore": "Flowersabc",
    "licenza": "CC BY-SA 2.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "pomodoro"
   },
   {
    "chiave": "inat:219878363",
@@ -1787,7 +2165,8 @@ const FOTO_MALATTIE = {
    "autore": "Andreas Boon",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/219878363",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "pomodoro"
   },
   {
    "chiave": "commons:Agromyzidae tomato Минирующие мухи DSCN3624.jpg",
@@ -1796,7 +2175,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Agromyzidae_tomato_%D0%9C%D0%B8%D0%BD%D0%B8%D1%80%D1%83%D1%8E%D1%89%D0%B8%D0%B5_%D0%BC%D1%83%D1%85%D0%B8_DSCN3624.jpg",
    "autore": "Flowersabc",
    "licenza": "CC BY-SA 2.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "pomodoro"
   },
   {
    "chiave": "inat:44517064",
@@ -1825,7 +2205,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Spitskool_stikstofgebrek_(nitrogen_deficiency)_Brassica_oleracea_convar._capitata_var._alba.jpg",
    "autore": "sconosciuto",
    "licenza": "CC BY-SA 3.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "verza"
   }
  ],
  "corineo": [
@@ -1863,7 +2244,8 @@ const FOTO_MALATTIE = {
    "autore": "ruslan",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/507751498",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "albicocco"
   },
   {
    "chiave": "inat:197539078",
@@ -1892,7 +2274,8 @@ const FOTO_MALATTIE = {
    "autore": "Andrew Miller",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/154847548",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "pero"
   },
   {
    "chiave": "inat:266695157",
@@ -1901,7 +2284,8 @@ const FOTO_MALATTIE = {
    "autore": "Kristi Krause",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/266695157",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "pero"
   },
   {
    "chiave": "commons:Severe fire blight infection on apples.jpg",
@@ -1928,7 +2312,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Fire_blight_appletree_fruit_closeup.JPG",
    "autore": "Sebastian Stabinger",
    "licenza": "CC BY-SA 3.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "melo"
   },
   {
    "chiave": "inat:53086144",
@@ -1948,7 +2333,8 @@ const FOTO_MALATTIE = {
    "autore": "giorege1959",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/73531429",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "vite"
   },
   {
    "chiave": "commons:Lobesia botrana (36814085431).jpg",
@@ -1966,7 +2352,8 @@ const FOTO_MALATTIE = {
    "autore": "giorege1959",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/73531509",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "vite"
   },
   {
    "chiave": "commons:Eupoecilia ambiguella - Vine moth (26451489497).jpg",
@@ -1986,7 +2373,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Drosophila_suzukii_combi1dd.jpg",
    "autore": "Martin Hauser",
    "licenza": "CC BY 3.0 de",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "ciliegio"
   },
   {
    "chiave": "commons:Cherry suzukii.jpg",
@@ -1995,7 +2383,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Cherry_suzukii.jpg",
    "autore": "Martin Hauser Phycus",
    "licenza": "CC BY 3.0 de",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "ciliegio"
   },
   {
    "chiave": "commons:Spotted-wing Drosophila (Drosophila suzukii) female (15195497409).jpg",
@@ -2013,7 +2402,8 @@ const FOTO_MALATTIE = {
    "autore": "Andrea Peterlongo",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/7114784",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "mora"
   },
   {
    "chiave": "commons:Drosophila suzukii 170169589.jpg",
@@ -2098,7 +2488,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:2006-10-21,02,_Larve_Apfelwickler.jpg",
    "autore": "Joachim K. Löckener",
    "licenza": "CC BY-SA 3.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "melo"
   },
   {
    "chiave": "commons:Madige-Apfel-Frucht.jpg",
@@ -2107,7 +2498,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Madige-Apfel-Frucht.jpg",
    "autore": "Doug Wilson",
    "licenza": "Public domain",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "melo"
   },
   {
    "chiave": "commons:Gravenstein apples with codling moth.JPG",
@@ -2116,7 +2508,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Gravenstein_apples_with_codling_moth.JPG",
    "autore": "Richard Wilde",
    "licenza": "Public domain",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "melo"
   },
   {
    "chiave": "inat:154796557",
@@ -2134,7 +2527,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:49.338_BF1261_Codling_Moth,_Cydia_pomonella_(larval_damage_to_apples)_(3852049334).jpg",
    "autore": "Patrick Clement from West Midlands, England",
    "licenza": "CC BY 2.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "melo"
   },
   {
    "chiave": "inat:297168887",
@@ -2154,7 +2548,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Pseudomonas_syringae_pv._actinidiae_Takikawa_et_al._1989.jpg",
    "autore": "Bevan Weir",
    "licenza": "CC BY 4.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "kiwi"
   },
   {
    "chiave": "commons:Origanum vulgare - Pseudomonas syringae - Jan Hinrichs-Berger-2.jpg",
@@ -2163,7 +2558,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Origanum_vulgare_-_Pseudomonas_syringae_-_Jan_Hinrichs-Berger-2.jpg",
    "autore": "Dr. Jan Hinrichs-Berger, Landwirtschaftliches Technologiezentrum Augustenberg, K",
    "licenza": "CC BY-SA 4.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "kiwi"
   },
   {
    "chiave": "commons:Origanum vulgare - Pseudomonas syringae - Jan Hinrichs-Berger-1.jpg",
@@ -2172,7 +2568,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Origanum_vulgare_-_Pseudomonas_syringae_-_Jan_Hinrichs-Berger-1.jpg",
    "autore": "Dr. Jan Hinrichs-Berger, Landwirtschaftliches Technologiezentrum Augustenberg, K",
    "licenza": "CC BY-SA 4.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "kiwi"
   }
  ],
  "psilla-pero": [
@@ -2183,7 +2580,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Psylla_pyri.jpg",
    "autore": "Mick E. Talbot",
    "licenza": "CC BY 2.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "pero"
   },
   {
    "chiave": "inat:205396688",
@@ -2192,7 +2590,8 @@ const FOTO_MALATTIE = {
    "autore": "Sofia Giakoumi",
    "licenza": "CC BY-NC",
    "url": "https://www.inaturalist.org/photos/205396688",
-   "fonte": "iNaturalist"
+   "fonte": "iNaturalist",
+   "su": "pero"
   }
  ],
  "antracnosi": [
@@ -2203,7 +2602,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Colletotrichum_lindemuthianum.jpg",
    "autore": "David B. Langston, University of Georgia, Bugwood.org",
    "licenza": "CC BY 3.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "fagiolo"
   }
  ],
  "avvizzimento": [
@@ -2214,7 +2614,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Tomaquera_amb_Fusarium_HV.JPG",
    "autore": "Victor M. Vicente Selvas",
    "licenza": "CC BY-SA 3.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "pomodoro"
   },
   {
    "chiave": "commons:Fusarium wilt symptom tobacco.jpg",
@@ -2232,7 +2633,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Basilikum_Fusarium-Schlaghecken.jpg",
    "autore": "Schlaghecken Josef",
    "licenza": "CC BY-SA 4.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "basilico"
   },
   {
    "chiave": "commons:Verticillium wilt dahliae.jpg",
@@ -2279,7 +2681,8 @@ const FOTO_MALATTIE = {
    "url": "https://commons.wikimedia.org/wiki/File:Petersilie_Globisporangium_mastophorum_2_-_Bedlan_Gerhard,_Dr._phil._Wien.jpg",
    "autore": "Dr. phil. Gerhard Bedlan, Wien, Österreich.",
    "licenza": "CC BY-SA 4.0",
-   "fonte": "Wikimedia Commons"
+   "fonte": "Wikimedia Commons",
+   "su": "prezzemolo"
   },
   {
    "chiave": "commons:Petersilie Globisporangium mastophorum 1 - Bedlan Gerhard, Dr. phil. Wien.jpg",

@@ -1897,7 +1897,7 @@ function apriDiagnosi({ ortaggioId = "", aiuolaId = "", impiantoId = "" } = {}) 
       <h3>${scelti.size ? "Può essere" : `Problemi più comuni${o ? ` ${icona(o)} ${esc(o.nome.toLowerCase())}` : ""}`}</h3>
       ${trovati.length ? trovati.map(({ p, n }, k) => `<details class="problema" ${scelti.size && k === 0 ? "open" : ""}>
         <summary><b>${esc(p.nome)}</b> <span class="tenue piccolo">· ${esc(p.tipo)}${scelti.size ? ` · ${n} sintom${n === 1 ? "o" : "i"} su ${scelti.size}` : ""}</span></summary>
-        ${htmlFotoMalattia(p.id)}
+        ${htmlFotoMalattia(p.id, ortaggio)}
         <p><b>Come riconoscerlo.</b> ${esc(p.riconosci)}</p>
         <p><b>🌿 Cosa fare (biologico).</b> ${esc(p.cura)}</p>
         ${p.nonBio ? `<p><b>⚗️ Non biologico.</b> ${esc(p.nonBio)}</p>` : ""}
@@ -3401,8 +3401,9 @@ function vistaLuogo() {
         <button class="secondario" id="importa">📂 Ripristina da file</button>
         <input type="file" id="file-importa" accept="application/json,text/plain,.json,.txt" hidden>
       </div>
-      <p class="tenue piccolo">🕘 Ogni volta che apri l'app, se l'orto è cambiato, ne tengo anche una copia automatica sul telefono (le ultime ${MAX_COPIE}): ti salva se cancelli qualcosa per sbaglio.</p>
-      <div class="riga-bottoni"><button class="secondario" id="copie-automatiche">🕘 Copie automatiche</button></div>
+      <p class="tenue piccolo">🕘 Ogni volta che apri l'app, se l'orto è cambiato, ne tengo anche una copia automatica sul telefono: ti salva se cancelli qualcosa per sbaglio. Le copie più vecchie dei giorni scelti qui sotto le elimino da solo, ma la più recente resta sempre.</p>
+      <div class="riga-bottoni"><button class="secondario" id="copie-automatiche">🕘 Copie automatiche</button>
+        <label class="piccolo">Conservale per <select id="giorni-copie">${SCELTE_GIORNI_COPIE.map((n) => `<option value="${n}"${n === giorniCopie() ? " selected" : ""}>${n === 365 ? "1 anno" : n + " giorni"}</option>`).join("")}</select></label></div>
       <p class="tenue piccolo">Promemoria: scarica un file di calendario (.ics) con le attività segnate nel diario con una data futura (con un avviso una settimana prima), i trapianti e le raccolte previsti e l'inizio delle semine dei tuoi ortaggi ★ per i prossimi 12 mesi. Aprilo con l'app Calendario o importalo in Google Calendar dal computer.</p>
       <div class="riga-bottoni"><button class="secondario" id="ics">📅 Scarica promemoria (.ics)</button></div>
     </section>
@@ -3681,9 +3682,17 @@ function modificaDateBrinate() {
 // --- Copie automatiche ----------------------------------------------------------
 // A ogni apertura dell'app (non nell'orto didattico), se l'orto è cambiato dall'ultima
 // copia, ne tengo una in IndexedDB (database «orto-copie», una lista per ogni orto =
-// CHIAVE), le ultime MAX_COPIE. Servono contro gli errori (cancellato per sbaglio,
-// piano accettato male); se si perde il telefono spariscono: per quello c'è «Invia copia».
-const DB_COPIE = "orto-copie", MAX_COPIE = 20;
+// CHIAVE). A ogni apertura elimino quelle più vecchie dei giorni scelti in Luogo
+// (giorniCopie(), dal 1.01; prima le ultime 20), ma la più recente resta sempre.
+// Servono contro gli errori (cancellato per sbaglio, piano accettato male); se si
+// perde il telefono spariscono: per quello c'è «Invia copia».
+const DB_COPIE = "orto-copie", MAX_COPIE = 300; // tetto di sicurezza per lo spazio
+const GIORNI_COPIE = "orto-copie-giorni", SCELTE_GIORNI_COPIE = [7, 15, 30, 60, 90, 180, 365];
+// Giorni di conservazione: un'impostazione del telefono (le copie stanno sul telefono).
+function giorniCopie() {
+  const n = Number(localStorage.getItem(GIORNI_COPIE));
+  return SCELTE_GIORNI_COPIE.includes(n) ? n : 30;
+}
 function apriDbCopie() {
   return new Promise((ok, ko) => {
     const r = indexedDB.open(DB_COPIE, 1);
@@ -3710,17 +3719,22 @@ async function eliminaCopiaAutomatica(id) {
     t.onerror = () => ko(t.error);
   });
 }
+// Nuova copia (se l'orto è cambiato dall'ultima: copie uguali non servono), poi
+// via quelle più vecchie di giorniCopie() giorni, tranne la più recente.
 async function copiaAutomatica() {
   if (IN_PROVA || !window.indexedDB) return;
-  if (S.aiuole.filter((a) => !a.semenzaio).length === 0 && !S.impianti.length) return; // orto ancora vuoto
   try {
     const testo = JSON.stringify(S);
     const copie = await copieAutomatiche();
-    if (copie[0]?.testo === testo) return; // niente di nuovo dall'ultima copia
+    const vuoto = S.aiuole.filter((a) => !a.semenzaio).length === 0 && !S.impianti.length;
+    const nuova = !vuoto && copie[0]?.testo !== testo;
+    const limite = Date.now() - giorniCopie() * 86400000;
+    const vecchie = copie.filter((c, k) => (k > 0 || nuova) && (new Date(c.quando).getTime() < limite || k >= MAX_COPIE - (nuova ? 1 : 0)));
+    if (!nuova && !vecchie.length) return;
     const db = await apriDbCopie();
     const tx = db.transaction("copie", "readwrite"), st = tx.objectStore("copie");
-    st.add({ chiave: CHIAVE, quando: new Date().toISOString(), testo, riassunto: contaOrto(S) });
-    for (const c of copie.slice(MAX_COPIE - 1)) st.delete(c.id);
+    if (nuova) st.add({ chiave: CHIAVE, quando: new Date().toISOString(), testo, riassunto: contaOrto(S) });
+    for (const c of vecchie) st.delete(c.id);
     await new Promise((ok, ko) => { tx.oncomplete = ok; tx.onerror = () => ko(tx.error); });
   } catch (e) {
     console.warn("copia automatica", e);
@@ -3730,7 +3744,7 @@ async function finestraCopieAutomatiche() {
   const copie = await copieAutomatiche().catch(() => []);
   const ora = (iso) => { const d = new Date(iso); return `${fmtLungo(d)}, ore ${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`; };
   apriFinestra(`<h2>🕘 Copie automatiche</h2>
-    <p class="tenue piccolo">Ogni volta che apri l'app, se l'orto è cambiato, l'app ne tiene una copia qui sul telefono (le ultime ${MAX_COPIE}). Servono se cancelli o cambi qualcosa per sbaglio. Se perdi o cambi telefono spariscono anche loro: per quello c'è «📤 Invia copia».</p>
+    <p class="tenue piccolo">Ogni volta che apri l'app, se l'orto è cambiato, l'app ne tiene una copia qui sul telefono e la conserva per ${giorniCopie()} giorni (si cambia in 📍 Luogo); la più recente resta sempre. Servono se cancelli o cambi qualcosa per sbaglio. Se perdi o cambi telefono spariscono anche loro: per quello c'è «📤 Invia copia».</p>
     ${copie.length ? `<ul class="elenco">${copie.map((c, k) => `<li><div class="riga" style="display:flex;justify-content:space-between;gap:8px;align-items:center">
       <span><b>${ora(c.quando)}</b>${k === 0 ? " <span class=\"chip\">la più recente</span>" : ""}<br><span class="tenue piccolo">${esc(c.riassunto || "")}</span></span>
       <span style="white-space:nowrap"><button class="piccolo" data-ripristina-copia="${c.id}">↩️ Ripristina</button>
@@ -4040,6 +4054,7 @@ function collega(root) {
   su("#invia", inviaCopia);
   su("#esporta", esportaDati);
   su("#copie-automatiche", finestraCopieAutomatiche);
+  root.querySelector("#giorni-copie")?.addEventListener("change", (e) => { localStorage.setItem(GIORNI_COPIE, e.target.value); copiaAutomatica(); });
   su("#importa", () => el("file-importa").click());
   el("file-importa")?.addEventListener("change", (e) => { if (e.target.files[0]) importaDati(e.target.files[0]); });
   su("#ics", esportaIcs);
