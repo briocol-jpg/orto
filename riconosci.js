@@ -1,6 +1,6 @@
 // =============================================================================
-// Riconoscimento da foto (modelli delle malattie v2 e v3 insieme, dal 1.01;
-// nella 1.0 solo la v2, prima la v1)
+// Riconoscimento da foto (modelli delle malattie v3 e v4 insieme, dal 1.02;
+// nella 1.01 v2 e v3, nella 1.0 solo la v2, prima la v1)
 //
 // Classificatore YOLO11n-cls (224 px, 22 classi: ortaggi, frutti, agrumi e
 // funghi del legno) addestrato sulle foto di
@@ -8,12 +8,13 @@
 // fatto girare sul telefono con onnxruntime-web (file in modello/). Tutto
 // resta sul telefono: la foto non viene mandata da nessuna parte.
 // Le due reti guardano la stessa foto e si fa la media: insieme sbagliano meno
-// di ognuna da sola (sulle foto dell'orto 18/22 giuste, contro 16/22).
+// di ognuna da sola. v3+v4 sulle foto nuove mai viste 78% (v2+v3 70%), sulle foto
+// dell'orto 18/22 e nessun falso «funghi del legno».
 // I modelli e il motore (~23 MB) si scaricano solo al primo uso; poi il
 // service worker li tiene in cache e funziona anche senza rete.
 // =============================================================================
 
-const MODELLI_URL = ["modello/malattie_v2.onnx", "modello/malattie_v3.onnx"];
+const MODELLI_URL = ["modello/malattie_v3.onnx", "modello/malattie_v4.onnx"];
 const MODELLO_URL = MODELLI_URL.join(" + "); // per le foto corrette
 // Ordine delle uscite del modello (names dell'export Ultralytics).
 const CLASSI_MODELLO = ["afidi", "aleurodidi", "alternaria", "altica", "bolla", "botrite", "bruchi", "cimici",
