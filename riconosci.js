@@ -208,15 +208,14 @@ function base64(blob) {
 // Un solo file .txt (JSON con le foto in base64): passa da WhatsApp, email, Drive.
 // Le foto di tutti arrivano all'indirizzo dell'app (dal 1.03): chi le manda sceglie
 // l'email nel menu del telefono e incolla l'indirizzo, già copiato.
+// In due tempi (1.04): «Invia le foto» prepara il file e spiega; «Apri l'email»
+// condivide. navigator.share va chiamato subito dentro il tocco: con un confirm()
+// o un await prima Android rifiuta («Must be handling a user gesture»).
 const INDIRIZZO_FOTO = ["ilmioorto.app", "gmail.com"].join("@");
 
-async function inviaCorrezioni() {
+async function preparaInvio() {
   const voci = await tutteCorrezioni();
-  if (!voci.length) return;
-  if (!confirm(`Le ${voci.length} foto vanno per email a ${INDIRIZZO_FOTO}, per migliorare il riconoscimento delle malattie per tutti.\n\n` +
-    "• Nel menu che si apre scegli Gmail o la tua app di email.\n• L'indirizzo è già copiato: nel campo «A» tienilo premuto e scegli «Incolla».\n\n" +
-    "Le foto non contengono la posizione e servono solo ad addestrare il modello. Le mandiamo?")) return false;
-  try { await navigator.clipboard?.writeText(INDIRIZZO_FOTO); } catch (e) { /* si può scrivere a mano */ }
+  if (!voci.length) return null;
   const dati = { tipo: "orto-foto-modello", versione: 1, creato: new Date().toISOString(), foto: [] };
   for (const v of voci) {
     const { foto, ...resto } = v;
@@ -224,19 +223,25 @@ async function inviaCorrezioni() {
   }
   const testo = JSON.stringify(dati);
   const nome = `orto-foto-modello-${aISO(oggi())}.txt`;
-  const file = new File([testo], nome, { type: "text/plain" });
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+  return { n: voci.length, nome, testo, file: new File([testo], nome, { type: "text/plain" }) };
+}
+
+// Da chiamare direttamente nel gestore del tocco, senza await prima.
+// Dà true se il file è partito (o è stato scaricato), false se annullato.
+async function mandaFoto(p) {
+  navigator.clipboard?.writeText(INDIRIZZO_FOTO).catch(() => {}); // si può anche scrivere a mano
+  if (navigator.canShare && navigator.canShare({ files: [p.file] })) {
     try {
-      await navigator.share({ files: [file], title: "Foto per il modello delle malattie", text: `Da mandare a ${INDIRIZZO_FOTO}: ${voci.length} foto corrette per migliorare il riconoscimento.` });
+      await navigator.share({ files: [p.file], title: "Foto per il modello delle malattie", text: `Da mandare a ${INDIRIZZO_FOTO}: ${p.n} foto corrette per migliorare il riconoscimento.` });
       return true;
     } catch (e) {
       if (e.name !== "AbortError") alert("Invio non riuscito: " + e.message);
       return false;
     }
   }
-  scaricaFile(nome, testo, "text/plain");
-  alert(`Questo browser non può inviare file direttamente: il file ${nome} è nella cartella Download. Ora si apre l'email a ${INDIRIZZO_FOTO}: allega quel file e invia.`);
-  location.href = `mailto:${INDIRIZZO_FOTO}?subject=${encodeURIComponent("Foto per il modello delle malattie")}&body=${encodeURIComponent(`Allego il file ${nome} (${voci.length} foto).`)}`;
+  scaricaFile(p.nome, p.testo, "text/plain");
+  alert(`Questo browser non può inviare file direttamente: il file ${p.nome} è nella cartella Download. Ora si apre l'email a ${INDIRIZZO_FOTO}: allega quel file e invia.`);
+  location.href = `mailto:${INDIRIZZO_FOTO}?subject=${encodeURIComponent("Foto per il modello delle malattie")}&body=${encodeURIComponent(`Allego il file ${p.nome} (${p.n} foto).`)}`;
   return true;
 }
 
@@ -503,12 +508,29 @@ function collegaRiconosci(f, { aiuolaId = "", impiantoId = "" } = {}) {
       registra(giusta, esito.querySelector("#c_nota").value.trim());
     }
   });
+  let pronto = null; // file preparato da «Invia le foto», in attesa di «Apri l'email»
   f.querySelector("#foto-raccolte")?.addEventListener("click", async (e) => {
-    if (e.target.closest("[data-invia-foto]")) {
-      if (await inviaCorrezioni() && confirm("Hai inviato le foto? Se sì, le tolgo dal telefono per liberare spazio.")) {
+    const box = f.querySelector("#foto-raccolte");
+    if (e.target.closest("[data-manda-foto]") && pronto) {
+      if (await mandaFoto(pronto) && confirm("Hai inviato l'email? Se sì, tolgo le foto dal telefono per liberare spazio.")) {
         await svuotaCorrezioni();
+        pronto = null;
         aggiornaRaccolte(f);
       }
+    } else if (e.target.closest("[data-annulla-invio]")) {
+      pronto = null;
+      aggiornaRaccolte(f);
+    } else if (e.target.closest("[data-invia-foto]")) {
+      box.innerHTML = `<p class="tenue" style="margin:10px 0 4px">Preparo le foto…</p>`;
+      try { pronto = await preparaInvio(); } catch (err) { alert("Non riesco a preparare le foto: " + err.message); }
+      if (!pronto) { aggiornaRaccolte(f); return; }
+      box.innerHTML = `<div class="carta" style="margin:10px 0 4px">
+        <p style="margin-top:0">📤 ${pronto.n === 1 ? "La foto va" : `Le <b>${pronto.n}</b> foto vanno`} per email a <b>${INDIRIZZO_FOTO}</b>, per migliorare il riconoscimento delle malattie per tutti. Non contengono la posizione e servono solo ad addestrare il modello.</p>
+        <p class="tenue piccolo">Tocca «Apri l'email», scegli Gmail o la tua app di email, poi nel campo «A» tieni premuto e scegli <b>Incolla</b>: l'indirizzo è già copiato.</p>
+        <div class="riga-bottoni" style="margin:0">
+          <button type="button" class="piccolo" data-manda-foto>📧 Apri l'email</button>
+          <button type="button" class="piccolo secondario" data-annulla-invio>Annulla</button>
+        </div></div>`;
     } else if (e.target.closest("[data-svuota-foto]")) {
       if (confirm("Cancellare dal telefono tutte le foto raccolte per il modello? Non le potrai più inviare.")) {
         await svuotaCorrezioni();
