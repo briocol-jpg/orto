@@ -206,9 +206,17 @@ function base64(blob) {
   return new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.readAsDataURL(blob); });
 }
 // Un solo file .txt (JSON con le foto in base64): passa da WhatsApp, email, Drive.
+// Le foto di tutti arrivano all'indirizzo dell'app (dal 1.03): chi le manda sceglie
+// l'email nel menu del telefono e incolla l'indirizzo, già copiato.
+const INDIRIZZO_FOTO = ["ilmioorto.app", "gmail.com"].join("@");
+
 async function inviaCorrezioni() {
   const voci = await tutteCorrezioni();
   if (!voci.length) return;
+  if (!confirm(`Le ${voci.length} foto vanno per email a ${INDIRIZZO_FOTO}, per migliorare il riconoscimento delle malattie per tutti.\n\n` +
+    "• Nel menu che si apre scegli Gmail o la tua app di email.\n• L'indirizzo è già copiato: nel campo «A» tienilo premuto e scegli «Incolla».\n\n" +
+    "Le foto non contengono la posizione e servono solo ad addestrare il modello. Le mandiamo?")) return false;
+  try { await navigator.clipboard?.writeText(INDIRIZZO_FOTO); } catch (e) { /* si può scrivere a mano */ }
   const dati = { tipo: "orto-foto-modello", versione: 1, creato: new Date().toISOString(), foto: [] };
   for (const v of voci) {
     const { foto, ...resto } = v;
@@ -219,7 +227,7 @@ async function inviaCorrezioni() {
   const file = new File([testo], nome, { type: "text/plain" });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: "Foto per il modello", text: `${voci.length} foto corrette per migliorare il riconoscimento` });
+      await navigator.share({ files: [file], title: "Foto per il modello delle malattie", text: `Da mandare a ${INDIRIZZO_FOTO}: ${voci.length} foto corrette per migliorare il riconoscimento.` });
       return true;
     } catch (e) {
       if (e.name !== "AbortError") alert("Invio non riuscito: " + e.message);
@@ -227,7 +235,8 @@ async function inviaCorrezioni() {
     }
   }
   scaricaFile(nome, testo, "text/plain");
-  alert("Questo browser non può inviare file direttamente: il file è stato scaricato nella cartella Download.");
+  alert(`Questo browser non può inviare file direttamente: il file ${nome} è nella cartella Download. Ora si apre l'email a ${INDIRIZZO_FOTO}: allega quel file e invia.`);
+  location.href = `mailto:${INDIRIZZO_FOTO}?subject=${encodeURIComponent("Foto per il modello delle malattie")}&body=${encodeURIComponent(`Allego il file ${nome} (${voci.length} foto).`)}`;
   return true;
 }
 
