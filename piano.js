@@ -20,6 +20,11 @@
 //    aiuola e caselle già pronte per «Trapianta») e una concimazione per
 //    aiuola nel diario, tutte segnate con piano: <anno>. «Annulla il piano»
 //    toglie quelle non ancora fatte.
+// 5. Ogni ortaggio resta nel suo orto (zona) dell'anno scorso, se può (punteggio).
+// 6. Per ogni aiuola: l'anno scorso e la proposta mese per mese (htmlLineaAnni),
+//    cosa mettere prima, tra e dopo le colture (htmlPrimaDopo, chip che aggiungono
+//    una voce con aiuolaVoluta), erbe e colture veloci tra le piante, piante alte
+//    sul lato nord, coltivazione in verticale.
 // La bozza sta in S.piano finché non si accetta.
 // =============================================================================
 
@@ -199,6 +204,10 @@ function vociRiservate(ctx) {
     const v = [...ctx.voci.values()].find((x) => x.ortaggioId === a.fissa && x.origine === a.id && !out.has(x.k));
     if (v) out.set(v.k, a.id);
   }
+  // Voci aggiunte in un'aiuola precisa (prima, tra o dopo le altre colture).
+  for (const v of ctx.voci.values()) {
+    if (v.aiuolaVoluta && !out.has(v.k) && ctx.aiuole.some((a) => a.id === v.aiuolaVoluta)) out.set(v.k, v.aiuolaVoluta);
+  }
   return out;
 }
 
@@ -318,6 +327,13 @@ function punteggio(v, a, presenti, ctx, conMotivi) {
   const storia = (ctx.storia[a.id] || []).filter((h) => !h.vecchia);
   const anno = ctx.anno;
 
+  // Stesso orto: ogni ortaggio resta nell'orto (zona) dove stava, se può.
+  const zv = zonaVoce(v, ctx);
+  if (zv && zv !== zonaDiAiuola(a)) {
+    p -= 70;
+    dice("avviso", `🧭 ${v.origine ? `Nel ${anno - 1}` : "L'ultima volta"} ${esc(nomeBreve(o))} era in «${esc(zv)}»: qui cambia orto.`);
+  }
+
   // Rotazione
   const stessa = storia.filter((h) => h.fam === o.fam);
   if (stessa.length) {
@@ -412,7 +428,8 @@ function presentiIn(a, ctx, assegna, escludi) {
   return out;
 }
 function entra(v, a, ctx, assegna) {
-  const s = daISO(v.inizio), e = daISO(v.fine);
+  // Una settimana di tolleranza: si trapianta mentre si raccolgono le ultime piante di prima.
+  const e = daISO(v.fine), s0 = daISO(v.inizio), s = giorniTra(s0, e) > 21 ? piuGiorni(s0, 7) : s0;
   return caricoMassimo(a, s, e, presentiIn(a, ctx, assegna, v.k)) + bisogno(v, a) <= capienza(a) * 1.02;
 }
 function totale(ctx, assegna) {
@@ -610,9 +627,27 @@ function piazzaCelle(a, v, ctx, assegna) {
     .slice(0, serve));
 }
 
+function zonaDiAiuola(a) { return a?.zona || ZONA_PREDEFINITA; }
+// Orto (zona) dove stava la voce l'anno scorso; per quelle aggiunte, dove
+// l'ortaggio è stato coltivato l'ultima volta (null = nessuna preferenza).
+function zonaVoce(v, ctx) {
+  if (v.aiuolaVoluta) return null;
+  const o = aiuola(v.origine);
+  if (o) return zonaDiAiuola(o);
+  return ctx.zoneAbituali.get(v.ortaggioId) || null;
+}
+function zoneAbituali() {
+  const out = new Map();
+  if (zone().length < 2) return out;
+  for (const i of [...S.impianti].sort((x, y) => x.data.localeCompare(y.data))) {
+    const a = aiuola(i.aiuolaId);
+    if (a && coltivabile(a)) out.set(i.ortaggioId, zonaDiAiuola(a));
+  }
+  return out;
+}
 function contesto(P) {
   return {
-    P, anno: P.anno, aiuole: aiuoleVere(), pulite: new Map(), storia: storiaAiuole(P.anno), fisse: occupazioniFisse(P.anno),
+    P, anno: P.anno, zoneAbituali: zoneAbituali(), aiuole: aiuoleVere(), pulite: new Map(), storia: storiaAiuole(P.anno), fisse: occupazioniFisse(P.anno),
     voci: new Map(P.lista.filter((v) => PER_ID[v.ortaggioId]).map((v) => [v.k, v])),
   };
 }
@@ -672,11 +707,13 @@ function vistaPiano() {
       <section class="carta">
         <p style="margin-top:0">L'app guarda cosa hai coltivato nel ${anno - 1} e ti propone dove mettere ogni ortaggio nel ${anno}, aiuola per aiuola:</p>
         <ul>
+          <li><b>stesso orto</b>: ogni ortaggio resta nell'orto dove l'hai coltivato, se c'è posto;</li>
           <li><b>rotazione</b>: niente stessa famiglia dove c'era negli ultimi 2 anni;</li>
           <li><b>successione</b>: gli ortaggi esigenti (pomodori, zucchine, cavoli) dopo le leguminose, quelli che chiedono poco dopo gli esigenti;</li>
           <li><b>vicini</b>: buoni vicini insieme, cattivi vicini lontani;</li>
           <li><b>spazio</b>: aiuole di misura simile, serra per chi era in serra, posto libero per tutta la stagione;</li>
-          <li><b>caselle</b>: nelle aiuole con la scacchiera sceglie anche le caselle.</li>
+          <li><b>caselle</b>: nelle aiuole con la scacchiera sceglie anche le caselle;</li>
+          <li><b>tutto l'anno</b>: per ogni aiuola vedi mese per mese l'anno scorso e il nuovo, cosa mettere prima e dopo per non lasciare la terra vuota, le erbe tra le piante, cosa far salire in verticale e le piante alte sul lato nord.</li>
         </ul>
         <p>Alla fine prepara il diario del ${anno} con date, semine e concimazioni: lo accetti, lo modifichi o lo annulli.</p>
         ${scorse ? `<p class="bene">Nel ${anno - 1} hai segnato <b>${scorse}</b> colture: si parte da quelle.</p>`
@@ -714,7 +751,7 @@ function htmlRestano(anno) {
 function htmlListaPiano(P) {
   const righe = P.lista.filter((v) => PER_ID[v.ortaggioId]).map((v) => `<li><div class="riga">
       <span><b>${nomeOrtaggio(v.ortaggioId)}</b>${v.varieta ? ` <span class="tenue">${esc(v.varieta)}</span>` : ""}
-        <br><span class="tenue piccolo">${esc(testoDate(v))}${v.origine && aiuola(v.origine) ? ` · nel ${P.anno - 1} in ${esc(nomeAiuolaId(v.origine))}` : " · aggiunto"}${v.serra ? " · serra" : ""}${PROTEZIONE_BREVE[v.protezione] ? ` · ${PROTEZIONE_BREVE[v.protezione]}` : ""}</span></span>
+        <br><span class="tenue piccolo">${esc(testoDate(v))}${v.aiuolaVoluta && aiuola(v.aiuolaVoluta) ? ` · aggiunto in ${esc(nomeAiuolaId(v.aiuolaVoluta))}` : v.origine && aiuola(v.origine) ? ` · nel ${P.anno - 1} in ${esc(nomeAiuolaId(v.origine))}` : " · aggiunto"}${v.serra ? " · serra" : ""}${PROTEZIONE_BREVE[v.protezione] ? ` · ${PROTEZIONE_BREVE[v.protezione]}` : ""}</span></span>
       <span style="white-space:nowrap;display:flex;align-items:center;gap:4px">
         <input type="number" min="0.1" step="0.5" value="${String(v.area)}" data-piano-area="${v.k}" style="width:5.2em" aria-label="Spazio in metri quadri"> m²
         <button class="piccolo secondario" data-piano-togli="${v.k}" title="Togli">✕</button>
@@ -770,10 +807,173 @@ function htmlMiniScacchiera(a, qui, ctx) {
   return h + `</div></div>`;
 }
 
+// -----------------------------------------------------------------------------
+// Aiuola per aiuola: l'anno scorso e il nuovo, prima/dopo, tra le piante, nord
+// -----------------------------------------------------------------------------
+// Barre di un anno (gennaio–dicembre); voci = [{ id, s, e, tipo }], su più corsie se si sovrappongono.
+function barreAnno(voci, anno) {
+  const i0 = new Date(anno, 0, 1, 12), i1 = new Date(anno, 11, 31, 12), tot = giorniTra(i0, i1) + 1;
+  const dentro = voci.filter((x) => PER_ID[x.id] && x.e >= i0 && x.s <= i1)
+    .map((x) => ({ ...x, a: Math.max(0, giorniTra(i0, x.s)), b: Math.min(tot, giorniTra(i0, x.e) + 1) }))
+    .sort((p, q) => p.a - q.a || q.b - p.b);
+  const corsie = [];
+  for (const x of dentro) {
+    let c = corsie.findIndex((f) => f <= x.a);
+    if (c < 0) { c = corsie.length; corsie.push(0); }
+    corsie[c] = x.b; x.c = c;
+  }
+  const barre = dentro.map((x) => {
+    const o = PER_ID[x.id];
+    return `<span class="la-barra ${x.tipo}" style="left:${(100 * x.a / tot).toFixed(1)}%;width:${(100 * Math.max(1, x.b - x.a) / tot).toFixed(1)}%;top:${x.c * 20}px"
+      title="${esc(o.nome)} · ${fmt(x.s)} → ${x.e.getFullYear() > 9000 ? "sempre" : fmt(x.e)}${x.tipo.includes("fallita") ? " · non è venuta" : ""}">${icona(o)} ${esc(nomeBreve(o))}</span>`;
+  }).join("");
+  return `<div class="la-barre" style="height:${Math.max(1, corsie.length) * 20}px">${barre || `<span class="la-vuota">niente</span>`}</div>`;
+}
+// L'anno scorso (com'è andata) sopra, il nuovo anno sotto.
+function htmlLineaAnni(a, P, ctx, qui) {
+  const prima = S.impianti.filter((i) => stessoTerreno(i.aiuolaId, a.id) && PER_ID[i.ortaggioId]).map((i) => {
+    const s = daISO(i.data);
+    return { id: i.ortaggioId, s, e: i.finito ? (i.dataFine ? daISO(i.dataFine) : s) : fineImpianto(i), tipo: `vecchia${i.esito === "fallito" ? " fallita" : ""}` };
+  });
+  const nuovo = [...(ctx.fisse[a.id] || []).map((x) => ({ id: x.ortaggioId, s: x.s, e: x.e, tipo: "fissa" })),
+    ...qui.map(({ v }) => ({ id: v.ortaggioId, s: daISO(v.inizio), e: daISO(v.fine), tipo: "nuova" }))];
+  return `<div class="linea-anni">
+    <div class="la-riga"><span class="la-anno"></span><div class="la-mesi">${[..."GFMAMGLASOND"].map((m) => `<span>${m}</span>`).join("")}</div></div>
+    <div class="la-riga"><span class="la-anno">${P.anno - 1}</span>${barreAnno(prima, P.anno - 1)}</div>
+    <div class="la-riga"><span class="la-anno"><b>${P.anno}</b></span>${barreAnno(nuovo, P.anno)}</div>
+  </div>`;
+}
+
+// Ortaggi alti, o fatti salire su rete e canne: sul lato nord dell'aiuola.
+const ALTE = new Set([...Object.keys(VERTICALE), "mais", "popcorn", "topinambur", "canapa", "fava"]);
+// Da che parte sta il nord nelle aiuole della zona (testo), "" se l'orientamento non c'è.
+function latoNord(zona) {
+  const or = orientamentoZona(zona);
+  if (!or.attivo) return "";
+  const nx = -or.sin, ny = -or.cos * or.s; // come consiglioSole in app.js
+  const lati = [];
+  if (ny < -0.38) lati.push("verso il fondo dell'orto");
+  if (ny > 0.38) lati.push("verso il davanti dell'orto");
+  if (nx > 0.38) lati.push("verso l'ultima aiuola della fila");
+  if (nx < -0.38) lati.push("verso l'aiuola 1");
+  return lati.join(" e ");
+}
+const nomiBrevi = (ids) => [...new Set(ids)].map((id) => esc(nomeBreve(PER_ID[id]))).join(", ");
+function htmlNordAiuola(a, occ) {
+  const alte = occ.filter((x) => ALTE.has(x.id));
+  const basse = occ.filter((x) => !ALTE.has(x.id) && alte.some((y) => y.s <= x.e && y.e >= x.s));
+  if (!alte.length || !basse.length) return "";
+  const lato = latoNord(zonaDiAiuola(a));
+  return `<div class="bene piccolo" style="margin:4px 0">☀️ Metti <b>${nomiBrevi(alte.map((x) => x.id))}</b> (alti o su rete) sul <b>lato nord</b> dell'aiuola${lato ? ` (${lato})` : ""}, così non fanno ombra a ${nomiBrevi(basse.map((x) => x.id))}.${lato ? "" : " Per sapere dov'è il nord indica l'orientamento della zona nella pianta dell'orto (⚙️)."}</div>`;
+}
+
+// Erbe aromatiche da mettere tra le piante (buone vicine) e colture veloci tra le file.
+const AROMI_TRA = ["basilico", "prezzemolo", "aneto", "coriandolo", "erbacipollina", "maggiorana"];
+function htmlTraLePiante(qui) {
+  const ids = new Set(qui.map(({ v }) => v.ortaggioId));
+  const nemici = new Set([...ids].flatMap(nemiciDi));
+  const aromi = new Map();
+  for (const { v } of qui) {
+    const s = daISO(v.inizio), e = daISO(v.fine);
+    for (const ar of amiciDi(v.ortaggioId)) {
+      if (!AROMI_TRA.includes(ar) || ids.has(ar) || nemici.has(ar)) continue;
+      if (!["dir", "tra"].some((f) => finestreTra(PER_ID[ar], f, s, e).length)) continue;
+      if (!aromi.has(ar)) aromi.set(ar, []);
+      aromi.get(ar).push(v.ortaggioId);
+    }
+  }
+  const veloci = new Set();
+  for (const { v } of qui) {
+    for (const x of intercalari(v.ortaggioId, v.inizio)?.ok || []) if (!ids.has(x) && !nemici.has(x) && !AROMI_TRA.includes(x)) veloci.add(x);
+  }
+  if (!aromi.size && !veloci.size) return "";
+  const parti = [];
+  if (aromi.size) parti.push(`tra le piante, senza togliere spazio: ${[...aromi].map(([ar, con]) => `<b>${esc(nomeBreve(PER_ID[ar]))}</b> <span class="tenue">(vicino a ${nomiBrevi(con)})</span>`).join(", ")}`);
+  if (veloci.size) parti.push(`finché le piante sono piccole, tra le file: <b>${nomiBrevi([...veloci])}</b> (si raccolgono prima che facciano ombra)`);
+  return `<div class="bene piccolo" style="margin:4px 0">🌿 <b>Sfrutta lo spazio</b>: ${parti.join("; ")}.</div>`;
+}
+
+// Periodi in cui tutta l'aiuola è libera (prima della prima coltura, tra due
+// colture, dopo l'ultima) e cosa metterci, con il chip che lo aggiunge al piano.
+const CANDIDATI_LIBERI = () => ORTAGGI.filter((x) => !x.frutta && !PERENNI.has(x.id) && x.fam !== "rutacee" && x.id !== "canapa" && (x.dir?.length || x.tra?.length));
+function htmlPrimaDopo(a, P, ctx, qui) {
+  const anno = P.anno, inizioAnno = new Date(anno, 0, 1, 12), fineAnno = new Date(anno, 11, 31, 12);
+  const occ = [...(ctx.fisse[a.id] || []).map((x) => ({ id: x.ortaggioId, s: x.s, e: x.e })),
+    ...qui.map(({ v }) => ({ id: v.ortaggioId, s: daISO(v.inizio), e: daISO(v.fine) }))]
+    .filter((x) => PER_ID[x.id] && x.e >= inizioAnno && x.s <= fineAnno).sort((x, y) => x.s - y.s);
+  if (!occ.length || occ.some((x) => PERENNI.has(x.id)) || PER_ID[a.fissa]) return "";
+  // Buchi: dal 1° febbraio (con la serra si comincia presto) a fine anno.
+  const buchi = [];
+  let libero = new Date(anno, 1, 1, 12), prima = null;
+  for (const x of occ) {
+    if (x.s > libero && giorniTra(libero, x.s) >= 35) buchi.push({ g0: libero, g1: piuGiorni(x.s, -3), prima, dopo: x.id });
+    if (x.e > libero) { libero = piuGiorni(x.e, 2); prima = x.id; }
+  }
+  if (libero < new Date(anno, 9, 15, 12)) buchi.push({ g0: libero, g1: null, prima, dopo: null });
+  if (!buchi.length) return "";
+  const margine = serraNelPiano(a, P) ? ANTICIPO_SERRA : 0;
+  const usati = new Set(S.impianti.map((i) => i.ortaggioId));
+  const storia = (ctx.storia[a.id] || []).filter((h) => !h.vecchia && h.distanza === 1 && h.fr >= 0.5);
+  const qui_ = new Set(occ.map((x) => x.id));
+  return buchi.map((b) => {
+    const vicine = [b.prima, b.dopo].filter(Boolean).map((id) => PER_ID[id]);
+    const dd = b.prima ? dopoDi(b.prima) : null;
+    const ideali = new Set(dd ? dd.ideali.map((x) => x.id) : []);
+    const cand = [];
+    for (const x of CANDIDATI_LIBERI()) {
+      if (qui_.has(x.id) || vicine.some((o) => o.fam === x.fam) || storia.some((h) => h.fam === x.fam)) continue;
+      if (vicine.some((o) => nemiciDi(o.id).includes(x.id)) || malattieTerreno(a.id, x.fam, aISO(b.g0)).length) continue;
+      if (dd?.malattia(x)) continue;
+      const ultimo = b.g1 || piuGiorni(b.g0, 45); // dopo l'ultima coltura: da mettere entro un mese e mezzo
+      let q = null;
+      for (const f of ["dir", "tra"]) {
+        for (const w of finestreTra(x, f, piuGiorni(b.g0, -margine), piuGiorni(ultimo, margine))) {
+          const d = new Date(Math.max(b.g0, piuGiorni(w.inizio, -margine)));
+          if (d > piuGiorni(w.fine, margine) || d > ultimo) continue;
+          const fine = fineStimata(x, d);
+          if (b.g1 && fine > b.g1) continue;
+          if (!q || d < q.d) q = { d, modo: f, fine };
+        }
+      }
+      if (q) cand.push({ x, ...q, ideale: ideali.has(x.id), usato: usati.has(x.id) });
+    }
+    cand.sort((p, r) => (r.ideale - p.ideale) || (r.usato - p.usato) || (p.d - r.d));
+    const titolo = !b.prima ? `⏩ <b>Prima di ${esc(nomeBreve(PER_ID[b.dopo]))}</b> la terra è libera fino al ${fmt(b.g1)}`
+      : !b.dopo ? `🔄 <b>Dopo ${esc(nomeBreve(PER_ID[b.prima]))}</b>, dal ${fmt(b.g0)} la terra è libera`
+      : `↔️ <b>Tra ${esc(nomeBreve(PER_ID[b.prima]))} e ${esc(nomeBreve(PER_ID[b.dopo]))}</b> la terra è libera dal ${fmt(b.g0)} al ${fmt(b.g1)}`;
+    if (!cand.length) {
+      return b.dopo ? "" : `<div class="bene piccolo" style="margin:4px 0">${titolo}: non c'è un ortaggio adatto da mettere subito; semina un <b>sovescio</b> (senape, facelia o favino) o copri la terra con la pacciamatura.</div>`;
+    }
+    return `<div class="bene piccolo" style="margin:4px 0">${titolo}: puoi mettere (tocca per aggiungerlo al piano)<br>
+      ${cand.slice(0, 5).map((c) => `<button class="chip" data-piano-agg="${a.id}|${c.x.id}|${c.modo}|${aISO(c.d)}|${b.g1 ? aISO(b.g1) : ""}">＋ ${icona(c.x)} ${esc(nomeBreve(c.x))} <span class="tenue">${c.modo === "tra" ? "trapianto" : "semina"} dal ${fmt(c.d)}</span></button>`).join("")}</div>`;
+  }).join("");
+}
+// Aggiunge al piano una coltura in un'aiuola precisa (dai chip di htmlPrimaDopo).
+function aggiungiNelPiano(aiuolaId, id, modo, dataISO, limiteISO) {
+  const P = S.piano, a = aiuola(aiuolaId), o = PER_ID[id];
+  if (!P || !a || !o) return;
+  const d = daISO(dataISO);
+  let fine = fineStimata(o, d);
+  if (limiteISO && fine > daISO(limiteISO)) fine = daISO(limiteISO);
+  const v = {
+    ...voceNuova(id, P.anno), modo, inizio: dataISO, fine: aISO(fine),
+    semenzaio: modo === "tra" && o.sem?.length && (o.semTrap || 6) < 30 ? aISO(piuGiorni(d, -(o.semTrap || 6) * 7)) : null,
+    area: Math.round(areaAiuola(a) * 10) / 10, serra: serraNelPiano(a, P), aiuolaVoluta: aiuolaId,
+  };
+  P.lista.push(v);
+  (P.proposte ??= {})[v.k] = { aiuolaId, celle: [] };
+  if (haGriglia(a)) {
+    const ctx = contesto(P), assegna = assegnaDaBozza(P);
+    assegna.get(v.k).celle = null;
+    P.proposte[v.k].celle = piazzaCelle(a, v, ctx, assegna);
+  }
+  salva_e_ridisegna();
+}
+
 function htmlProposte(P) {
   const ctx = contesto(P);
   const assegna = assegnaDaBozza(P);
-  let avvisi = 0;
+  let avvisi = 0, zonaPrima = null;
   const carte = ctx.aiuole.map((a) => {
     const qui = [...assegna].filter(([, x]) => x.aiuolaId === a.id).map(([k, x]) => ({ v: ctx.voci.get(k), x }))
       .sort((p, q) => p.v.inizio.localeCompare(q.v.inizio));
@@ -797,22 +997,33 @@ function htmlProposte(P) {
         })()}
         ${haGriglia(a) && !celleRiportate(v, a) && (x.celle?.length || 0) < bisogno(v, a) ? `<div class="pericolo piccolo" style="margin:4px 0">Qui ci sono solo ${x.celle?.length || 0} caselle libere in quel periodo: ne servirebbero ${bisogno(v, a)}.</div>` : ""}
         ${motivi.map((m) => `<div class="${m.tipo} piccolo" style="margin:4px 0">${m.testo}</div>`).join("")}
+        ${VERTICALE[v.ortaggioId] ? `<div class="bene piccolo" style="margin:4px 0">🪜 <b>In verticale:</b> ${esc(VERTICALE[v.ortaggioId])}</div>` : ""}
       </li>`;
     }).join("");
-    return `<section class="carta">
+    const carta = `<section class="carta">
       <div class="riga" style="display:flex;justify-content:space-between;gap:8px"><b>${iconaAiuola(a, serraNelPiano(a, P))} ${esc(nomeAiuola(a))}</b>
         <span class="tenue piccolo">${esc(misureAiuola(a))}</span></div>
       ${a.giroSerra && serraNelPiano(a, P) !== serraNel(a, P.anno - 1) ? `<div class="bene piccolo" style="margin:4px 0">${serraNelPiano(a, P) ? `🔁 Qui arriva una serra spostabile: nel ${P.anno - 1} era all'aperto.` : `🔁 La serra va via: nel ${P.anno - 1} era coperta, ora la terra prende pioggia e sole.`}</div>` : ""}
       <p class="tenue piccolo" style="margin:4px 0">Nel ${P.anno - 1}: ${prima.length ? prima.map((id) => esc(PER_ID[id].nome.toLowerCase())).join(", ") : "niente di segnato"}.
         ${fisse.length ? `Restano: ${[...new Set(fisse.map((f) => PER_ID[f.ortaggioId].nome.toLowerCase()))].map(esc).join(", ")}.` : ""}</p>
+      ${htmlLineaAnni(a, P, ctx, qui)}
       ${haGriglia(a) && (qui.length || fisse.length) ? htmlMiniScacchiera(a, qui, ctx) : ""}
       ${voci ? `<ul class="elenco">${voci}</ul>` : `<p class="tenue">A riposo: niente in programma. Puoi seminare un sovescio (favino, trifoglio, senape) o coprirla con paglia.</p>`}
+      ${htmlNordAiuola(a, [...fisse.map((x) => ({ id: x.ortaggioId, s: x.s, e: x.e })), ...qui.map(({ v }) => ({ id: v.ortaggioId, s: daISO(v.inizio), e: daISO(v.fine) }))])}
+      ${htmlTraLePiante(qui)}
+      ${htmlPrimaDopo(a, P, ctx, qui)}
     </section>`;
+    const z = zonaDiAiuola(a), titoloZona = zone().length > 1 && z !== zonaPrima ? `<h3 class="zona-piano">🧭 ${esc(z)}</h3>` : "";
+    zonaPrima = z;
+    return titoloZona + carta;
   }).join("");
   const fuori = (P.fuori || []).map((k) => ctx.voci.get(k)).filter(Boolean);
   const nPiantine = [...assegna.keys()].length;
   return `<h3>2. La proposta</h3>
     <p class="tenue piccolo">${nPiantine} colture in ${new Set([...assegna.values()].map((x) => x.aiuolaId)).size} aiuole${avvisi ? ` · ${avvisi} ${avvisi === 1 ? "avviso" : "avvisi"} da guardare` : " · nessun avviso"}. Con ✏️ cambi aiuola, date o spazio; con ✕ togli.</p>
+    <p class="tenue piccolo">Per ogni aiuola le due righe dei mesi mettono a confronto il ${P.anno - 1} e il ${P.anno}:
+      <span class="la-barra vecchia la-legenda">${P.anno - 1}</span> <span class="la-barra vecchia fallita la-legenda">non è venuta</span>
+      <span class="la-barra nuova la-legenda">proposta</span> <span class="la-barra fissa la-legenda">già in programma o resta</span></p>
     ${fuori.length ? `<div class="pericolo">Non c'è posto per: ${fuori.map((v) => `${nomeOrtaggio(v.ortaggioId)} (${fmtArea(v.area)})`).join(", ")}. Riduci lo spazio di qualche ortaggio o aggiungi un'aiuola, poi ricalcola.</div>` : ""}
     ${carte}
     <section class="carta">
@@ -852,6 +1063,7 @@ function modificaProposta(k) {
       v.inizio = x.inizio;
       v.fine = x.fine < x.inizio ? aISO(piuGiorni(daISO(x.inizio), 30)) : x.fine;
       v.area = Number(String(x.area).replace(",", ".")) || v.area;
+      if (v.aiuolaVoluta) v.aiuolaVoluta = x.aiuolaId;
       P.proposte ??= {};
       P.proposte[k] = { aiuolaId: x.aiuolaId, celle: [] };
       P.fuori = (P.fuori || []).filter((y) => y !== k);
@@ -973,6 +1185,7 @@ function collegaPiano(root) {
     salva_e_ridisegna();
   });
   su("[data-piano-modifica]", (b) => modificaProposta(b.dataset.pianoModifica));
+  su("[data-piano-agg]", (b) => aggiungiNelPiano(...b.dataset.pianoAgg.split("|")));
   root.querySelectorAll("[data-piano-serra]").forEach((c) => c.addEventListener("change", () => {
     (S.piano.serre ??= {})[c.dataset.pianoSerra] = c.checked;
     salva_e_ridisegna();

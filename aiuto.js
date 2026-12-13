@@ -70,8 +70,10 @@ const GUIDA = [
     "L'app parte da quello che hai coltivato l'anno scorso: togli ✕, cambia i m², aggiungi.",
     "Hai serre spostabili 🔁? Prima di calcolare spunta dove vanno quest'anno: l'app propone dove l'anno scorso c'era terra nuda.",
     "Sai già dove sposterai la serra l'anno prossimo? In ✏️ Modifica aiuola (delle aiuole 🔁) scegli <b>«Nel prossimo anno qui ci sarà»</b>: la serra o terra all'aperto. Quest'anno resta com'è; nella pianta con l'anno prossimo la serra si vede già nel posto nuovo, e il piano la usa.",
-    "Tocca <b>🧮 Calcola il piano</b>: ogni aiuola passa all'altra con le sue piante e i suoi quadretti, così la terra cambia ortaggio ogni anno.",
+    "Tocca <b>🧮 Calcola il piano</b>: ogni aiuola passa all'altra con le sue piante e i suoi quadretti, così la terra cambia ortaggio ogni anno. Ogni ortaggio resta nel suo orto: se non c'è posto e cambia orto, l'app lo scrive (🧭).",
     "Verde = va bene. Arancio = da guardare. Rosso = problema. Con ✏️ cambi aiuola o date.",
+    "Per ogni aiuola due righe coi mesi da gennaio a dicembre: sopra l'anno scorso (col bordo rosso le colture che non sono venute), sotto la proposta. Il tratteggio blu è quello che hai già messo in programma tu o che resta lì.",
+    "Sotto ogni aiuola: cosa mettere <b>prima</b>, <b>tra</b> e <b>dopo</b> le colture quando la terra resta libera. Tocca <b>＋</b> per aggiungerlo al piano in quell'aiuola (poi con ✏️ cambi i m²). Poi: le erbe da mettere tra le piante (🌿), cosa far salire in verticale (🪜) e le piante alte da mettere sul lato nord (☀️).",
     "Tocca <b>✅ Accetta il piano</b>: semine, trapianti e concimi vanno nel 📓 Diario. Non ti va bene? <b>🗑️ Annulla il piano</b>.",
   ] },
   { ico: "🌙", titolo: "Seminare con la luna", righe: [

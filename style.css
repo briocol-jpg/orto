@@ -524,3 +524,21 @@ dialog.foto-grande::backdrop { background: transparent; }
 .verdetto ul { margin: 4px 0 4px 18px; padding: 0; }
 .verdetto li { margin: 2px 0; }
 .verdetto p { margin: 6px 0 0; }
+
+/* Piano: l'anno scorso e il nuovo, mese per mese (dal 1.08) */
+.linea-anni { margin: 6px 0 8px; font-size: 0.78rem; }
+.la-riga { display: flex; align-items: flex-start; gap: 4px; margin: 2px 0; }
+.la-anno { width: 2.9em; flex: none; color: var(--tenue); padding-top: 2px; }
+.la-mesi, .la-barre { flex: 1; position: relative; min-width: 0; }
+.la-mesi { display: grid; grid-template-columns: repeat(12, 1fr); color: var(--tenue); text-align: center; border-bottom: 1px solid var(--linea); }
+.la-barre { min-height: 20px; background-image: linear-gradient(to right, var(--linea) 1px, transparent 1px); background-size: calc(100% / 12) 100%; }
+.la-vuota { color: var(--tenue); padding-left: 4px; line-height: 20px; }
+.la-barra { position: absolute; height: 18px; box-sizing: border-box; border-radius: 5px; padding: 0 3px; overflow: hidden; white-space: nowrap; line-height: 16px;
+  background: var(--verde-chiaro); border: 1px solid var(--verde); color: var(--testo); }
+.la-barra svg.ico { width: 1.05em; height: 1.05em; vertical-align: -0.2em; }
+.la-barra.vecchia { background: var(--sfondo); border-color: var(--tenue); color: var(--tenue); }
+.la-barra.fallita { border: 2px solid var(--pericolo); }
+.la-barra.fissa { background: transparent; border: 1px dashed var(--f-sem); }
+.la-barra.la-legenda { position: static; display: inline-block; height: auto; padding: 0 6px; }
+.zona-piano { margin: 18px 0 6px; }
+.bene .chip { background: var(--carta); border: 1px solid var(--verde); }
