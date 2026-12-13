@@ -552,13 +552,20 @@ function testoMalattia(e, fam) {
   return `🦠 Nel ${anno} qui c'è stata ${quale} (${FAMIGLIE[e.fam]?.toLowerCase() ?? "?"}): niente ${fams.map((f) => FAMIGLIE[f]?.toLowerCase()).join(", ")} in questa aiuola fino al ${anno + anniMalattia(e)}, e non portare la sua terra in altre aiuole.`;
 }
 function avvisiRotazione(aiuolaId, ortaggioId, dataISO, escludiId, celle) {
+  return [...new Set(controlliRotazione(aiuolaId, ortaggioId, dataISO, escludiId, celle).map((c) => c.testo))];
+}
+// Gli stessi controlli con la gravità (dal 1.06): «no» = sconsigliato, «forse» = attenzione.
+// Stessa famiglia l'anno scorso = sconsigliato; due anni fa = attenzione; stessa famiglia
+// andata male («Non è venuta / malattia») negli ultimi anni = stanchezza del terreno.
+function controlliRotazione(aiuolaId, ortaggioId, dataISO, escludiId, celle) {
   const o = PER_ID[ortaggioId];
   if (!o || aiuola(aiuolaId)?.semenzaio) return [];
-  const malati = malattieTerreno(aiuolaId, o.fam, dataISO).map((e) => testoMalattia(e, o.fam));
+  const malati = malattieTerreno(aiuolaId, o.fam, dataISO).map((e) => ({ livello: "no", testo: testoMalattia(e, o.fam) }));
   if (aiuola(aiuolaId)?.fissa === ortaggioId) return malati;
   const data = daISO(dataISO);
   const nuova = terraCambiata(aiuolaId, dataISO);
   const avvisi = [...malati];
+  const vasi = formaVasiCaselle(aiuola(aiuolaId));
   for (const i of S.impianti) {
     if (i.id === escludiId || !stessoTerreno(i.aiuolaId, aiuolaId)) continue;
     if (nuova && i.data < nuova) continue; // c'era sulla terra di prima
@@ -568,14 +575,18 @@ function avvisiRotazione(aiuolaId, ortaggioId, dataISO, escludiId, celle) {
     if (i.aiuolaId === aiuolaId && celle?.length && i.celle?.length && !celleSuAiuola(i).some((c) => celle.includes(c))) continue;
     const d = daISO(i.data);
     const anni = data.getFullYear() - d.getFullYear();
-    if (anni >= 1 && anni < ANNI_ROTAZIONE) {
-      avvisi.push(formaVasiCaselle(aiuola(aiuolaId))
-        ? `Nel ${d.getFullYear()} in questi vasi c'era ${altro.nome.toLowerCase()} (${FAMIGLIE[o.fam].toLowerCase()}): rinnova la terra (almeno metà, con compost e concime) oppure scambia con vasi di un'altra famiglia.`
-        : `Nel ${d.getFullYear()} qui c'era ${altro.nome.toLowerCase()} (${FAMIGLIE[o.fam].toLowerCase()}): meglio aspettare ${ANNI_ROTAZIONE} anni prima di rimettere la stessa famiglia.`);
+    if (anni >= 1 && anni <= ANNI_ROTAZIONE && i.esito === "fallito") {
+      avvisi.push({ livello: "no", stanchezza: true, testo: `Nel ${d.getFullYear()} qui la coltura di ${altro.nome.toLowerCase()} (${FAMIGLIE[o.fam].toLowerCase()}) non è venuta bene: è il segno della stanchezza del terreno, che torna con la stessa famiglia. Cambia aiuola: più concime non serve, anzi fa piante tenere che si ammalano prima.` });
+    } else if (anni >= 1 && anni < ANNI_ROTAZIONE) {
+      avvisi.push(vasi
+        ? { livello: "forse", testo: `Nel ${d.getFullYear()} in questi vasi c'era ${altro.nome.toLowerCase()} (${FAMIGLIE[o.fam].toLowerCase()}): rinnova la terra (almeno metà, con compost e concime) oppure scambia con vasi di un'altra famiglia.` }
+        : { livello: anni === 1 ? "no" : "forse", testo: `Nel ${d.getFullYear()} qui c'era ${altro.nome.toLowerCase()} (${FAMIGLIE[o.fam].toLowerCase()}): meglio aspettare ${ANNI_ROTAZIONE} anni prima di rimettere la stessa famiglia.` });
     }
   }
-  return [...new Set(avvisi)];
+  return avvisi;
 }
+// Se non si può cambiare posto (es. le patate sempre nello stesso terreno).
+const RIMEDI_STANCHEZZA = "Se proprio non puoi cambiare posto: dopo la raccolta semina la <b>senape da sovescio</b> e interrala in fioritura (pulisce il terreno da nematodi e ferretti); usa <b>compost maturo</b> invece del letame fresco; scegli piantine o tuberi <b>certificati</b> e varietà resistenti; rinnova i primi 20–30 cm di terra; oppure coltiva in <b>sacchi o mastelli</b> con terra nuova.";
 
 // -----------------------------------------------------------------------------
 // Scacchiera dell'aiuola: righe a, b, c… dal fondo verso di te, colonne 1, 2, 3…
@@ -900,8 +911,9 @@ function avvisiVicini(aiuolaId, ortaggioId, escludiId, celle) {
   };
 }
 
-function htmlAvvisi(aiuolaId, ortaggioId, dataISO, escludiId, celle, protezione) {
+function htmlAvvisi(aiuolaId, ortaggioId, dataISO, escludiId, celle, protezione, opzioni) {
   if (!aiuolaId || !ortaggioId || !dataISO) return "";
+  if (opzioni?.completo && PER_ID[ortaggioId]) return htmlVerifica(aiuolaId, ortaggioId, dataISO, escludiId, celle, protezione, opzioni);
   const o = PER_ID[ortaggioId];
   let h = "";
   if (aiuola(aiuolaId)?.fissa === ortaggioId) h += `<div class="bene">${consiglioFissa(aiuola(aiuolaId))}</div>`;
@@ -918,6 +930,148 @@ function htmlAvvisi(aiuolaId, ortaggioId, dataISO, escludiId, celle, protezione)
   const dentro = fasiOk.some((f) => finestreTra(o, f, piuGiorni(d, -margine), piuGiorni(d, margine)).length);
   if (!dentro && fasiOk.some((f) => (o[f] || []).length)) {
     h += `<div class="avviso">📅 Questa data è fuori dal periodo consigliato per ${esc(o.nome.toLowerCase())}${margine ? `, anche contando ${Math.round(margine / 7)} settimane di vantaggio${testoVantaggio(aiuolaId, protezione, d.getFullYear()).replace(" (contando il vantaggio", "").replace(")", "")}` : ""} (guarda il calendario).</div>`;
+  }
+  return h;
+}
+
+// -----------------------------------------------------------------------------
+// Verifica di una coltura nel modulo (dal 1.06): un giudizio unico (✅ / ⚠️ / ⛔)
+// con i motivi, le date previste, il concime secondo la stagione, l'acqua, la
+// coltura in verticale e cosa mettere dopo nella stessa aiuola.
+// -----------------------------------------------------------------------------
+const nomeBreve = (o) => o.nome.split(" (")[0].toLowerCase();
+function fuoriPeriodo(aiuolaId, o, dataISO, protezione) {
+  const d = daISO(dataISO);
+  const fasiOk = aiuola(aiuolaId)?.semenzaio ? ["sem"] : ["dir", "tra"];
+  const margine = anticipo(aiuolaId, protezione, d.getFullYear());
+  if (!fasiOk.some((f) => (o[f] || []).length)) return "";
+  if (fasiOk.some((f) => finestreTra(o, f, piuGiorni(d, -margine), piuGiorni(d, margine)).length)) return "";
+  const fin = fasiOk.flatMap((f) => finestreAnno(o, f, d.getFullYear()).map((w) => `${fmt(piuGiorni(w.inizio, -margine))}–${fmt(piuGiorni(w.fine, margine))}`));
+  return `📅 Il ${fmtAnno(d)} è fuori dal periodo giusto per ${esc(nomeBreve(o))}${fin.length ? ` qui: <b>${fin.join(", ")}</b>` : ""}${margine ? " (contando il vantaggio della protezione)" : ""}.`;
+}
+// La coltura che finisce per ultima, al massimo 60 giorni prima di questa data, sulla stessa terra.
+function colturaPrima(aiuolaId, dataISO, escludiId, celle) {
+  const d = daISO(dataISO);
+  let meglio = null;
+  for (const i of S.impianti) {
+    if (i.id === escludiId || !stessoTerreno(i.aiuolaId, aiuolaId) || i.data >= dataISO || aiuola(i.aiuolaId)?.semenzaio) continue;
+    if (i.aiuolaId === aiuolaId && celle?.length && i.celle?.length && !celleSuAiuola(i).some((c) => celle.includes(c))) continue;
+    const f = fineImpianto(i);
+    if (f > piuGiorni(d, 7) || giorniTra(f, d) > 60) continue;
+    if (!meglio || f > meglio.fine) meglio = { i, fine: f, o: PER_ID[i.ortaggioId] };
+  }
+  return meglio;
+}
+// Giorni tra concime e semina: d'inverno e a inizio primavera il letame ha bisogno di
+// tempo (3 settimane); d'estate (giugno–settembre), o subito dopo un'altra coltura, i pellettati bastano 3–5 giorni.
+function giorniPrimaConcime(dataISO, dopoUnAltra) {
+  const m = daISO(dataISO).getMonth();
+  return dopoUnAltra || (m >= 5 && m <= 8) ? 4 : 21;
+}
+function htmlConcimeColtura(aiuolaId, o, dataISO, escludiId, celle) {
+  const a = aiuola(aiuolaId);
+  if (!a || a.semenzaio || o.frutta) return "";
+  const d = daISO(dataISO);
+  const fatta = S.eventi.filter((e) => e.tipo === "concimazione" && stessoTerreno(e.aiuolaId, aiuolaId) && e.data <= dataISO && daISO(e.data) >= piuGiorni(d, -GIORNI_CONCIMAZIONE))
+    .sort((x, y) => y.data.localeCompare(x.data))[0];
+  if (fatta) return `<div class="bene piccolo">🟤 Aiuola concimata il ${fmtAnno(daISO(fatta.data))}${fatta.testo ? ` (${esc(fatta.testo)})` : ""}: per ${esc(nomeBreve(o))} basta così.</div>`;
+  const prima = colturaPrima(aiuolaId, dataISO, escludiId, celle);
+  if (o.fam === "leguminose") return `<div class="bene piccolo">🟤 <b>Niente concime</b>: ${esc(nomeBreve(o))} l'azoto se lo fa da sola, e col concime fa foglie e pochi baccelli. Al più una manciata di compost maturo.</div>`;
+  if (prima?.o && prima.o.esig === "alta" && o.esig === "bassa") return `<div class="bene piccolo">🟤 <b>Niente concime</b>: per ${esc(nomeBreve(o))} basta quello rimasto da ${esc(nomeBreve(prima.o))}. Al più una manciata di compost maturo.</div>`;
+  const quota = haGriglia(a) && celle?.length ? Math.min(1, celle.length / celleTotali(a)) : 1;
+  const mq = mqAiuola(a) * quota;
+  const giorni = giorniPrimaConcime(dataISO, Boolean(prima));
+  const k = prima ? 0.5 : 1;
+  const dose = (c, kk = 1) => `${fmtKg(c.dose[o.esig] * kk * (mq || 1))}${mq ? "" : "/m²"}`;
+  const per = `per ${esc(nomeBreve(o))} (${esc(ESIGENZE[o.esig].split(":")[0].toLowerCase())})${mq ? `, ${fmtM(Math.round(mq * 10) / 10)} m²` : ""}`;
+  const misure = mq ? "" : " <span class=\"tenue\">Metti le misure dell'aiuola per avere i kg giusti.</span>";
+  if (giorni < 10) {
+    return `<div class="bene piccolo">🟤 <b>Concime ${prima ? `dopo ${esc(nomeBreve(prima.o))}` : "d'estate"}</b>, ${per}: ${prima ? "togli piante e radici, " : ""}spargi <b>pollina pellettata ${dose(CONCIMI[0], k)}</b> oppure stallatico pellettato ${dose(CONCIMI[1], k)}${prima ? " (metà dose: la terra ha ancora parte del concime di prima)" : ""}, con un po' di compost se ce l'hai. Interra nei primi 10–15 cm e annaffia; pianta dopo <b>3–5 giorni</b> (dal ${fmtAnno(piuGiorni(d, -giorni))} circa). Se trapianti subito, la pollina va mescolata alla terra, mai a contatto con le radici.${misure}</div>`;
+  }
+  const m = d.getMonth();
+  const pollina = m >= 10 || m === 0 ? " (la pollina meglio a fine febbraio–marzo: d'inverno la pioggia porta via il suo azoto)" : "";
+  return `<div class="bene piccolo">🟤 <b>Prepara l'aiuola entro il ${fmtAnno(piuGiorni(d, -giorni))}</b>, 3 settimane prima, ${per}: <b>letame maturo ${dose(CONCIMI[2])}</b>, oppure pollina pellettata ${dose(CONCIMI[0])}${pollina} o stallatico pellettato ${dose(CONCIMI[1])}. Interra con una vangatura leggera.${misure}</div>`;
+}
+function htmlAcqua(o, breve) {
+  const ac = acquaDi(o);
+  if (!ac) return "";
+  return `${breve ? '<div class="bene piccolo">' : "<p>"}💧 <b>${ac.nome}</b> ${ac.ico}: d'estate senza pioggia ${ac.ogni}, ${ac.litri}.${ac.nota ? " " + esc(ac.nota) : ""}${breve ? "" : " Annaffia al mattino presto, al piede e non sulle foglie; meglio poche volte e abbondante che tante volte poco (le radici scendono in profondità). Con la pacciamatura serve meno acqua; dopo una pioggia vera (oltre 10 mm) salta un turno."}${breve ? "</div>" : "</p>"}`;
+}
+function htmlVerticale(o, breve) {
+  return VERTICALE[o.id] ? `${breve ? '<div class="bene piccolo">' : "<p>"}🪜 <b>In verticale, per risparmiare terra:</b> ${esc(VERTICALE[o.id])}${breve ? "</div>" : "</p>"}` : "";
+}
+function htmlDateColtura(aiuolaId, o, dataISO, modo, dataFine) {
+  if (o.frutta) return "";
+  const i = { ortaggioId: o.id, aiuolaId, data: dataISO, modo, dataFine };
+  const parti = [`${MODI[modo] ?? "Messa"} il ${fmtAnno(daISO(dataISO))}`, ...stimeImpianto(i).map((s) => `${s.tipo === "rac" ? "prima raccolta" : "trapianto"} verso il ${fmtAnno(s.data)}`)];
+  if (!aiuola(aiuolaId)?.semenzaio) parti.push(PERENNI.has(o.id) ? "poi resta lì per anni" : `${dataFine ? "fine" : "fine raccolta verso"} il ${fmtAnno(fineImpianto(i))}: da allora il posto è libero`);
+  return `<div class="bene piccolo">🗓️ ${parti.join(" → ")}.</div>`;
+}
+// Cosa mettere dopo nella stessa aiuola, quando questa coltura finisce: dal calendario
+// (semina a terra o trapianto entro 2 mesi), senza rotazione sbagliata né malattie.
+// Prima gli ortaggi che hai già coltivato (quelli della tua cucina).
+function htmlDopoQui(aiuolaId, o, dataISO, escludiId, celle, modo, dataFine) {
+  if (aiuola(aiuolaId)?.semenzaio || PERENNI.has(o.id) || o.frutta) return "";
+  const fine = fineImpianto({ ortaggioId: o.id, aiuolaId, data: dataISO, modo, dataFine });
+  const usati = new Set(S.impianti.map((i) => i.ortaggioId));
+  const { ideali, perche } = dopoDi(o.id);
+  const cand = [];
+  for (const x of ideali) {
+    if (x.frutta) continue;
+    let q = null;
+    for (const f of ["dir", "tra"]) {
+      for (const w of finestreTra(x, f, fine, piuGiorni(fine, 60))) {
+        const da = w.inizio > fine ? w.inizio : fine;
+        if (!q || da < q.da) q = { da, modo: f };
+      }
+    }
+    if (!q || controlliRotazione(aiuolaId, x.id, aISO(q.da), escludiId, celle).some((c) => c.livello === "no")) continue;
+    cand.push({ x, ...q, usato: usati.has(x.id) });
+  }
+  cand.sort((p, r) => (r.usato - p.usato) || (p.da - r.da));
+  const quando = `verso il ${fmtAnno(fine)}`;
+  if (!cand.length) return `<div class="bene piccolo">🔄 <b>Dopo</b>, quando si libera (${quando}), non c'è un ortaggio adatto da mettere subito: semina un <b>sovescio</b> (senape, facelia o favino) o copri la terra con la pacciamatura.</div>`;
+  return `<div class="bene piccolo">🔄 <b>Dopo, nella stessa aiuola</b>, quando si libera (${quando}): ${cand.slice(0, 6).map((c) => `<b>${esc(nomeBreve(c.x))}</b> <span class="tenue">(${c.modo === "tra" ? "trapianto" : "semina"} dal ${fmt(c.da)})</span>`).join(", ")}. ${esc(perche)}</div>`;
+}
+// Altre aiuole della stessa zona dove la coltura sta meglio (niente «sconsigliato»,
+// libere in quel periodo).
+function aiuoleMigliori(aiuolaId, o, dataISO, escludiId) {
+  const a = aiuola(aiuolaId), d = daISO(dataISO);
+  const fine = fineImpianto({ ortaggioId: o.id, aiuolaId, data: dataISO });
+  return aiuoleOrdinate().filter((b) => b.id !== aiuolaId && coltivabile(b) && (b.zona || ZONA_PREDEFINITA) === (a?.zona || ZONA_PREDEFINITA)
+    && !controlliRotazione(b.id, o.id, dataISO, escludiId).length
+    && !S.impianti.some((i) => i.id !== escludiId && stessoTerreno(i.aiuolaId, b.id) && !aiuola(i.aiuolaId)?.semenzaio && daISO(i.data) <= fine && fineImpianto(i) >= d))
+    .slice(0, 4);
+}
+function htmlVerifica(aiuolaId, ortaggioId, dataISO, escludiId, celle, protezione, opz) {
+  const o = PER_ID[ortaggioId], a = aiuola(aiuolaId);
+  const modo = opz.modo || modoPredefinito(ortaggioId, aiuolaId);
+  const motivi = controlliRotazione(aiuolaId, ortaggioId, dataISO, escludiId, celle).map((c) => ({ ...c, testo: (c.testo.startsWith("🦠") ? "" : "🔄 ") + esc(c.testo) }));
+  const v = avvisiVicini(aiuolaId, ortaggioId, escludiId, celle);
+  if (v.cattivi.length) motivi.push({ livello: "forse", testo: `⚠️ ${esc(o.nome)} non sta bene vicino a: ${v.cattivi.map((x) => esc(nomeBreve(PER_ID[x]))).join(", ")}. Mettili lontani o in un'altra aiuola.` });
+  const fuori = fuoriPeriodo(aiuolaId, o, dataISO, protezione);
+  if (fuori) motivi.push({ livello: "forse", testo: fuori });
+  const no = motivi.some((m) => m.livello === "no");
+  let h = "";
+  if (a?.fissa === ortaggioId) h += `<div class="bene">${consiglioFissa(a)}</div>`;
+  if (!a?.semenzaio) {
+    if (no) {
+      const altre = aiuoleMigliori(aiuolaId, o, dataISO, escludiId);
+      const stanco = motivi.some((m) => m.stanchezza || m.livello === "no");
+      h += `<div class="pericolo verdetto">⛔ <b>Sconsigliato qui</b><ul>${motivi.map((m) => `<li>${m.testo}</li>`).join("")}</ul>`
+        + (altre.length ? `Meglio in: <b>${altre.map((b) => esc(nomeAiuola(b))).join(", ")}</b> (stessa zona, libere e senza problemi di rotazione).` : "")
+        + (stanco ? `<p class="piccolo">${RIMEDI_STANCHEZZA}</p>` : "") + "</div>";
+    } else if (motivi.length) {
+      h += `<div class="avviso verdetto">⚠️ <b>Attenzione</b><ul>${motivi.map((m) => `<li>${m.testo}</li>`).join("")}</ul></div>`;
+    } else if (a?.fissa !== ortaggioId) {
+      h += `<div class="bene verdetto">✅ <b>Va bene qui</b>: rotazione, malattie, vicini e date sono a posto.</div>`;
+    }
+  } else if (fuori) h += `<div class="avviso">${fuori}</div>`;
+  if (v.buoni.length) h += `<div class="bene piccolo">🤝 Buoni vicini: ${v.buoni.map((x) => esc(nomeBreve(PER_ID[x]))).join(", ")}.</div>`;
+  h += htmlDateColtura(aiuolaId, o, dataISO, modo, opz.dataFine);
+  if (!a?.semenzaio) {
+    h += htmlConcimeColtura(aiuolaId, o, dataISO, escludiId, celle) + htmlAcqua(o, true) + htmlVerticale(o, true)
+      + htmlDopoQui(aiuolaId, o, dataISO, escludiId, celle, modo, opz.dataFine);
   }
   return h;
 }
@@ -1576,7 +1730,7 @@ function moduloImpianto({ aiuolaId, ortaggioId, impianto, celle, griglia } = {})
         + (fineSbagliata ? `<div class="avviso">La data di fine viene prima della semina o del trapianto.</div>` : "")
         + (parteFuori ? `<div class="avviso">✂️ Il ${fmtAnno(daISO(v2.data))} questa parte non c'è (${esc(testoPeriodoParte(ap))}): scegli l'aiuola intera o una parte di quell'anno.</div>` : "")
         + (fineFutura ? `<div class="bene piccolo">📅 La data di fine è nel futuro: la coltura resta <b>in corso</b> fino al ${fmtAnno(daISO(v.dataFine))}, poi l'app ti ricorda di chiuderla.</div>` : "")
-        + avvisoCelle + proposta + htmlAvvisi(v2.aiuolaId, v2.ortaggioId, v2.data, i?.id, celleScelte, protezione)
+        + avvisoCelle + proposta + htmlAvvisi(v2.aiuolaId, v2.ortaggioId, v2.data, i?.id, celleScelte, protezione, v.finito ? null : { completo: true, modo: modoOra, dataFine: v.dataFine })
         + (CONSIGLI_PROTEZIONE[protezione] ? `<div class="bene piccolo">${CONSIGLI_PROTEZIONE[protezione]}</div>` : "")
         + (v2.ortaggioId && !v.finito && !aiuola(v2.aiuolaId)?.semenzaio && testoIntercalari(v2.ortaggioId, v2.data) ? `<div class="bene piccolo">${testoIntercalari(v2.ortaggioId, v2.data)}</div>` : "");
     },
@@ -1714,7 +1868,7 @@ function moduloTrapianto(i) {
         ? `<div class="bene">🪴 Nel semenzaio ne restano <b>${rimaste - n}</b>: le trapianti dopo con un altro «Trapianta».</div>`
         : rimaste != null && n > rimaste ? `<div class="avviso">Nel semenzaio ce ne sono solo ${rimaste}.</div>` : "";
       return aggiornaNuovaAiuola(v, form) + avvisoCelle + resto
-        + htmlAvvisi(v.aiuolaId, i.ortaggioId, v.data, null, form.elements.celle.value.split(",").filter(Boolean), v.protezione)
+        + htmlAvvisi(v.aiuolaId, i.ortaggioId, v.data, null, form.elements.celle.value.split(",").filter(Boolean), v.protezione, { completo: true, modo: "tra" })
         + (CONSIGLI_PROTEZIONE[v.protezione] ? `<div class="bene piccolo">${CONSIGLI_PROTEZIONE[v.protezione]}</div>` : "")
         + (testoIntercalari(i.ortaggioId, v.data) ? `<div class="bene piccolo">${testoIntercalari(i.ortaggioId, v.data)}</div>` : "");
     },
@@ -1848,7 +2002,7 @@ function consiglioAiuolaVuota(a) {
     let quando;
     if (mese >= 10 || mese === 0) quando = "Adesso è il momento di <b>letame maturo o stallatico</b>, che si decompongono durante l'inverno. La pollina tienila per fine febbraio–marzo, 2–3 settimane prima di seminare: d'inverno la pioggia porterebbe via il suo azoto.";
     else if (mese <= 3) quando = "Spargi il concime <b>2–3 settimane prima</b> di seminare o trapiantare e interralo con una zappatura leggera (10–15 cm).";
-    else if (mese <= 8) quando = "Tra una coltura e l'altra basta <b>metà dose</b>, se in primavera l'aiuola era già stata concimata. Aspetta una settimana prima di piantare.";
+    else if (mese <= 8) quando = "Tra una coltura e l'altra usa i <b>pellettati</b> (pollina o stallatico), a <b>metà dose</b> se in primavera l'aiuola era già stata concimata: interrali, annaffia e pianta dopo 3–5 giorni. Se dopo un ortaggio esigente metti un'insalata o un fagiolino, non serve concime.";
     else quando = "In autunno <b>letame maturo o stallatico</b>; se non semini nulla, copri la terra con pacciamatura o un sovescio.";
     passi.push(quando);
     const righe = CONCIMI.map((c) => `<tr><td>${c.nome}</td><td class="num">${fmtKg(c.dose[esig])}/m²</td>${mq ? `<td class="num"><b>${fmtKg(c.dose[esig] * mq)}</b></td>` : ""}</tr>`).join("");
@@ -1956,6 +2110,7 @@ function schedaOrtaggio(id) {
       <tr><th>Distanze</th><td>${esc(o.dist)}</td></tr>
     </table>
     <p>${esc(o.note)}</p>
+    ${htmlAcqua(o)}${htmlVerticale(o)}
     ${CUCINA[id] ? `<p><b>🍳 In cucina:</b> ${esc(CUCINA[id].cucina)}</p>` : ""}
     ${CUCINA[id]?.sosia ? `<p class="pericolo sosia"><b>☠️ Non confonderla con:</b> ${esc(CUCINA[id].sosia)}</p>` : ""}
     ${amici.length ? `<p><b>Buoni vicini:</b> ${esc(amici.join(", "))}</p>` : ""}
@@ -3245,10 +3400,13 @@ function lavoriAnno(anno) {
       if (g && giorniTra(daISO(g[0].data), daISO(i.data)) <= 30) g.push(i); else gruppi.push([i]);
     }
     for (const g of gruppi) {
-      const inizio = daISO(g[0].data), d = piuGiorni(inizio, -18);
+      const prima0 = S.impianti.filter((x) => x.aiuolaId === id && x.data < g[0].data && !g.includes(x)).sort((x, y) => y.data.localeCompare(x.data))[0];
+      const inizio = daISO(g[0].data);
+      const dopoUnAltra = Boolean(prima0) && giorniTra(fineImpianto(prima0), inizio) <= 60;
+      const d = piuGiorni(inizio, -giorniPrimaConcime(g[0].data, dopoUnAltra));
       const esig = g.map((i) => PER_ID[i.ortaggioId].esig || "media").sort((x, y) => ORDINE_ESIG[y] - ORDINE_ESIG[x])[0];
       const mq = Math.min(mqAiuola(a), g.reduce((t, i) => t + frazione(i, a) * mqAiuola(a), 0));
-      const estate = inizio.getMonth() >= 5 && inizio.getMonth() <= 8;
+      const estate = dopoUnAltra || (inizio.getMonth() >= 5 && inizio.getMonth() <= 8);
       const k = estate ? 0.5 : 1;
       const prima = S.impianti.filter((x) => x.aiuolaId === id && x.data < g[0].data && !g.includes(x)).sort((x, y) => y.data.localeCompare(x.data))[0];
       const pac = prima?.pacciamatura ?? a.pacciamatura;
@@ -3257,7 +3415,7 @@ function lavoriAnno(anno) {
       const dose = (c) => fmtKg(c.dose[esig] * k * (mq || 1));
       voci.push({ data: fatta ? daISO(fatta.data) : d, ico: "🟤", titolo: `Prepara e concima l'aiuola per ${esc(nomi)}`, dove: id,
         testo: fatta ? `Concimata il ${fmt(daISO(fatta.data))}${fatta.testo ? ` (${esc(fatta.testo)})` : ""}.`
-          : `${pac === "telo" ? "Arrotola il telo, " : pac === "organica" ? "Sposta ai lati paglia e foglie, " : ""}spargi <b>pollina pellettata (Fruttorto) ${dose(CONCIMI[0])}</b>${mq ? ` per ${fmtM(mq)} m²` : "/m²"}${estate ? " (metà dose: è una coltura dopo un'altra)" : ""}, oppure stallatico pellettato ${dose(CONCIMI[1])}, e interrala con una zappatura leggera; poi ${pac === "telo" ? "rimetti il telo e " : ""}pianta dopo 2–3 settimane.`,
+          : `${pac === "telo" ? "Arrotola il telo, " : pac === "organica" ? "Sposta ai lati paglia e foglie, " : ""}spargi <b>pollina pellettata (Fruttorto) ${dose(CONCIMI[0])}</b>${mq ? ` per ${fmtM(mq)} m²` : "/m²"}${estate ? " (metà dose: è una coltura dopo un'altra)" : ""}, oppure stallatico pellettato ${dose(CONCIMI[1])}, e interrala con una zappatura leggera; poi ${pac === "telo" ? "rimetti il telo e " : ""}${estate ? "annaffia e pianta dopo 3–5 giorni" : "pianta dopo 2–3 settimane"}.`,
         stato: fatta ? "fatto" : d <= ora && inizio > ora ? "dafare" : d <= ora ? "previsto" : "programma", concima: fatta || inizio <= ora ? "" : id });
     }
   }

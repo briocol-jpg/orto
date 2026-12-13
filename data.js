@@ -501,6 +501,95 @@ const INTERCALARI = {
   carciofo: { giorni: 120, dove: "tra le piante, nei primi mesi", tra: ["lattuga", "lattughino", "fava"] },
 };
 
+// Annaffiature (dal 1.06). Quanto e ogni quanto, d'estate senza pioggia e in terra
+// media: con la pacciamatura o la terra argillosa si allunga, con terra sabbiosa,
+// vento o vasi si accorcia. Dopo una pioggia vera (oltre 10 mm) si salta.
+const LIVELLI_ACQUA = {
+  molta: { ico: "💧💧💧", nome: "Molta acqua", ogni: "ogni 1–2 giorni", litri: "10–15 litri al m²" },
+  regolare: { ico: "💧💧", nome: "Acqua regolare", ogni: "ogni 2–3 giorni", litri: "8–10 litri al m²" },
+  poca: { ico: "💧", nome: "Poca acqua", ogni: "ogni 5–7 giorni, solo se la terra è asciutta a un dito di profondità", litri: "circa 5 litri al m²" },
+};
+const ACQUA = {
+  pomodoro: ["regolare", "Sempre con la stessa regolarità: gli sbalzi (secco, poi tanta acqua) fanno il marciume nero in fondo al frutto e spaccano i pomodori. Quando cambiano colore dai un po' meno acqua: più sapore."],
+  peperone: ["regolare", "In fioritura non lasciare mai seccare la terra, se no perde i fiori. Niente ristagni."],
+  peperoncino: ["regolare", "Un po' meno del peperone: un poco di sete rende i frutti più piccanti."],
+  melanzana: ["molta", "Col caldo vuole la terra sempre un po' umida."],
+  patata: ["regolare", "Poca fino alla fioritura, regolare quando si formano i tuberi. Smetti quando le foglie ingialliscono."],
+  batata: ["regolare", "Regolare d'estate, poca nell'ultimo mese prima di raccogliere."],
+  zucchino: ["molta", "Abbondante al piede, mai sulle foglie (fa venire l'oidio). Col gran caldo anche ogni giorno."],
+  zucca: ["molta", "Abbondante finché i frutti ingrossano, poi meno."],
+  cetriolo: ["molta", "Il più assetato: terra sempre umida, se no i cetrioli diventano amari e storti."],
+  melone: ["regolare", "Abbondante fino a quando i meloni ingrossano, poi poca: saranno più dolci."],
+  fagiolo: ["regolare", "Poca all'inizio; regolare in fioritura e quando si formano i baccelli."],
+  fagiolino: ["regolare", "Poca all'inizio; regolare in fioritura e quando si formano i baccelli."],
+  fagiolospagna: ["regolare", "Regolare: col secco perde i fiori."],
+  pisello: ["regolare", "Di solito basta la pioggia di primavera; in fioritura non far seccare la terra."],
+  fava: ["poca", "Di solito basta la pioggia; dai acqua solo in fioritura se è secco."],
+  cece: ["poca", "Quasi mai: teme i ristagni."],
+  lenticchia: ["poca", "Quasi mai: teme i ristagni."],
+  lattuga: ["regolare", "Poca ma spesso, al mattino: con la terra secca va a seme e diventa amara."],
+  lattughino: ["regolare", "Poca ma spesso, al mattino: con la terra secca va a seme e diventa amara."],
+  radicchio: ["regolare", "Regolare d'estate, poi di solito basta la pioggia."],
+  indivia: ["regolare", "Regolare: col secco diventa amara."],
+  cicoria: ["regolare", "Regolare d'estate, poi di solito basta la pioggia."],
+  spinacio: ["molta", "Terra sempre fresca, se no va subito a seme."],
+  bietola: ["regolare", "Regolare; dopo ogni taglio un'annaffiatura la fa ripartire."],
+  barbabietola: ["regolare", "Regolare: gli sbalzi spaccano le radici."],
+  rucola: ["regolare", "Poca ma spesso: con la terra secca diventa piccante e va a seme."],
+  carota: ["regolare", "Moderata e regolare. Dopo un periodo secco dai poca acqua per volta, se no le carote si spaccano."],
+  prezzemolo: ["regolare", "Regolare, soprattutto finché nasce (è lento)."],
+  finocchio: ["molta", "Terra sempre umida, se no il grumolo resta piccolo e diventa fibroso."],
+  sedano: ["molta", "Terra sempre umida: col secco diventa filoso."],
+  sedanorapa: ["molta", "Terra sempre umida, soprattutto d'estate."],
+  cipolla: ["poca", "Regolare in primavera mentre cresce; smetti 2–3 settimane prima della raccolta."],
+  aglio: ["poca", "Solo se la primavera è secca; smetti un mese prima della raccolta."],
+  scalogno: ["poca", "Solo se la primavera è secca; smetti un mese prima della raccolta."],
+  porro: ["regolare", "Regolare d'estate; d'autunno basta la pioggia."],
+  verza: ["regolare", "Regolare, soprattutto nelle settimane dopo il trapianto estivo."],
+  cavolfiore: ["molta", "Non farlo mai seccare: con la terra secca la testa resta piccola."],
+  cavolobruxelles: ["regolare", "Regolare d'estate, poi basta la pioggia."],
+  cavolorapa: ["regolare", "Regolare, se no diventa legnoso."],
+  cavolonero: ["regolare", "Regolare d'estate, poi basta la pioggia."],
+  rapa: ["regolare", "Regolare: col secco diventa piccante e legnosa."],
+  ravanello: ["regolare", "Poca ma spesso: con la terra secca diventa piccante e vuoto."],
+  basilico: ["regolare", "Al mattino, al piede, senza bagnare le foglie."],
+  mais: ["regolare", "Abbondante quando esce il pennacchio e si formano le pannocchie."],
+  popcorn: ["regolare", "Abbondante quando esce il pennacchio e si formano le pannocchie."],
+  fragola: ["regolare", "Al piede, mai sui frutti; di più quando fa le fragole."],
+  valerianella: ["poca", "Di solito basta la pioggia d'autunno."],
+  asparago: ["poca", "Solo nei primi due anni e nelle estati molto secche."],
+  carciofo: ["regolare", "D'estate poca (la pianta riposa); regolare da fine agosto, quando riparte."],
+  cappero: ["poca", "Quasi mai, solo il primo anno."],
+  zenzero: ["regolare", "Spesso ma senza ristagni."],
+  topinambur: ["poca", "Di solito basta la pioggia."],
+  menta: ["molta", "Ama la terra umida."],
+  melissa: ["regolare", "Regolare d'estate."],
+  erbacipollina: ["regolare", "Regolare d'estate."],
+  aneto: ["regolare", "Regolare: col secco va a seme."],
+  coriandolo: ["regolare", "Regolare: col secco va a seme."],
+  canapa: ["poca", "Solo all'inizio, poi fa da sola."],
+};
+for (const id of ["rosmarino", "salvia", "timo", "origano", "maggiorana", "dragoncello", "alloro", "lavanda", "rafano"]) {
+  ACQUA[id] = ["poca", "Teme i ristagni più della siccità."];
+}
+function acquaDi(o) {
+  if (!o || o.frutta || o.fam === "rutacee") return null;
+  const [livello, nota] = ACQUA[o.id] || [["cucurbitacee"].includes(o.fam) ? "molta" : ["labiate", "liliacee"].includes(o.fam) ? "poca" : "regolare", ""];
+  return { ...LIVELLI_ACQUA[livello], livello, nota };
+}
+// Colture in verticale: occupano meno terra.
+const VERTICALE = {
+  cetriolo: "Su una rete alta 1,5–2 m: occupa una striscia di 50 cm invece di un metro quadro, e i cetrioli vengono puliti e dritti.",
+  zucchino: "Le varietà rampicanti (per esempio il «Tromboncino») vanno su rete o su un arco. Le zucchine normali si legano a un palo robusto, togliendo le foglie basse: occupano metà spazio.",
+  zucca: "Le zucche piccole (Butternut, Hokkaido) vanno su rete o su un arco robusto, con ogni zucca sostenuta da una retina.",
+  melone: "I meloni piccoli vanno su rete, con ogni melone in una retina (va bene anche una calza).",
+  fagiolo: "Scegli varietà rampicanti, su canne a piramide: nello stesso spazio danno più raccolto e più a lungo.",
+  fagiolino: "Scegli varietà rampicanti, su canne a piramide: nello stesso spazio danno più raccolto e più a lungo.",
+  fagiolospagna: "Su canne alte o su una rete: fa anche ombra d'estate alle insalate dietro.",
+  pisello: "Scegli varietà rampicanti, su una rete alta 1,5 m.",
+  pomodoro: "Allevalo a un solo fusto su un tutore alto, togliendo i getti laterali (femminelle): bastano 40–50 cm tra le piante.",
+};
+
 // Il lattughino ha gli stessi vicini della lattuga.
 for (const L of [AMICI, NEMICI]) L.push(...L.filter((p) => p.includes("lattuga")).map((p) => p.map((x) => (x === "lattuga" ? "lattughino" : x))));
 

@@ -47,7 +47,10 @@ const GUIDA = [
     "Piantine comprate al vivaio? Nel 🪴 Semenzaio tocca <b>🛒 Piantine comprate</b>: vasetti, piantine per vasetto, prezzo, marca, negozio. Poi <b>Trapianta</b>. Nel 📓 Diario vedi quante ne hai comprate e quanto hai speso.",
     "Ne trapianti solo una parte? In «Quante piantine trapianti» scrivi il numero: le altre restano nel semenzaio, e le trapianti dopo, anche in un'altra aiuola.",
     "Pomodori, cavoli, zucchine e gli altri ortaggi a file larghe lasciano spazio libero per un mese o due: l'app ti propone 🌱 <b>Sfrutta lo spazio</b> con colture veloci (lattughino, ravanelli, rucola, basilico…) da mettere tra le file. Nella pagina dell'aiuola tocca <b>＋</b> accanto a quella che vuoi.",
-    "⚠️ in rosso = vicini che non vanno d'accordo. 🔄 = la stessa famiglia c'era da poco. 🤝 = buoni vicini.",
+    "Quando scegli ortaggio, aiuola e data, l'app ti dà il suo <b>giudizio</b>: ✅ <b>Va bene qui</b>, ⚠️ <b>Attenzione</b> o ⛔ <b>Sconsigliato qui</b>, con i motivi: la stessa famiglia c'era da poco (🔄), una malattia del terreno (🦠), vicini che non vanno d'accordo, una data fuori dal periodo giusto. Se è sconsigliato ti dice in quali aiuole della stessa zona starebbe meglio.",
+    "Sotto il giudizio trovi: 🗓️ le date previste (trapianto, prima raccolta, fine), 🟤 <b>come concimare</b> l'aiuola e quanti kg (d'inverno letame 3 settimane prima; d'estate, tra una coltura e l'altra, pollina o stallatico pellettati e si pianta dopo 3–5 giorni; niente concime per fagioli e piselli o per un'insalata dopo un ortaggio esigente), 💧 <b>quanta acqua</b> e ogni quanto, 🪜 come coltivarlo <b>in verticale</b> per risparmiare terra, e 🔄 <b>cosa mettere dopo</b> nella stessa aiuola, prima gli ortaggi che coltivi già.",
+    "Una coltura è andata male (piante belle all'inizio, poi brutte e poco raccolto)? Quando la chiudi, in <b>Com'è andata</b> scegli <b>«Non è venuta / malattia»</b>: per 3 anni, se rimetti la stessa famiglia in quell'aiuola, l'app ti avvisa che è la <b>stanchezza del terreno</b> e ti dà i rimedi se non puoi cambiare posto.",
+    "🤝 = buoni vicini.",
   ] },
   { ico: "🧺", titolo: "Raccogliere e scrivere nel diario", righe: [
     "Tocca <b>🧺 Raccolto</b> e scrivi quanti kg: a fine anno vedi cosa ha reso di più.",

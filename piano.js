@@ -31,7 +31,7 @@ for (const o of ORTAGGI) if (o.frutta) PERENNI.add(o.id); // alberi e piccoli fr
 const RACCOLTA_LUNGA = new Set(["fagiolino", "fagiolo", "bietola", "porro", "prezzemolo", "basilico", "cavolonero",
   "sedano", "peperoncino", "radicchio", "cicoria", "cavolobruxelles", "fagiolospagna"]);
 const GIORNI_RACCOLTA = 30; // gli altri: un mese di raccolta
-const RIPOSO_CONCIME = 21; // concimare 3 settimane prima di piantare
+// Concime: 3 settimane prima d'inverno e a inizio primavera, 3–5 giorni d'estate (giorniPrimaConcime in app.js).
 
 // Da settembre si prepara l'anno dopo.
 function annoPiano() {
@@ -896,7 +896,7 @@ function accettaPiano() {
     const presto = voci.filter((v) => giorniTra(primo, daISO(v.inizio)) <= 60);
     const piu = presto.sort((p, q) => ordineEsig[PER_ID[q.ortaggioId].esig] - ordineEsig[PER_ID[p.ortaggioId].esig])[0];
     const esig = PER_ID[piu.ortaggioId].esig;
-    let data = piuGiorni(primo, -RIPOSO_CONCIME);
+    let data = piuGiorni(primo, -giorniPrimaConcime(aISO(primo), false));
     if (data < oggi()) data = oggi();
     const mq = areaAiuola(a);
     const dosi = CONCIMI.filter((c) => c.id !== "letame").map((c) => `${c.nome.split(" (")[0].toLowerCase()} ${fmtKg(c.dose[esig] * mq)}`).join(" oppure ");

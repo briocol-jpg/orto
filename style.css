@@ -519,3 +519,8 @@ dialog.foto-grande::backdrop { background: transparent; }
 .foto-grande img { max-width: 100%; max-height: 82vh; object-fit: contain; border-radius: 6px; }
 .foto-grande p { color: #eee; font-size: 0.8rem; text-align: center; margin: 8px 0 0; }
 .foto-grande a { color: #bfe0ff; }
+/* Giudizio sulla coltura nel modulo (dal 1.06) */
+.verdetto { font-size: 1.02em; }
+.verdetto ul { margin: 4px 0 4px 18px; padding: 0; }
+.verdetto li { margin: 2px 0; }
+.verdetto p { margin: 6px 0 0; }
