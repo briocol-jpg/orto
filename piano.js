@@ -234,7 +234,7 @@ function storiaAiuole(anno) {
     }
     // Terra cambiata dopo questa coltura: per la rotazione non conta più.
     const vecchia = i.data < terraCambiata(a.id, `${anno}-12-31`);
-    (st[a.id] ??= []).push({ vecchia, distanza: anno - y, anno: y, fam: o.fam, ortaggioId: o.id, esig: o.esig, fr: frazione(i, a), celle: i.celle?.length ? new Set(celleSuAiuola(i, a)) : null });
+    (st[a.id] ??= []).push({ vecchia, distanza: anno - y, anno: y, fam: o.fam, ortaggioId: o.id, esig: o.esig, fr: frazione(i, a), celle: i.celle?.length ? new Set(celleSuAiuola(i, a)) : null, male: comeEAndata(i) });
   }
   return st;
 }
@@ -359,6 +359,13 @@ function punteggio(v, a, presenti, ctx, conMotivi) {
       const h = stessa.sort((x, y) => x.distanza - y.distanza)[0];
       dice("avviso", `🔄 Nel ${h.anno} qui c'era ${PER_ID[h.ortaggioId].nome.toLowerCase()}, della stessa famiglia (${FAMIGLIE[o.fam].toLowerCase()}): meglio aspettare ${ANNI_ROTAZIONE} anni.`);
     }
+  }
+  // Stanchezza del terreno: la stessa famiglia qui è venuta male (😟 o «non è venuta»).
+  const male = stessa.filter((h) => h.male);
+  if (male.length) {
+    const anniMale = [...new Set(male.map((h) => h.anno))].sort();
+    p -= anniMale.length >= 2 || male.some((h) => h.male === "fallito") ? 60 : 30;
+    dice(anniMale.length >= 2 ? "pericolo" : "avviso", `😟 Qui la coltura di ${esc(nomeBreve(PER_ID[male[0].ortaggioId]))} è venuta male nel ${anniMale.join(" e nel ")}: stanchezza del terreno per ${esc(FAMIGLIE[o.fam].toLowerCase())}. ${anniMale.length >= 2 ? "Meglio un'altra aiuola." : ""}`);
   }
   // Successione: cosa c'era l'anno scorso (parte dell'aiuola)
   const scorso = storia.filter((h) => h.distanza === 1);
@@ -825,7 +832,7 @@ function barreAnno(voci, anno) {
   const barre = dentro.map((x) => {
     const o = PER_ID[x.id];
     return `<span class="la-barra ${x.tipo}" style="left:${(100 * x.a / tot).toFixed(1)}%;width:${(100 * Math.max(1, x.b - x.a) / tot).toFixed(1)}%;top:${x.c * 20}px"
-      title="${esc(o.nome)} · ${fmt(x.s)} → ${x.e.getFullYear() > 9000 ? "sempre" : fmt(x.e)}${x.tipo.includes("fallita") ? " · non è venuta" : ""}">${icona(o)} ${esc(nomeBreve(o))}</span>`;
+      title="${esc(o.nome)} · ${fmt(x.s)} → ${x.e.getFullYear() > 9000 ? "sempre" : fmt(x.e)}${x.tipo.includes("fallita") ? " · è venuta male" : ""}">${icona(o)} ${esc(nomeBreve(o))}</span>`;
   }).join("");
   return `<div class="la-barre" style="height:${Math.max(1, corsie.length) * 20}px">${barre || `<span class="la-vuota">niente</span>`}</div>`;
 }
@@ -833,7 +840,7 @@ function barreAnno(voci, anno) {
 function htmlLineaAnni(a, P, ctx, qui) {
   const prima = S.impianti.filter((i) => stessoTerreno(i.aiuolaId, a.id) && PER_ID[i.ortaggioId]).map((i) => {
     const s = daISO(i.data);
-    return { id: i.ortaggioId, s, e: i.finito ? (i.dataFine ? daISO(i.dataFine) : s) : fineImpianto(i), tipo: `vecchia${i.esito === "fallito" ? " fallita" : ""}` };
+    return { id: i.ortaggioId, s, e: i.finito ? (i.dataFine ? daISO(i.dataFine) : s) : fineImpianto(i), tipo: `vecchia${comeEAndata(i) ? " fallita" : ""}` };
   });
   const nuovo = [...(ctx.fisse[a.id] || []).map((x) => ({ id: x.ortaggioId, s: x.s, e: x.e, tipo: "fissa" })),
     ...qui.map(({ v }) => ({ id: v.ortaggioId, s: daISO(v.inizio), e: daISO(v.fine), tipo: "nuova" }))];
@@ -1022,7 +1029,7 @@ function htmlProposte(P) {
   return `<h3>2. La proposta</h3>
     <p class="tenue piccolo">${nPiantine} colture in ${new Set([...assegna.values()].map((x) => x.aiuolaId)).size} aiuole${avvisi ? ` · ${avvisi} ${avvisi === 1 ? "avviso" : "avvisi"} da guardare` : " · nessun avviso"}. Con ✏️ cambi aiuola, date o spazio; con ✕ togli.</p>
     <p class="tenue piccolo">Per ogni aiuola le due righe dei mesi mettono a confronto il ${P.anno - 1} e il ${P.anno}:
-      <span class="la-barra vecchia la-legenda">${P.anno - 1}</span> <span class="la-barra vecchia fallita la-legenda">non è venuta</span>
+      <span class="la-barra vecchia la-legenda">${P.anno - 1}</span> <span class="la-barra vecchia fallita la-legenda">venuta male</span>
       <span class="la-barra nuova la-legenda">proposta</span> <span class="la-barra fissa la-legenda">già in programma o resta</span></p>
     ${fuori.length ? `<div class="pericolo">Non c'è posto per: ${fuori.map((v) => `${nomeOrtaggio(v.ortaggioId)} (${fmtArea(v.area)})`).join(", ")}. Riduci lo spazio di qualche ortaggio o aggiungi un'aiuola, poi ricalcola.</div>` : ""}
     ${carte}

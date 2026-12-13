@@ -40,6 +40,7 @@ const TIPI_EVENTO = {
   lavoro: "🛠️ Lavoro",
   terra: "🪣 Terra cambiata",
   malattia: "🦠 Malattia del terreno",
+  brutte: "😟 Piante brutte / poco raccolto",
   nota: "📝 Nota",
 };
 // Malattie che restano nella terra (annotazione «🦠 Malattia del terreno»):
@@ -575,15 +576,29 @@ function controlliRotazione(aiuolaId, ortaggioId, dataISO, escludiId, celle) {
     if (i.aiuolaId === aiuolaId && celle?.length && i.celle?.length && !celleSuAiuola(i).some((c) => celle.includes(c))) continue;
     const d = daISO(i.data);
     const anni = data.getFullYear() - d.getFullYear();
-    if (anni >= 1 && anni <= ANNI_ROTAZIONE && i.esito === "fallito") {
-      avvisi.push({ livello: "no", stanchezza: true, testo: `Nel ${d.getFullYear()} qui la coltura di ${altro.nome.toLowerCase()} (${FAMIGLIE[o.fam].toLowerCase()}) non è venuta bene: è il segno della stanchezza del terreno, che torna con la stessa famiglia. Cambia aiuola: più concime non serve, anzi fa piante tenere che si ammalano prima.` });
+    const male = comeEAndata(i);
+    if (anni >= 1 && anni <= ANNI_ROTAZIONE && male) {
+      avvisi.push({ livello: male === "fallito" || (anni === 1 && !vasi) ? "no" : "forse", stanchezza: true, anno: d.getFullYear(), testo: `Nel ${d.getFullYear()} qui la coltura di ${altro.nome.toLowerCase()} (${FAMIGLIE[o.fam].toLowerCase()}) ${male === "fallito" ? "non è venuta" : "è venuta male (piante brutte o poco raccolto)"}: è il segno della stanchezza del terreno, che torna con la stessa famiglia. Cambia aiuola: più concime non serve, anzi fa piante tenere che si ammalano prima.` });
     } else if (anni >= 1 && anni < ANNI_ROTAZIONE) {
       avvisi.push(vasi
         ? { livello: "forse", testo: `Nel ${d.getFullYear()} in questi vasi c'era ${altro.nome.toLowerCase()} (${FAMIGLIE[o.fam].toLowerCase()}): rinnova la terra (almeno metà, con compost e concime) oppure scambia con vasi di un'altra famiglia.` }
         : { livello: anni === 1 ? "no" : "forse", testo: `Nel ${d.getFullYear()} qui c'era ${altro.nome.toLowerCase()} (${FAMIGLIE[o.fam].toLowerCase()}): meglio aspettare ${ANNI_ROTAZIONE} anni prima di rimettere la stessa famiglia.` });
     }
   }
+  // Andata male in due anni diversi (come le zucchine due anni di fila): sconsigliato.
+  const anniMale = new Set(avvisi.filter((x) => x.stanchezza).map((x) => x.anno));
+  if (anniMale.size >= 2) {
+    for (const x of avvisi) if (x.stanchezza) x.livello = "no";
+    avvisi.push({ livello: "no", stanchezza: true, testo: `Qui la stessa famiglia è venuta male già ${anniMale.size} volte (${[...anniMale].sort().join(" e ")}): la terra è stanca per queste piante.` });
+  }
   return avvisi;
+}
+// Com'è andata una coltura: "fallito" (non è venuta / malattia), "scarso" (piante
+// brutte o poco raccolto, da «Fine coltura» o dalla nota 😟), null = bene o non si sa.
+function comeEAndata(i) {
+  if (i.esito === "fallito") return "fallito";
+  if (i.esito === "scarso" || S.eventi.some((e) => e.tipo === "brutte" && e.impiantoId === i.id)) return "scarso";
+  return null;
 }
 // Se non si può cambiare posto (es. le patate sempre nello stesso terreno).
 const RIMEDI_STANCHEZZA = "Se proprio non puoi cambiare posto: dopo la raccolta semina la <b>senape da sovescio</b> e interrala in fioritura (pulisce il terreno da nematodi e ferretti); usa <b>compost maturo</b> invece del letame fresco; scegli piantine o tuberi <b>certificati</b> e varietà resistenti; rinnova i primi 20–30 cm di terra; oppure coltiva in <b>sacchi o mastelli</b> con terra nuova.";
@@ -1711,7 +1726,7 @@ function moduloImpianto({ aiuolaId, ortaggioId, impianto, celle, griglia } = {})
       { id: "note", etichetta: "Note", tipo: "textarea", valore: i?.note },
       ...(i ? [{ id: "finito", etichetta: "Coltura finita (non più nell'orto)", tipo: "check", valore: i.finito },
         { id: "dataFine", etichetta: "Data di fine", tipo: "date", valore: i.dataFine || (i.finito ? aISO(oggi()) : "") },
-        { id: "esito", etichetta: "Com'è andata", tipo: "select", opzioni: [["raccolto", "Raccolta finita"], ["fallito", "Non è venuta / malattia"], ["trapiantato", "Trapiantata (semenzaio)"], ["altro", "Altro"]], valore: i.esito || "raccolto", nascosto: !i.finito }] : []),
+        { id: "esito", etichetta: "Com'è andata", tipo: "select", opzioni: [["raccolto", "Raccolta finita"], ["scarso", "Piante brutte / poco raccolto"], ["fallito", "Non è venuta / malattia"], ["trapiantato", "Trapiantata (semenzaio)"], ["altro", "Altro"]], valore: i.esito || "raccolto", nascosto: !i.finito }] : []),
     ],
     elimina: i ? () => eliminaImpianto(i) : null,
     aggiorna: (v, form) => {
@@ -1968,12 +1983,18 @@ function moduloEvento({ tipo = "raccolto", aiuolaId, impiantoId, evento, testo }
         if (PER_ID[ult?.ortaggioId]) form.elements.fam.value = PER_ID[ult.ortaggioId].fam;
       }
       if (mal) return `<div class="bene">🦠 Piante avvizzite o marce per colpa della terra? Per ${anniMalattia({ malattia: v.malattia })} anni l'app ti avvisa se rimetti ${form.elements.fam.value ? FAMIGLIE[form.elements.fam.value].toLowerCase() : "quella famiglia"}${MALATTIE_TERRENO[v.malattia]?.altre ? ` (con la verticillosi anche ${MALATTIE_TERRENO.verticillosi.altre.filter((f) => f !== form.elements.fam.value).map((f) => FAMIGLIE[f].toLowerCase()).join(", ")})` : ""} in quell'aiuola, e il piano dell'anno nuovo la evita.${v.aiuolaId ? "" : "<br><b>Scegli l'aiuola.</b>"}</div>`;
+      if (v.tipo === "brutte") {
+        const c = S.impianti.find((x) => x.id === v.impiantoId), oc = PER_ID[c?.ortaggioId];
+        return `<div class="bene">😟 ${oc ? `Per ${ANNI_ROTAZIONE} anni, se rimetti ${FAMIGLIE[oc.fam].toLowerCase()} in ${esc(nomeAiuolaId(c.aiuolaId))}, l'app ti avvisa della <b>stanchezza del terreno</b> e il piano dell'anno nuovo cerca un'altra aiuola. Se succede due anni, lo sconsiglia.` : "<b>Scegli la coltura</b> che viene male."}</div>
+          <div class="bene piccolo">Cosa puoi fare: ${RIMEDI_STANCHEZZA} Se le foglie hanno macchie o ci sono insetti, prova anche 🩺 <b>Problema?</b> sulla coltura.</div>`;
+      }
       return v.tipo === "terra"
       ? `<div class="bene">🪣 Hai tolto la terra vecchia e messo terra nuova (o presa da un'altra aiuola)? Da questa data l'app tratta l'aiuola come nuova: le colture di prima non contano più per la rotazione.${v.aiuolaId ? "" : "<br><b>Scegli l'aiuola.</b>"}</div>` : "";
     },
     salva: (v) => {
       if (v.impiantoId && !v.aiuolaId) v.aiuolaId = S.impianti.find((x) => x.id === v.impiantoId)?.aiuolaId ?? "";
       if ((v.tipo === "terra" || v.tipo === "malattia") && !aiuola(v.aiuolaId)) { document.querySelector("#m_avvisi").innerHTML = `<div class="pericolo">Per «${TIPI_EVENTO[v.tipo].slice(3)}» scegli l'aiuola.</div>`; return false; }
+      if (v.tipo === "brutte" && !S.impianti.some((x) => x.id === v.impiantoId)) { document.querySelector("#m_avvisi").innerHTML = `<div class="pericolo">Scegli la coltura che viene male.</div>`; return false; }
       if (v.tipo === "malattia" && !v.fam) { document.querySelector("#m_avvisi").innerHTML = `<div class="pericolo">Scegli la famiglia di piante colpita.</div>`; return false; }
       if (v.tipo !== "malattia") { delete v.malattia; delete v.fam; }
       v.kg = v.kg ? Number(v.kg.replace(",", ".")) : null;
@@ -1988,7 +2009,7 @@ function chiudiImpianto(i) {
     titolo: `Fine coltura: ${PER_ID[i.ortaggioId]?.nome ?? ""}`,
     campi: [
       { id: "dataFine", etichetta: "Data di fine", tipo: "date", valore: aISO(oggi()), richiesto: true },
-      { id: "esito", etichetta: "Com'è andata", tipo: "select", opzioni: [["raccolto", "Raccolta finita"], ["fallito", "Non è venuta / malattia"], ["altro", "Altro"]] },
+      { id: "esito", etichetta: "Com'è andata", tipo: "select", opzioni: [["raccolto", "Raccolta finita"], ["scarso", "Piante brutte / poco raccolto"], ["fallito", "Non è venuta / malattia"], ["altro", "Altro"]] },
       { id: "commento", etichetta: "Commento per l'anno prossimo", tipo: "textarea", valore: i.commento },
     ],
     testoSalva: "Chiudi coltura",
@@ -3273,6 +3294,7 @@ function vistaAiuola(a) {
         <button class="piccolo secondario" data-evento-imp="${i.id}">＋ Nota</button>
         <button class="piccolo secondario" data-modifica-imp="${i.id}">✏️ Modifica</button>
         <button class="piccolo secondario" data-diagnosi-imp="${i.id}">🩺 Problema?</button>
+        ${!a.semenzaio && daISO(i.data) <= oggi() && !comeEAndata(i) ? `<button class="piccolo secondario" data-brutte="${i.id}">😟 Viene male</button>` : ""}
         <button class="piccolo secondario" data-fine="${i.id}">Fine coltura</button>
       </div>
     </li>`;
@@ -3283,7 +3305,7 @@ function vistaAiuola(a) {
   const perAnno = {};
   for (const i of storici) (perAnno[i.data.slice(0, 4)] ??= []).push(i);
   const htmlStorici = Object.keys(perAnno).length ? Object.entries(perAnno).sort((x, y) => y[0].localeCompare(x[0])).map(([anno, l]) =>
-    `<p style="margin-bottom:2px"><b>${anno}:</b> ${l.map((i) => `<button type="button" class="voce-storico" data-modifica-imp="${i.id}" title="Tocca per modificare o eliminare">${nomeOrtaggio(i.ortaggioId)}${i.aiuolaId !== a.id ? ` <span class="tenue">(parte ${esc(aiuola(i.aiuolaId)?.parte || "")})</span>` : ""}${i.esito === "fallito" ? " ✗" : ""}</button> <button type="button" class="chip piccolo" data-storico="${i.id}" title="Cosa mettere dopo e vicini">🔄 dopo e vicini</button>${i.commento ? ` <span class="tenue">(${esc(i.commento)})</span>` : ""}`).join(", ")}</p>${htmlComEra(a, l)}`).join("") + `<p class="tenue piccolo">Tocca un ortaggio per modificarlo o eliminarlo; tocca <b>🔄 dopo e vicini</b> per vedere cosa mettere dopo lì e i suoi vicini.</p>`
+    `<p style="margin-bottom:2px"><b>${anno}:</b> ${l.map((i) => `<button type="button" class="voce-storico" data-modifica-imp="${i.id}" title="Tocca per modificare o eliminare">${nomeOrtaggio(i.ortaggioId)}${i.aiuolaId !== a.id ? ` <span class="tenue">(parte ${esc(aiuola(i.aiuolaId)?.parte || "")})</span>` : ""}${i.esito === "fallito" ? " ✗" : comeEAndata(i) ? " 😟" : ""}</button> <button type="button" class="chip piccolo" data-storico="${i.id}" title="Cosa mettere dopo e vicini">🔄 dopo e vicini</button>${i.commento ? ` <span class="tenue">(${esc(i.commento)})</span>` : ""}`).join(", ")}</p>${htmlComEra(a, l)}`).join("") + `<p class="tenue piccolo">Tocca un ortaggio per modificarlo o eliminarlo; tocca <b>🔄 dopo e vicini</b> per vedere cosa mettere dopo lì e i suoi vicini.</p>`
     : `<p class="tenue">Ancora niente: qui comparirà cosa hai coltivato negli anni passati.</p>`;
 
   const annoParti = anno || aISO(oggi());
@@ -3458,7 +3480,7 @@ function lavoriAnno(anno) {
       titolo: `${st.tipo === "tra" ? "Trapianto previsto" : "Prima raccolta prevista"} · ${nome(o)}`, dove: i.aiuolaId, stato: "previsto", imp: i.id });
     if (semenzaio(i.aiuolaId) || i.modo === "acq") continue;
     if (i.finito) {
-      if (i.dataFine && nell(daISO(i.dataFine))) voci.push({ data: daISO(i.dataFine), ico: "🏁", titolo: `Fine coltura · ${nome(o)}${i.esito === "fallito" ? " ✗" : ""}`, dove: i.aiuolaId, stato: "fatto", imp: i.id });
+      if (i.dataFine && nell(daISO(i.dataFine))) voci.push({ data: daISO(i.dataFine), ico: "🏁", titolo: `Fine coltura · ${nome(o)}${i.esito === "fallito" ? " ✗" : i.esito === "scarso" ? " 😟" : ""}`, dove: i.aiuolaId, stato: "fatto", imp: i.id });
     } else if (!PERENNI.has(i.ortaggioId)) {
       const f = fineImpianto(i);
       if (nell(f)) voci.push({ data: f, ico: "🏁", titolo: `Fine prevista · ${nome(o)}`, testo: "Togli le piante e segna «Fine coltura»: l'aiuola si libera per la prossima.", dove: i.aiuolaId, stato: f <= ora ? (giorniTra(f, ora) <= 30 ? "dafare" : "previsto") : i.dataFine ? "programma" : "previsto", imp: i.id });
@@ -4224,6 +4246,7 @@ function collega(root) {
   su("[data-storico]", (b) => finestraStorico(imp(b.dataset.storico)));
   su("[data-trapianta]", (b) => moduloTrapianto(imp(b.dataset.trapianta)));
   su("[data-raccolto]", (b) => moduloEvento({ tipo: "raccolto", impiantoId: b.dataset.raccolto, aiuolaId: imp(b.dataset.raccolto)?.aiuolaId }));
+  su("[data-brutte]", (b) => moduloEvento({ tipo: "brutte", impiantoId: b.dataset.brutte, aiuolaId: imp(b.dataset.brutte)?.aiuolaId }));
   su("[data-evento-imp]", (b) => moduloEvento({ tipo: "nota", impiantoId: b.dataset.eventoImp, aiuolaId: imp(b.dataset.eventoImp)?.aiuolaId }));
   su("[data-modifica-imp]", (b) => moduloImpianto({ impianto: imp(b.dataset.modificaImp) }));
   su("[data-fine]", (b) => chiudiImpianto(imp(b.dataset.fine)));
