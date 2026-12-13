@@ -1043,37 +1043,78 @@ function aiuoleMigliori(aiuolaId, o, dataISO, escludiId) {
     && !S.impianti.some((i) => i.id !== escludiId && stessoTerreno(i.aiuolaId, b.id) && !aiuola(i.aiuolaId)?.semenzaio && daISO(i.data) <= fine && fineImpianto(i) >= d))
     .slice(0, 4);
 }
-function htmlVerifica(aiuolaId, ortaggioId, dataISO, escludiId, celle, protezione, opz) {
-  const o = PER_ID[ortaggioId], a = aiuola(aiuolaId);
-  const modo = opz.modo || modoPredefinito(ortaggioId, aiuolaId);
+// Giudizio su una coltura: livello «ok» / «forse» / «no» con i motivi (testo HTML).
+function giudizioColtura(aiuolaId, ortaggioId, dataISO, escludiId, celle, protezione, giaFatta) {
+  const o = PER_ID[ortaggioId];
   const motivi = controlliRotazione(aiuolaId, ortaggioId, dataISO, escludiId, celle).map((c) => ({ ...c, testo: (c.testo.startsWith("🦠") ? "" : "🔄 ") + esc(c.testo) }));
   const v = avvisiVicini(aiuolaId, ortaggioId, escludiId, celle);
   if (v.cattivi.length) motivi.push({ livello: "forse", testo: `⚠️ ${esc(o.nome)} non sta bene vicino a: ${v.cattivi.map((x) => esc(nomeBreve(PER_ID[x]))).join(", ")}. Mettili lontani o in un'altra aiuola.` });
-  const fuori = fuoriPeriodo(aiuolaId, o, dataISO, protezione);
+  // Una coltura già seminata o trapiantata: la data non si cambia più.
+  const fuori = giaFatta ? "" : fuoriPeriodo(aiuolaId, o, dataISO, protezione);
   if (fuori) motivi.push({ livello: "forse", testo: fuori });
-  const no = motivi.some((m) => m.livello === "no");
+  const livello = motivi.some((m) => m.livello === "no") ? "no" : motivi.length ? "forse" : "ok";
+  return { livello, motivi, buoni: v.buoni, fuori };
+}
+// Colture in programma in un'altra aiuola della stessa zona con cui fare cambio:
+// ognuna delle due starebbe bene nell'aiuola dell'altra.
+function scambiPossibili(aiuolaId, o, dataISO, escludiId) {
+  const zona = aiuola(aiuolaId)?.zona || ZONA_PREDEFINITA, ora = aISO(oggi());
+  return S.impianti.filter((j) => j.id !== escludiId && !j.finito && j.data > ora && j.aiuolaId !== aiuolaId && coltivabile(aiuola(j.aiuolaId))
+      && (aiuola(j.aiuolaId)?.zona || ZONA_PREDEFINITA) === zona && PER_ID[j.ortaggioId] && !PERENNI.has(j.ortaggioId)
+      && !controlliRotazione(aiuolaId, j.ortaggioId, j.data, j.id).length && !controlliRotazione(j.aiuolaId, o.id, dataISO, escludiId).length)
+    .slice(0, 3);
+}
+const TITOLI_GIUDIZIO = { ok: "✅ Va bene qui", forse: "⚠️ Attenzione", no: "⛔ Sconsigliato qui" };
+// Il riquadro del giudizio. giaFatta = coltura già nell'orto: niente «meglio in», ma i rimedi.
+function htmlGiudizio(aiuolaId, ortaggioId, dataISO, escludiId, g, giaFatta) {
+  const o = PER_ID[ortaggioId], a = aiuola(aiuolaId);
   let h = "";
   if (a?.fissa === ortaggioId) h += `<div class="bene">${consiglioFissa(a)}</div>`;
-  if (!a?.semenzaio) {
-    if (no) {
-      const altre = aiuoleMigliori(aiuolaId, o, dataISO, escludiId);
-      const stanco = motivi.some((m) => m.stanchezza || m.livello === "no");
-      h += `<div class="pericolo verdetto">⛔ <b>Sconsigliato qui</b><ul>${motivi.map((m) => `<li>${m.testo}</li>`).join("")}</ul>`
-        + (altre.length ? `Meglio in: <b>${altre.map((b) => esc(nomeAiuola(b))).join(", ")}</b> (stessa zona, libere e senza problemi di rotazione).` : "")
-        + (stanco ? `<p class="piccolo">${RIMEDI_STANCHEZZA}</p>` : "") + "</div>";
-    } else if (motivi.length) {
-      h += `<div class="avviso verdetto">⚠️ <b>Attenzione</b><ul>${motivi.map((m) => `<li>${m.testo}</li>`).join("")}</ul></div>`;
-    } else if (a?.fissa !== ortaggioId) {
-      h += `<div class="bene verdetto">✅ <b>Va bene qui</b>: rotazione, malattie, vicini e date sono a posto.</div>`;
-    }
-  } else if (fuori) h += `<div class="avviso">${fuori}</div>`;
-  if (v.buoni.length) h += `<div class="bene piccolo">🤝 Buoni vicini: ${v.buoni.map((x) => esc(nomeBreve(PER_ID[x]))).join(", ")}.</div>`;
-  h += htmlDateColtura(aiuolaId, o, dataISO, modo, opz.dataFine);
-  if (!a?.semenzaio) {
-    h += htmlConcimeColtura(aiuolaId, o, dataISO, escludiId, celle) + htmlAcqua(o, true) + htmlVerticale(o, true)
-      + htmlDopoQui(aiuolaId, o, dataISO, escludiId, celle, modo, opz.dataFine);
+  if (a?.semenzaio) return h + (g.fuori ? `<div class="avviso">${g.fuori}</div>` : "");
+  if (g.livello === "no") {
+    const altre = giaFatta ? [] : aiuoleMigliori(aiuolaId, o, dataISO, escludiId);
+    h += `<div class="pericolo verdetto">⛔ <b>${giaFatta ? "Qui ci sono problemi" : "Sconsigliato qui"}</b><ul>${g.motivi.map((m) => `<li>${m.testo}</li>`).join("")}</ul>`
+      + (altre.length ? `Meglio in: <b>${altre.map((b) => esc(nomeAiuola(b))).join(", ")}</b> (stessa zona, libere e senza problemi di rotazione).`
+        : (() => { const sc = giaFatta ? [] : scambiPossibili(aiuolaId, o, dataISO, escludiId);
+          return sc.length ? `Le altre aiuole della zona sono occupate: puoi <b>scambiare</b> con ${sc.map((j) => `${esc(nomeBreve(PER_ID[j.ortaggioId]))} (${esc(nomeAiuolaId(j.aiuolaId))})`).join(", ")}, che qui starebbe bene, e lì ${esc(nomeBreve(o))} starebbe bene.` : ""; })())
+      + `<p class="piccolo">${RIMEDI_STANCHEZZA}</p></div>`;
+  } else if (g.livello === "forse") {
+    h += `<div class="avviso verdetto">⚠️ <b>Attenzione</b><ul>${g.motivi.map((m) => `<li>${m.testo}</li>`).join("")}</ul></div>`;
+  } else if (a?.fissa !== ortaggioId) {
+    h += `<div class="bene verdetto">✅ <b>Va bene qui</b>: rotazione, malattie, vicini e date sono a posto.</div>`;
   }
   return h;
+}
+// Date, concime (solo se non è ancora piantata), acqua, verticale e cosa mettere dopo.
+function htmlConsigliColtura(aiuolaId, ortaggioId, dataISO, escludiId, celle, modo, dataFine, giaFatta) {
+  const o = PER_ID[ortaggioId], a = aiuola(aiuolaId);
+  let h = htmlDateColtura(aiuolaId, o, dataISO, modo, dataFine);
+  if (!a?.semenzaio) {
+    h += (giaFatta ? "" : htmlConcimeColtura(aiuolaId, o, dataISO, escludiId, celle)) + htmlAcqua(o, true) + htmlVerticale(o, true)
+      + htmlDopoQui(aiuolaId, o, dataISO, escludiId, celle, modo, dataFine);
+  }
+  return h;
+}
+function htmlVerifica(aiuolaId, ortaggioId, dataISO, escludiId, celle, protezione, opz) {
+  const modo = opz.modo || modoPredefinito(ortaggioId, aiuolaId);
+  const g = giudizioColtura(aiuolaId, ortaggioId, dataISO, escludiId, celle, protezione);
+  return htmlGiudizio(aiuolaId, ortaggioId, dataISO, escludiId, g)
+    + (g.buoni.length ? `<div class="bene piccolo">🤝 Buoni vicini: ${g.buoni.map((x) => esc(nomeBreve(PER_ID[x]))).join(", ")}.</div>` : "")
+    + htmlConsigliColtura(aiuolaId, ortaggioId, dataISO, escludiId, celle, modo, opz.dataFine);
+}
+// Verifica di una coltura già scritta (in corso o in programma): per la pagina
+// dell'aiuola e per «Controlla le colture».
+function verificaImpianto(i) {
+  const giaFatta = i.data <= aISO(oggi());
+  const g = giudizioColtura(i.aiuolaId, i.ortaggioId, i.data, i.id, i.celle, i.protezione, giaFatta);
+  return { i, giaFatta, ...g,
+    giudizio: () => htmlGiudizio(i.aiuolaId, i.ortaggioId, i.data, i.id, g, giaFatta),
+    consigli: () => htmlConsigliColtura(i.aiuolaId, i.ortaggioId, i.data, i.id, i.celle, i.modo, i.dataFine, giaFatta) };
+}
+// Colture da controllare: non finite, fuori dal semenzaio, che non sono già finite di fatto.
+function coltureDaControllare() {
+  const ora = oggi();
+  return S.impianti.filter((i) => !i.finito && PER_ID[i.ortaggioId] && !PER_ID[i.ortaggioId].frutta && coltivabile(aiuola(i.aiuolaId)) && fineImpianto(i) >= ora);
 }
 
 // -----------------------------------------------------------------------------
@@ -2537,6 +2578,39 @@ function finestraStorico(i) {
   });
 }
 
+// «✅ Controlla le colture» (#controllo, dal 1.07): tutte le colture in corso e in
+// programma, zona per zona, con il giudizio; prima quelle da rivedere.
+function vistaControllo() {
+  const ordine = { no: 0, forse: 1, ok: 2 };
+  const tutte = coltureDaControllare().map(verificaImpianto);
+  const conta = (l) => tutte.filter((v) => v.livello === l).length;
+  const perZona = new Map();
+  for (const v of tutte) {
+    const z = aiuola(v.i.aiuolaId)?.zona || ZONA_PREDEFINITA;
+    if (!perZona.has(z)) perZona.set(z, []);
+    perZona.get(z).push(v);
+  }
+  const zoneOrd = [...perZona].sort((x, y) => zone().indexOf(x[0]) - zone().indexOf(y[0]));
+  const scheda = (v) => {
+    const i = v.i, o = PER_ID[i.ortaggioId];
+    return `<div class="carta">
+      <div class="riga" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <b>${icona(o)} ${esc(o.nome)}${i.varieta ? ` <span class="tenue">${esc(i.varieta)}</span>` : ""}</b>
+        <a href="#orto/${i.aiuolaId}">${esc(nomeAiuolaId(i.aiuolaId))}${i.celle?.length ? ` · ${esc(testoCelle(i))}` : ""}</a>
+      </div>
+      <div class="tenue piccolo">${esc(MODI[i.modo] ?? "")} il ${fmtAnno(daISO(i.data))}${v.giaFatta ? " · già nell'orto" : " · 🔔 in programma"}</div>
+      ${v.giudizio()}
+      <details class="consigli-coltura"><summary>📋 Date, concime, acqua e cosa mettere dopo</summary>${v.consigli()}</details>
+      <div class="riga-bottoni"><button class="piccolo${v.livello === "no" && !v.giaFatta ? "" : " secondario"}" data-modifica-imp="${i.id}">${v.livello === "no" && !v.giaFatta ? "↪️ Sposta o cambia" : "✏️ Modifica"}</button></div>
+    </div>`;
+  };
+  return `<h2>✅ Controlla le colture</h2>
+    <p class="tenue">Le colture in corso e quelle in programma, controllate come quando le metti: rotazione, malattie del terreno, colture andate male, vicini e date. Per quelle in programma sconsigliate l'app propone un'aiuola migliore della stessa zona: tocca <b>↪️ Sposta o cambia</b> e scegli l'aiuola o la data.</p>
+    ${tutte.length ? `<p><b>${tutte.length}</b> colture: ⛔ <b>${conta("no")}</b> sconsigliate · ⚠️ <b>${conta("forse")}</b> da guardare · ✅ <b>${conta("ok")}</b> a posto.</p>` : `<p class="tenue">Non ci sono colture in corso o in programma. Aggiungine con ＋ Nuova coltura, o prepara il piano della stagione nuova.</p>`}
+    ${zoneOrd.map(([z, l]) => `<h3>${esc(z)}</h3>${l.sort((x, y) => ordine[x.livello] - ordine[y.livello] || x.i.data.localeCompare(y.i.data)).map(scheda).join("")}`).join("")}
+    <div class="riga-bottoni"><a class="bottone secondario" href="#orto">← Le mie aiuole</a></div>`;
+}
+
 function vistaDopo() {
   const chip = (x) => `<span class="chip">${icona(x)} ${esc(x.nome)}</span>`;
   const nomi = (l) => [...l].sort((p, q) => p.nome.localeCompare(q.nome, "it")).map(chip).join(" ") || `<span class="tenue">—</span>`;
@@ -2706,6 +2780,7 @@ function vistaOrto(idAiuola) {
       <button id="nuova-aiuola">＋ Nuova aiuola</button>
       <button class="secondario" id="piu-aiuole">＋ Più aiuole insieme</button>
       <button class="secondario" id="nuova-coltura">＋ Nuova coltura</button>
+      <a class="bottone secondario" href="#controllo">✅ Controlla le colture${(() => { const n = coltureDaControllare().filter((i) => verificaImpianto(i).livello !== "ok").length; return n ? ` (${n} da rivedere)` : ""; })()}</a>
       <button class="secondario" id="diagnosi">🩺 Malattie e parassiti</button>
       ${htmlInvitoPiano(true)}
     </div>`;
@@ -3172,7 +3247,12 @@ function vistaAiuola(a) {
       <div class="tenue piccolo">${esc(MODI[i.modo] ?? "")} il ${fmtAnno(daISO(i.data))} · finita${i.dataFine ? " il " + fmtAnno(daISO(i.dataFine)) : ""}</div>
       <div class="riga-bottoni"><button class="piccolo secondario" data-modifica-imp="${i.id}">✏️ Modifica</button></div></li>`;
     const stime = stimeImpianto(i).map((s) => `${FASI[s.tipo].breve} ~${fmt(s.data)}`).join(" · ");
-    const avv = htmlAvvisi(a.id, i.ortaggioId, i.data, i.id, i.celle, i.protezione).replace(/<div class="avviso">📅[^<]*<\/div>/, "");
+    // Semenzaio: gli avvisi brevi; nelle aiuole il giudizio e, a richiesta, i consigli (dal 1.07).
+    const ver = !a.semenzaio && PER_ID[i.ortaggioId] && !o.frutta ? verificaImpianto(i) : null;
+    const avv = ver ? ver.giudizio()
+      + `<details class="consigli-coltura"><summary>📋 Date, concime, acqua e cosa mettere dopo</summary>${ver.consigli()}</details>`
+      + (ver.livello === "no" && !ver.giaFatta ? `<div class="riga-bottoni"><button class="piccolo" data-modifica-imp="${i.id}">↪️ Sposta in un'altra aiuola</button></div>` : "")
+      : htmlAvvisi(a.id, i.ortaggioId, i.data, i.id, i.celle, i.protezione).replace(/<div class="avviso">📅[^<]*<\/div>/, "");
     return `<li>
       <div><b>${icona(o)} ${esc(o.nome)}</b>${i.varieta ? ` <span class="tenue">${esc(i.varieta)}</span>` : ""}${i.celle?.length ? ` · <b>${esc(testoCelle(i))}</b>` : ""}${PROTEZIONE_BREVE[i.protezione] ? ` · ${PROTEZIONE_BREVE[i.protezione]}` : ""}</div>
       <div class="tenue piccolo">${i.modo === "acq" ? "🛒 " : ""}${esc(MODI[i.modo] ?? "")}${i.spaglio ? " a spaglio" : ""} il ${fmt(daISO(i.data))}${i.modo === "acq" ? (testoAcquisto(i) ? " · " + esc(testoAcquisto(i)) : "") : i.quantita ? " · " + esc(i.quantita) : ""}${stime ? " · previsti: " + stime : ""}</div>
@@ -4077,7 +4157,7 @@ function esportaIcs() {
 function rotta() {
   const h = location.hash.replace(/^#/, "") || "oggi";
   const [vista, param] = h.split("/");
-  return { vista: ["oggi", "calendario", "orto", "diario", "luogo", "piano", "aiuto", "missioni", "medaglie", "vicini", "dopo", "lavori", "luna", "frutti"].includes(vista) ? vista : "oggi", param };
+  return { vista: ["oggi", "calendario", "orto", "diario", "luogo", "piano", "aiuto", "missioni", "medaglie", "vicini", "dopo", "lavori", "luna", "frutti", "controllo"].includes(vista) ? vista : "oggi", param };
 }
 
 // Se la finestra cambia molto di larghezza (PC, telefono girato), ridisegno la pianta.
@@ -4099,10 +4179,10 @@ function disegna() {
   const imp = S.impostazioni;
   el("sottotitolo").textContent = (!IN_PROVA && profili().length > 1 ? `👤 ${nomeProfilo(profiloAttivo())} · ` : "")
     + (imp.luogo ? `${imp.luogo}${imp.altitudine != null ? ` · ${Math.round(imp.altitudine)} m` : ""}` : fmtLungo(oggi()));
-  document.querySelectorAll(".schede a").forEach((a) => a.classList.toggle("attiva", a.dataset.vista === (vista === "piano" ? "orto" : vista === "medaglie" || vista === "lavori" ? "diario" : ["vicini", "dopo", "luna", "frutti"].includes(vista) ? "calendario" : vista)));
+  document.querySelectorAll(".schede a").forEach((a) => a.classList.toggle("attiva", a.dataset.vista === (vista === "piano" || vista === "controllo" ? "orto" : vista === "medaglie" || vista === "lavori" ? "diario" : ["vicini", "dopo", "luna", "frutti"].includes(vista) ? "calendario" : vista)));
 
   document.body.dataset.vista = vista; // sul PC la scheda Orto è più larga (vedi style.css)
-  const viste = { oggi: vistaOggi, calendario: vistaCalendario, orto: () => vistaOrto(param), diario: vistaDiario, luogo: vistaLuogo, piano: vistaPiano, aiuto: vistaAiuto, missioni: () => vistaMissioni(), medaglie: () => vistaMedaglie(), vicini: vistaVicini, dopo: vistaDopo, lavori: vistaLavori, luna: vistaLuna, frutti: vistaFrutti };
+  const viste = { oggi: vistaOggi, calendario: vistaCalendario, orto: () => vistaOrto(param), diario: vistaDiario, luogo: vistaLuogo, piano: vistaPiano, aiuto: vistaAiuto, missioni: () => vistaMissioni(), medaglie: () => vistaMedaglie(), vicini: vistaVicini, dopo: vistaDopo, lavori: vistaLavori, luna: vistaLuna, frutti: vistaFrutti, controllo: vistaControllo };
   const scroll = window.scrollY;
   app.innerHTML = viste[vista]();
   if (disegna.ultima === location.hash) window.scrollTo(0, scroll);
