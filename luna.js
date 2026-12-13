@@ -9,9 +9,10 @@
 // Orari nell'ora del telefono.
 //
 // Costellazioni: quelle vere del cielo (non i segni dell'oroscopo), con i confini
-// dove l'eclittica entra in ognuna (anno 2000); l'Ofiuco è diviso a metà tra
-// Scorpione e Sagittario. Il calendario Thun usa confini suoi: i cambi di
-// giorno possono differire di qualche ora da quelli stampati.
+// del metodo Thun, che sono suoi e diversi da quelli ufficiali (per esempio il
+// Sagittario comincia solo dopo l'Ofiuco). Confini verificati nel 2026 sugli
+// orari di un calendario Thun stampato: i cambi di giorno coincidono entro
+// l'ora circa.
 //
 // Le date di semina dell'app restano quelle del clima: la luna aiuta a scegliere
 // il giorno dentro la finestra. S.impostazioni.luna = "tutte" | "contadini" | "bio" | "no".
@@ -84,14 +85,14 @@ function lunaPosizione(t) {
   };
 }
 
-// Costellazioni dello zodiaco sull'eclittica (inizio in gradi, equinozio 2000) e tipo di giorno.
+// Costellazioni dello zodiaco sull'eclittica (inizio in gradi, equinozio 2000, confini Thun) e tipo di giorno.
 const COSTELLAZIONI = [
-  { da: 28.7, nome: "Ariete", tipo: "frutto" }, { da: 53.4, nome: "Toro", tipo: "radice" },
-  { da: 90.1, nome: "Gemelli", tipo: "fiore" }, { da: 118.3, nome: "Cancro", tipo: "foglia" },
-  { da: 138.2, nome: "Leone", tipo: "frutto" }, { da: 174.2, nome: "Vergine", tipo: "radice" },
-  { da: 217.8, nome: "Bilancia", tipo: "fiore" }, { da: 241.1, nome: "Scorpione", tipo: "foglia" },
-  { da: 257.2, nome: "Sagittario", tipo: "frutto" }, { da: 299.7, nome: "Capricorno", tipo: "radice" },
-  { da: 327.5, nome: "Acquario", tipo: "fiore" }, { da: 351.6, nome: "Pesci", tipo: "foglia" },
+  { da: 30.0, nome: "Ariete", tipo: "frutto" }, { da: 54.0, nome: "Toro", tipo: "radice" },
+  { da: 89.9, nome: "Gemelli", tipo: "fiore" }, { da: 117.9, nome: "Cancro", tipo: "foglia" },
+  { da: 138.8, nome: "Leone", tipo: "frutto" }, { da: 173.9, nome: "Vergine", tipo: "radice" },
+  { da: 219.9, nome: "Bilancia", tipo: "fiore" }, { da: 237.9, nome: "Scorpione", tipo: "foglia" },
+  { da: 269.0, nome: "Sagittario", tipo: "frutto" }, { da: 298.7, nome: "Capricorno", tipo: "radice" },
+  { da: 326.9, nome: "Acquario", tipo: "fiore" }, { da: 351.9, nome: "Pesci", tipo: "foglia" },
 ];
 const TIPI_GIORNO = {
   radice: { ico: "🥕", nome: "radice", esempi: "carote, cipolle, aglio, patate, ravanelli" },
