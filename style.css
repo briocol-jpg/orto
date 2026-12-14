@@ -542,3 +542,9 @@ dialog.foto-grande::backdrop { background: transparent; }
 .la-barra.la-legenda { position: static; display: inline-block; height: auto; padding: 0 6px; }
 .zona-piano { margin: 18px 0 6px; }
 .bene .chip { background: var(--carta); border: 1px solid var(--verde); }
+
+/* 👁️ Vedi (dal 1.10): finestre di sola lettura e bottoni accanto a Modifica */
+.bottoni-voce { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+table.sola-lettura { width: 100%; border-collapse: collapse; margin: 6px 0 10px; }
+table.sola-lettura th { text-align: left; color: var(--tenue); font-weight: normal; padding: 4px 8px 4px 0; vertical-align: top; white-space: nowrap; width: 1%; }
+table.sola-lettura td { padding: 4px 0; border-bottom: 1px solid var(--linea); }

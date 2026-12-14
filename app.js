@@ -1085,7 +1085,11 @@ function htmlGiudizio(aiuolaId, ortaggioId, dataISO, escludiId, g, giaFatta) {
   const o = PER_ID[ortaggioId], a = aiuola(aiuolaId);
   let h = "";
   if (a?.fissa === ortaggioId) h += `<div class="bene">${consiglioFissa(a)}</div>`;
-  if (a?.semenzaio) return h + (g.fuori ? `<div class="avviso">${g.fuori}</div>` : "");
+  if (a?.semenzaio) {
+    // Data di semina e (dal 1.10) l'aiuola del trapianto già deciso.
+    if (!g.motivi.length) return h + `<div class="bene verdetto">✅ <b>Data di semina a posto.</b></div>`;
+    return h + `<div class="${g.livello === "no" ? "pericolo" : "avviso"} verdetto">${g.livello === "no" ? "⛔ <b>Da rivedere</b>" : "⚠️ <b>Attenzione</b>"}<ul>${g.motivi.map((m) => `<li>${m.testo}</li>`).join("")}</ul></div>`;
+  }
   if (g.livello === "no") {
     const altre = giaFatta ? [] : aiuoleMigliori(aiuolaId, o, dataISO, escludiId);
     h += `<div class="pericolo verdetto">⛔ <b>${giaFatta ? "Qui ci sono problemi" : "Sconsigliato qui"}</b><ul>${g.motivi.map((m) => `<li>${m.testo}</li>`).join("")}</ul>`
@@ -1122,9 +1126,34 @@ function htmlVerifica(aiuolaId, ortaggioId, dataISO, escludiId, celle, protezion
 function verificaImpianto(i) {
   const giaFatta = i.data <= aISO(oggi());
   const g = giudizioColtura(i.aiuolaId, i.ortaggioId, i.data, i.id, i.celle, i.protezione, giaFatta);
+  // Dal 1.10: caselle occupate da un'altra coltura nello stesso periodo.
+  for (const x of sovrapposizioniCelle(i)) {
+    g.motivi.push({ livello: "forse", testo: `📍 Le caselle <b>${esc(testoListaCelle(x.celle))}</b> sono occupate anche da ${esc(nomeBreve(PER_ID[x.j.ortaggioId]))} (dal ${fmtAnno(daISO(x.j.data))} al ${fmtAnno(fineImpianto(x.j))}) nello stesso periodo.` });
+  }
+  // Semina in semenzaio con il trapianto già deciso (dal piano): controllo anche l'aiuola dove andrà.
+  if (aiuola(i.aiuolaId)?.semenzaio && !i.finito && aiuola(i.pianoAiuola) && i.pianoData) {
+    const t = giudizioColtura(i.pianoAiuola, i.ortaggioId, i.pianoData, i.id, i.pianoCelle, i.protezione, false);
+    for (const m of t.motivi) g.motivi.push({ ...m, testo: `Per il trapianto in ${esc(nomeAiuolaId(i.pianoAiuola))} verso il ${fmtAnno(daISO(i.pianoData))}: ${m.testo}` });
+  }
+  g.livello = g.motivi.some((m) => m.livello === "no") ? "no" : g.motivi.length ? "forse" : "ok";
   return { i, giaFatta, ...g,
     giudizio: () => htmlGiudizio(i.aiuolaId, i.ortaggioId, i.data, i.id, g, giaFatta),
     consigli: () => htmlConsigliColtura(i.aiuolaId, i.ortaggioId, i.data, i.id, i.celle, i.modo, i.dataFine, giaFatta) };
+}
+// Altre colture nella stessa aiuola, nello stesso periodo, con caselle in comune.
+function sovrapposizioniCelle(i) {
+  const a = aiuola(i.aiuolaId);
+  if (!a || a.semenzaio || !i.celle?.length) return [];
+  const s = daISO(i.data), e = fineImpianto(i), mie = new Set(celleSuAiuola(i));
+  const out = [];
+  for (const j of S.impianti) {
+    if (j.id === i.id || j.aiuolaId !== i.aiuolaId || !j.celle?.length || !PER_ID[j.ortaggioId]) continue;
+    // Una settimana di tolleranza: si trapianta mentre si raccolgono le ultime piante.
+    if (daISO(j.data) > piuGiorni(e, -7) || fineImpianto(j) < piuGiorni(s, 7)) continue;
+    const comuni = celleSuAiuola(j).filter((c) => mie.has(c));
+    if (comuni.length) out.push({ j, celle: comuni });
+  }
+  return out;
 }
 // Colture da controllare: non finite, fuori dal semenzaio, che non sono già finite di fatto.
 function coltureDaControllare() {
@@ -2599,15 +2628,71 @@ function finestraStorico(i) {
   });
 }
 
+// Finestre di sola lettura (👁️ Vedi, dal 1.10): si legge senza poter cambiare niente.
+const ESITI_NOMI = { raccolto: "raccolta finita", scarso: "😟 piante brutte / poco raccolto", fallito: "✗ non è venuta / malattia", trapiantato: "trapiantata", altro: "altro" };
+function tabellaSolaLettura(righe) {
+  return `<table class="sola-lettura">${righe.filter((x) => x && x[1]).map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("")}</table>`;
+}
+function finestraColtura(i) {
+  const o = PER_ID[i?.ortaggioId];
+  if (!o) return;
+  const a = aiuola(i.aiuolaId);
+  const v = !o.frutta && (coltivabile(a) || a?.semenzaio) ? verificaImpianto(i) : null;
+  const legati = S.eventi.filter((e) => e.impiantoId === i.id).sort((x, y) => x.data.localeCompare(y.data));
+  const kg = legati.reduce((t, e) => t + (e.tipo === "raccolto" && e.kg ? e.kg : 0), 0);
+  apriFinestra(`
+    <h2>${icona(o)} ${esc(o.nome)}</h2>
+    <p class="tenue">👁️ Solo lettura: qui non si cambia niente.</p>
+    ${tabellaSolaLettura([
+      ["Come", esc(`${MODI[i.modo] ?? ""}${i.spaglio ? " a spaglio" : ""}`)],
+      ["Data", `${fmtAnno(daISO(i.data))}${daISO(i.data) > oggi() ? " · 🔔 in programma" : ""}`],
+      ["Dove", `${esc(nomeAiuolaId(i.aiuolaId))}${i.celle?.length ? ` · caselle ${esc(testoCelle(i))}` : ""}`],
+      ["Varietà", esc(i.varieta || "")], ["Quantità", esc(i.quantita || "")],
+      ["Protezione", PROTEZIONE_BREVE[i.protezione] || ""],
+      ["Trapianto previsto", aiuola(i.pianoAiuola) && i.pianoData ? `${fmtAnno(daISO(i.pianoData))} in ${esc(nomeAiuolaId(i.pianoAiuola))}${i.pianoCelle?.length ? ` · ${esc(testoListaCelle(i.pianoCelle))}` : ""}` : ""],
+      ["Fine", i.finito ? `${i.dataFine ? fmtAnno(daISO(i.dataFine)) : "—"} · ${ESITI_NOMI[i.esito] || ""}` : a?.semenzaio || PERENNI.has(o.id) ? "" : `verso il ${fmtAnno(fineImpianto(i))} (stima)`],
+      ["Raccolto", kg ? `${String(Math.round(kg * 10) / 10).replace(".", ",")} kg` : ""],
+      ["Note", esc(i.note || "")], ["Per l'anno prossimo", esc(i.commento || "")],
+    ])}
+    ${a ? htmlComEra(a, [i]) : ""}
+    ${v ? `${v.giudizio()}<details class="consigli-coltura"><summary>📋 Date, concime, acqua e cosa mettere dopo</summary>${v.consigli()}</details>` : ""}
+    ${legati.length ? `<h3>Annotazioni</h3><ul class="piccolo">${legati.map((e) => `<li>${fmtAnno(daISO(e.data))} · ${TIPI_EVENTO[e.tipo] ?? esc(e.tipo)}${e.kg ? ` · ${String(e.kg).replace(".", ",")} kg` : ""}${e.testo ? ` · ${esc(e.testo)}` : ""}</li>`).join("")}</ul>` : ""}
+    <div class="riga-bottoni"><button type="button" class="secondario" id="vedi-scheda">📖 Scheda dell'ortaggio</button><button type="button" data-chiudi>Chiudi</button></div>`,
+  (f) => f.querySelector("#vedi-scheda").addEventListener("click", () => schedaOrtaggio(o.id)));
+}
+function finestraEvento(e) {
+  if (!e) return;
+  const imp = S.impianti.find((i) => i.id === e.impiantoId);
+  apriFinestra(`
+    <h2>${TIPI_EVENTO[e.tipo] ?? esc(e.tipo)}</h2>
+    <p class="tenue">👁️ Solo lettura: qui non si cambia niente.</p>
+    ${tabellaSolaLettura([
+      ["Data", `${fmtAnno(daISO(e.data))}${daISO(e.data) > oggi() ? " · 🔔 in programma" : ""}`],
+      ["Aiuola", e.aiuolaId && aiuola(e.aiuolaId) ? esc(nomeAiuolaId(e.aiuolaId)) : "tutto l'orto"],
+      ["Coltura", imp ? nomeOrtaggio(imp.ortaggioId) : ""],
+      ["Quantità", e.kg ? `${String(e.kg).replace(".", ",")} kg` : ""],
+      ["Malattia", e.tipo === "malattia" ? `${esc(MALATTIE_TERRENO[e.malattia]?.nome ?? "")} su ${esc(FAMIGLIE[e.fam]?.toLowerCase() ?? "")}` : ""],
+      ["Descrizione", esc(e.testo || "")],
+    ])}
+    <div class="riga-bottoni"><button type="button" data-chiudi>Chiudi</button></div>`);
+}
+
 // «✅ Controlla le colture» (#controllo, dal 1.07): tutte le colture in corso e in
 // programma, zona per zona, con il giudizio; prima quelle da rivedere.
-function vistaControllo() {
+// Con un anno (#controllo/2027, dal Diario): tutte le colture di quell'anno, anche
+// finite e in semenzaio.
+function coltureDellAnno(anno) {
+  return S.impianti.filter((i) => i.data.startsWith(anno) && PER_ID[i.ortaggioId] && !PER_ID[i.ortaggioId].frutta
+    && (coltivabile(aiuola(i.aiuolaId)) || aiuola(i.aiuolaId)?.semenzaio));
+}
+function vistaControllo(param) {
+  const anno = /^\d{4}$/.test(param || "") ? param : null;
   const ordine = { no: 0, forse: 1, ok: 2 };
-  const tutte = coltureDaControllare().map(verificaImpianto);
+  const tutte = (anno ? coltureDellAnno(anno) : coltureDaControllare()).map(verificaImpianto);
   const conta = (l) => tutte.filter((v) => v.livello === l).length;
   const perZona = new Map();
   for (const v of tutte) {
-    const z = aiuola(v.i.aiuolaId)?.zona || ZONA_PREDEFINITA;
+    const z = aiuola(v.i.aiuolaId)?.semenzaio ? "🌱 Semenzaio" : aiuola(v.i.aiuolaId)?.zona || ZONA_PREDEFINITA;
     if (!perZona.has(z)) perZona.set(z, []);
     perZona.get(z).push(v);
   }
@@ -2619,12 +2704,19 @@ function vistaControllo() {
         <b>${icona(o)} ${esc(o.nome)}${i.varieta ? ` <span class="tenue">${esc(i.varieta)}</span>` : ""}</b>
         <a href="#orto/${i.aiuolaId}">${esc(nomeAiuolaId(i.aiuolaId))}${i.celle?.length ? ` · ${esc(testoCelle(i))}` : ""}</a>
       </div>
-      <div class="tenue piccolo">${esc(MODI[i.modo] ?? "")} il ${fmtAnno(daISO(i.data))}${v.giaFatta ? " · già nell'orto" : " · 🔔 in programma"}</div>
+      <div class="tenue piccolo">${esc(MODI[i.modo] ?? "")} il ${fmtAnno(daISO(i.data))}${i.finito ? " · finita" : v.giaFatta ? " · già nell'orto" : " · 🔔 in programma"}</div>
       ${v.giudizio()}
       <details class="consigli-coltura"><summary>📋 Date, concime, acqua e cosa mettere dopo</summary>${v.consigli()}</details>
-      <div class="riga-bottoni"><button class="piccolo${v.livello === "no" && !v.giaFatta ? "" : " secondario"}" data-modifica-imp="${i.id}">${v.livello === "no" && !v.giaFatta ? "↪️ Sposta o cambia" : "✏️ Modifica"}</button></div>
+      <div class="riga-bottoni"><button class="piccolo secondario" data-vedi-imp="${i.id}">👁️ Vedi</button><button class="piccolo${v.livello === "no" && !v.giaFatta ? "" : " secondario"}" data-modifica-imp="${i.id}">${v.livello === "no" && !v.giaFatta ? "↪️ Sposta o cambia" : "✏️ Modifica"}</button></div>
     </div>`;
   };
+  if (anno) {
+    return `<p><a href="#diario">← Diario</a></p><h2>✅ Controllo del ${anno}</h2>
+    <p class="tenue">Tutte le colture del diario del ${anno} (anche finite e in semenzaio), controllate come quando le metti: <b>date</b> fuori dal periodo giusto, <b>rotazione</b>, malattie del terreno, colture andate male, <b>cattivi vicini</b>, <b>caselle occupate</b> da due colture insieme e, per le semine in semenzaio, l'aiuola del trapianto. Con 👁️ Vedi leggi senza cambiare niente.</p>
+    ${tutte.length ? `<p><b>${tutte.length}</b> colture: ⛔ <b>${conta("no")}</b> sconsigliate · ⚠️ <b>${conta("forse")}</b> da guardare · ✅ <b>${conta("ok")}</b> a posto.</p>` : `<p class="tenue">Nessuna coltura nel ${anno}.</p>`}
+    ${zoneOrd.map(([z, l]) => `<h3>${esc(z)}</h3>${l.sort((x, y) => ordine[x.livello] - ordine[y.livello] || x.i.data.localeCompare(y.i.data)).map(scheda).join("")}`).join("")}
+    <div class="riga-bottoni"><a class="bottone secondario" href="#diario">← Diario</a></div>`;
+  }
   return `<h2>✅ Controlla le colture</h2>
     <p class="tenue">Le colture in corso e quelle in programma, controllate come quando le metti: rotazione, malattie del terreno, colture andate male, vicini e date. Per quelle in programma sconsigliate l'app propone un'aiuola migliore della stessa zona: tocca <b>↪️ Sposta o cambia</b> e scegli l'aiuola o la data.</p>
     ${tutte.length ? `<p><b>${tutte.length}</b> colture: ⛔ <b>${conta("no")}</b> sconsigliate · ⚠️ <b>${conta("forse")}</b> da guardare · ✅ <b>${conta("ok")}</b> a posto.</p>` : `<p class="tenue">Non ci sono colture in corso o in programma. Aggiungine con ＋ Nuova coltura, o prepara il piano della stagione nuova.</p>`}
@@ -3386,7 +3478,7 @@ function htmlEventi(eventi) {
       ${daISO(e.data) > oggi() ? ` <span class="chip-futuro">🔔 in programma</span>` : ""}
       <br><span class="tenue piccolo">${fmt(daISO(e.data))} ${e.data.slice(0, 4)}${e.aiuolaId && aiuola(e.aiuolaId) ? " · " + esc(nomeAiuolaId(e.aiuolaId)) : ""}</span>
       ${e.testo ? `<br><span class="piccolo">${esc(e.testo)}</span>` : ""}</span>
-      <button class="piccolo secondario" data-modifica-ev="${e.id}">✏️ Modifica</button></div></li>`;
+      <span class="bottoni-voce"><button class="piccolo secondario" data-vedi-ev="${e.id}">👁️ Vedi</button><button class="piccolo secondario" data-modifica-ev="${e.id}">✏️ Modifica</button></span></div></li>`;
   }).join("")}</ul>`;
 }
 
@@ -3425,7 +3517,7 @@ function vistaDiario() {
       html: `<li><div class="riga"><span><b>${i.modo === "acq" ? "🛒" : "🌱"} ${esc(MODI[i.modo] ?? "")}${i.spaglio ? " a spaglio" : ""}</b> · ${nomeOrtaggio(i.ortaggioId)}${i.varieta ? ` (${esc(i.varieta)})` : ""}
         ${daISO(i.data) > oggi() ? ` <span class="chip-futuro">🔔 in programma</span>` : ""}
         <br><span class="tenue piccolo">${fmt(daISO(i.data))} ${i.data.slice(0, 4)} · ${esc(nomeAiuolaId(i.aiuolaId))}${i.finito ? " · finita" : ""}</span></span>
-        <button class="piccolo secondario" data-modifica-imp="${i.id}">✏️ Modifica</button></div></li>`,
+        <span class="bottoni-voce"><button class="piccolo secondario" data-vedi-imp="${i.id}">👁️ Vedi</button><button class="piccolo secondario" data-modifica-imp="${i.id}">✏️ Modifica</button></span></div></li>`,
     })),
   ].sort(perData);
 
@@ -3440,7 +3532,7 @@ function vistaDiario() {
         <select id="anno-diario" style="width:auto" aria-label="Anno">${elencoAnni.map((a) => `<option ${a === anno ? "selected" : ""}>${a}</option>`).join("")}</select>
       </span>
     </div>
-    <div class="riga-bottoni"><button id="nuovo-evento">＋ Annotazione</button><button class="secondario" id="nuova-coltura">＋ Coltura</button><a class="bottone secondario" href="#lavori">🗓️ Lavori dell'anno</a>${htmlBottoneMedaglie()}</div>
+    <div class="riga-bottoni"><button id="nuovo-evento">＋ Annotazione</button><button class="secondario" id="nuova-coltura">＋ Coltura</button><a class="bottone secondario" href="#lavori">🗓️ Lavori dell'anno</a><a class="bottone secondario" href="#controllo/${anno}">✅ Controlla date e posizioni${(() => { const n = coltureDellAnno(anno).filter((i) => verificaImpianto(i).livello !== "ok").length; return n ? ` (${n} da rivedere)` : ""; })()}</a>${htmlBottoneMedaglie()}</div>
     <section class="carta"><h3 style="margin-top:0">Raccolti ${anno}</h3>${tabKg}${(() => {
       const comprate = S.impianti.filter((i) => i.modo === "acq" && i.data.startsWith(anno));
       if (!comprate.length) return "";
@@ -4201,10 +4293,10 @@ function disegna() {
   const imp = S.impostazioni;
   el("sottotitolo").textContent = (!IN_PROVA && profili().length > 1 ? `👤 ${nomeProfilo(profiloAttivo())} · ` : "")
     + (imp.luogo ? `${imp.luogo}${imp.altitudine != null ? ` · ${Math.round(imp.altitudine)} m` : ""}` : fmtLungo(oggi()));
-  document.querySelectorAll(".schede a").forEach((a) => a.classList.toggle("attiva", a.dataset.vista === (vista === "piano" || vista === "controllo" ? "orto" : vista === "medaglie" || vista === "lavori" ? "diario" : ["vicini", "dopo", "luna", "frutti"].includes(vista) ? "calendario" : vista)));
+  document.querySelectorAll(".schede a").forEach((a) => a.classList.toggle("attiva", a.dataset.vista === (vista === "controllo" && param ? "diario" : vista === "piano" || vista === "controllo" ? "orto" : vista === "medaglie" || vista === "lavori" ? "diario" : ["vicini", "dopo", "luna", "frutti"].includes(vista) ? "calendario" : vista)));
 
   document.body.dataset.vista = vista; // sul PC la scheda Orto è più larga (vedi style.css)
-  const viste = { oggi: vistaOggi, calendario: vistaCalendario, orto: () => vistaOrto(param), diario: vistaDiario, luogo: vistaLuogo, piano: vistaPiano, aiuto: vistaAiuto, missioni: () => vistaMissioni(), medaglie: () => vistaMedaglie(), vicini: vistaVicini, dopo: vistaDopo, lavori: vistaLavori, luna: vistaLuna, frutti: vistaFrutti, controllo: vistaControllo };
+  const viste = { oggi: vistaOggi, calendario: vistaCalendario, orto: () => vistaOrto(param), diario: vistaDiario, luogo: vistaLuogo, piano: vistaPiano, aiuto: vistaAiuto, missioni: () => vistaMissioni(), medaglie: () => vistaMedaglie(), vicini: vistaVicini, dopo: vistaDopo, lavori: vistaLavori, luna: vistaLuna, frutti: vistaFrutti, controllo: () => vistaControllo(param) };
   const scroll = window.scrollY;
   app.innerHTML = viste[vista]();
   if (disegna.ultima === location.hash) window.scrollTo(0, scroll);
@@ -4249,6 +4341,8 @@ function collega(root) {
   su("[data-brutte]", (b) => moduloEvento({ tipo: "brutte", impiantoId: b.dataset.brutte, aiuolaId: imp(b.dataset.brutte)?.aiuolaId }));
   su("[data-evento-imp]", (b) => moduloEvento({ tipo: "nota", impiantoId: b.dataset.eventoImp, aiuolaId: imp(b.dataset.eventoImp)?.aiuolaId }));
   su("[data-modifica-imp]", (b) => moduloImpianto({ impianto: imp(b.dataset.modificaImp) }));
+  su("[data-vedi-imp]", (b) => finestraColtura(imp(b.dataset.vediImp)));
+  su("[data-vedi-ev]", (b) => finestraEvento(S.eventi.find((e) => e.id === b.dataset.vediEv)));
   su("[data-fine]", (b) => chiudiImpianto(imp(b.dataset.fine)));
   su("[data-modifica-ev]", (b) => moduloEvento({ evento: S.eventi.find((e) => e.id === b.dataset.modificaEv) }));
   su("#nuova-aiuola", () => moduloAiuola());
