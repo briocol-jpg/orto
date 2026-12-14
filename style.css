@@ -548,3 +548,19 @@ dialog.foto-grande::backdrop { background: transparent; }
 table.sola-lettura { width: 100%; border-collapse: collapse; margin: 6px 0 10px; }
 table.sola-lettura th { text-align: left; color: var(--tenue); font-weight: normal; padding: 4px 8px 4px 0; vertical-align: top; white-space: nowrap; width: 1%; }
 table.sola-lettura td { padding: 4px 0; border-bottom: 1px solid var(--linea); }
+
+/* Progetta l'orto (progetta.js, dal 1.11) */
+.prog-campi { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: end; }
+.prog-campi label { margin: 6px 0 0; flex: 0 1 auto; }
+.prog-campi select { width: auto; max-width: 100%; }
+.prog-campi input.corto { width: 5em; }
+.prog-campi input[type=date] { width: auto; }
+.prog-elenco { list-style: none; padding: 0; margin: 0 0 8px; }
+.prog-voce { border-bottom: 1px solid var(--linea); padding: 8px 0; }
+.prog-aiuola { border-top: 1px solid var(--linea); padding-top: 6px; margin-top: 10px; }
+.prog-aiuola h4 { margin: 4px 0; }
+.prog-disegni { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.prog-disegno { margin: 0; text-align: center; }
+.prog-disegno figcaption { font-size: 0.8rem; color: var(--tenue); }
+.prog-righe { margin: 6px 0; padding-left: 1.2em; }
+.prog-righe li { margin: 3px 0; }

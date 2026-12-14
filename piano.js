@@ -97,6 +97,7 @@ function tutteLeCelle(a) {
 }
 // Parte dell'aiuola occupata da una coltura (1 = tutta).
 function frazione(i, a) {
+  if (i.mqProgetto && mqAiuola(a)) return Math.min(1, i.mqProgetto / mqAiuola(a)); // file del progetto dell'orto
   if (!haGriglia(a) || !i.celle?.length) return 1;
   return Math.min(1, celleSuAiuola(i, a).length / celleTotali(a));
 }

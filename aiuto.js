@@ -76,6 +76,14 @@ const GUIDA = [
     "Sotto ogni aiuola: cosa mettere <b>prima</b>, <b>tra</b> e <b>dopo</b> le colture quando la terra resta libera. Tocca <b>＋</b> per aggiungerlo al piano in quell'aiuola (poi con ✏️ cambi i m²). Poi: le erbe da mettere tra le piante (🌿), cosa far salire in verticale (🪜) e le piante alte da mettere sul lato nord (☀️).",
     "Tocca <b>✅ Accetta il piano</b>: semine, trapianti e concimi vanno nel 📓 Diario. Non ti va bene? <b>🗑️ Annulla il piano</b>.",
   ] },
+  { ico: "🆕", titolo: "Progettare un orto a file (anche per un amico)", righe: [
+    "In 🌱 Orto tocca <b>🆕 Progetta l'orto</b>. Scegli l'<b>orto</b> (la zona) e l'<b>anno</b>. Servono aiuole con le misure.",
+    "Aggiungi gli ortaggi uno per uno con <b>＋ Aggiungi</b>. Per ognuno scrivi <b>quante piante</b> (o quante <b>file</b>), le distanze <b>sulla fila</b> e <b>tra le file</b> in centimetri, come lo metti (semina, piantine, semenzaio) e la data. Le distanze partono già strette, per un orto piccolo: i pomodori a 40 × 60 cm, a 20 cm dal bordo. Cambiale come vuoi.",
+    "Vuoi la lattuga due volte? Aggiungila due volte, con due date. In <b>Dove</b> puoi scegliere tu l'aiuola.",
+    "Sotto c'è <b>📐 La proposta</b>, aiuola per aiuola. Per ogni stagione (🌱 primavera, ☀️ estate, 🍂 autunno) c'è il disegno in scala con ogni pianta. In alto c'è il fondo dell'aiuola, e la N segna il nord. Sotto il disegno, per ogni coltura: le file a quanti centimetri dal fondo, quante piante per fila e le date. Le file vanno di traverso, parallele al lato corto. Le piante alte stanno a nord.",
+    "Quando una coltura finisce, la terra si usa ancora: <b>↔️ Libero</b> dice dove e quando c'è posto. Tocca <b>＋</b> per aggiungere quell'ortaggio.",
+    "Va bene? Tocca <b>📝 Scrivi nel diario</b>: le colture vanno nel 📓 Diario «in programma», ognuna con le sue file nella scacchiera dell'aiuola, a strisce di 10 cm. C'è anche una concimazione per aiuola. Se rifai il progetto, quelle non ancora fatte vengono sostituite. <b>🗑️ Togli dal diario</b> le cancella.",
+  ] },
   { ico: "🌙", titolo: "Seminare con la luna", righe: [
     "L'app mostra due lune, calcolate sul telefono senza internet. 🌾 <b>La luna dei contadini</b>: crescente o calante. In crescente si semina ciò che dà frutti e fiori (pomodori, zucchine, fagioli); in calante radici e bulbi, insalate e foglie, i trapianti e i raccolti da conservare.",
     "🌿 <b>La luna dei biodinamici</b> (calendario di Maria Thun): <b>⬆️ ascendente</b> o <b>⬇️ discendente</b> (in discendente si trapianta) e i giorni 🥕 <b>radice</b>, 🥬 <b>foglia</b>, 🌸 <b>fiore</b>, 🍅 <b>frutto</b>, secondo la costellazione. Ogni ortaggio si semina nei giorni della parte che si raccoglie. ⚠️ segna nodi lunari, perigeo ed eclissi, quando è meglio non seminare.",

@@ -1845,6 +1845,8 @@ function moduloImpianto({ aiuolaId, ortaggioId, impianto, celle, griglia } = {})
           v.finito = false; delete v.esito; delete i.esito;
           if (!v.dataFine || (i.finito && v.dataFine <= aISO(oggi()))) { delete v.dataFine; delete i.dataFine; }
         }
+        // Progetto dell'orto: caselle o aiuola cambiate a mano, la fascia delle file non vale più.
+        if (i.fascia && (v.aiuolaId !== i.aiuolaId || String(v.celle ?? "") !== String(i.celle ?? ""))) { delete i.fascia; delete i.mqProgetto; }
         Object.assign(i, v);
       } else S.impianti.push({ id: nuovoId(), finito: false, ...v });
     },
@@ -1975,6 +1977,9 @@ function moduloTrapianto(i) {
         data: v.data, varieta: i.varieta, quantita: n ? `${n} ${n === 1 ? "piantina" : "piantine"}` : "", piantine: n || null, note: i.modo === "acq" ? `Piantine comprate il ${fmt(daISO(i.data))}: ${testoAcquisto(i)}${i.note ? ". " + i.note : ""}` : "",
         daSemenzaio: i.id, celle: celleTrapianto, protezione: v.protezione,
         ...(i.piano ? { piano: i.piano } : {}),
+        // Dal progetto dell'orto: la fascia occupata dalle file (se il trapianto va nell'aiuola prevista).
+        ...(i.progetto ? { progetto: i.progetto } : {}),
+        ...(i.pianoFascia && v.aiuolaId === i.pianoAiuola ? { fascia: i.pianoFascia, mqProgetto: i.pianoMq } : {}),
       });
     },
   });
@@ -2896,6 +2901,7 @@ function vistaOrto(idAiuola) {
       <a class="bottone secondario" href="#controllo">✅ Controlla le colture${(() => { const n = coltureDaControllare().filter((i) => verificaImpianto(i).livello !== "ok").length; return n ? ` (${n} da rivedere)` : ""; })()}</a>
       <button class="secondario" id="diagnosi">🩺 Malattie e parassiti</button>
       ${htmlInvitoPiano(true)}
+      <a class="bottone secondario" href="#progetta">🆕 Progetta l'orto</a>
     </div>`;
 }
 
@@ -4271,7 +4277,7 @@ function esportaIcs() {
 function rotta() {
   const h = location.hash.replace(/^#/, "") || "oggi";
   const [vista, param] = h.split("/");
-  return { vista: ["oggi", "calendario", "orto", "diario", "luogo", "piano", "aiuto", "missioni", "medaglie", "vicini", "dopo", "lavori", "luna", "frutti", "controllo"].includes(vista) ? vista : "oggi", param };
+  return { vista: ["oggi", "calendario", "orto", "diario", "luogo", "piano", "aiuto", "missioni", "medaglie", "vicini", "dopo", "lavori", "luna", "frutti", "controllo", "progetta"].includes(vista) ? vista : "oggi", param };
 }
 
 // Se la finestra cambia molto di larghezza (PC, telefono girato), ridisegno la pianta.
@@ -4293,10 +4299,10 @@ function disegna() {
   const imp = S.impostazioni;
   el("sottotitolo").textContent = (!IN_PROVA && profili().length > 1 ? `👤 ${nomeProfilo(profiloAttivo())} · ` : "")
     + (imp.luogo ? `${imp.luogo}${imp.altitudine != null ? ` · ${Math.round(imp.altitudine)} m` : ""}` : fmtLungo(oggi()));
-  document.querySelectorAll(".schede a").forEach((a) => a.classList.toggle("attiva", a.dataset.vista === (vista === "controllo" && param ? "diario" : vista === "piano" || vista === "controllo" ? "orto" : vista === "medaglie" || vista === "lavori" ? "diario" : ["vicini", "dopo", "luna", "frutti"].includes(vista) ? "calendario" : vista)));
+  document.querySelectorAll(".schede a").forEach((a) => a.classList.toggle("attiva", a.dataset.vista === (vista === "controllo" && param ? "diario" : vista === "piano" || vista === "progetta" || vista === "controllo" ? "orto" : vista === "medaglie" || vista === "lavori" ? "diario" : ["vicini", "dopo", "luna", "frutti"].includes(vista) ? "calendario" : vista)));
 
   document.body.dataset.vista = vista; // sul PC la scheda Orto è più larga (vedi style.css)
-  const viste = { oggi: vistaOggi, calendario: vistaCalendario, orto: () => vistaOrto(param), diario: vistaDiario, luogo: vistaLuogo, piano: vistaPiano, aiuto: vistaAiuto, missioni: () => vistaMissioni(), medaglie: () => vistaMedaglie(), vicini: vistaVicini, dopo: vistaDopo, lavori: vistaLavori, luna: vistaLuna, frutti: vistaFrutti, controllo: () => vistaControllo(param) };
+  const viste = { oggi: vistaOggi, calendario: vistaCalendario, orto: () => vistaOrto(param), diario: vistaDiario, luogo: vistaLuogo, piano: vistaPiano, progetta: vistaProgetta, aiuto: vistaAiuto, missioni: () => vistaMissioni(), medaglie: () => vistaMedaglie(), vicini: vistaVicini, dopo: vistaDopo, lavori: vistaLavori, luna: vistaLuna, frutti: vistaFrutti, controllo: () => vistaControllo(param) };
   const scroll = window.scrollY;
   app.innerHTML = viste[vista]();
   if (disegna.ultima === location.hash) window.scrollTo(0, scroll);
@@ -4305,6 +4311,7 @@ function disegna() {
   if (vista === "oggi") dopoOggi();
   collega(app);
   if (vista === "piano") collegaPiano(app);
+  if (vista === "progetta") collegaProgetta(app);
   if (vista === "luogo") collegaProfili(app);
   if (vista === "luna") collegaLuna(app);
   if (vista === "missioni" || (vista === "medaglie" && IN_PROVA)) collegaMissioni(app);
