@@ -196,7 +196,8 @@ function progCalcola(P) {
     const { s, e } = progPeriodo(v), file = v.unita === "file" ? v.quanti : Math.ceil(v.quanti / progPerFila(v, W0));
     return (PERENNI.has(v.ortaggioId) ? 1e9 : 0) + file * v.tra * Math.min(365, giorniTra(s, e));
   };
-  for (const v of [...voci].sort((x, y) => peso(y) - peso(x))) {
+  // Prima quelle con l'aiuola scelta dall'utente (così le altre ne tengono conto), poi le più grandi.
+  for (const v of [...voci].sort((x, y) => (!!y.aiuola - !!x.aiuola) || peso(y) - peso(x))) {
     const o = PER_ID[v.ortaggioId], { s, e } = progPeriodo(v);
     const alta = ALTE.has(o.id);
     let resto = v.quanti; // piante o file
@@ -326,11 +327,18 @@ function progBozza() {
   if (!zone.includes(P.zona)) P.zona = zone[0] || "";
   return P;
 }
+// Piante in ogni fila: divise in parti uguali (24 in 2 file = 12 e 12, non 20 e 4).
+function progPerOgniFila(p) {
+  const n = p.file.length;
+  if (p.piante == null) return Array(n).fill(p.perFila);
+  const base = Math.floor(p.piante / n), extra = p.piante % n;
+  return Array.from({ length: n }, (_, j) => Math.min(p.perFila, base + (j < extra ? 1 : 0)));
+}
 const progNumeri = (xs) => xs.length === 1 ? `${xs[0]}` : `${xs.slice(0, -1).join(", ")} e ${xs[xs.length - 1]}`;
 function progTestoFile(p, g) {
   const v = p.v, n = p.file.length;
-  const pf = p.piante != null ? Math.min(p.perFila, p.piante) : p.perFila;
-  const quante = progFitta(v) ? "semina continua sulla fila" : `${pf} ${pf === 1 ? "pianta" : "piante"} per fila`;
+  const pf = progPerOgniFila(p), min = Math.min(...pf), max = Math.max(...pf);
+  const quante = progFitta(v) ? "semina continua sulla fila" : `${min === max ? min : `${min}–${max}`} ${max === 1 ? "pianta" : "piante"} per fila`;
   return `${n} ${n === 1 ? "fila" : "file"} a ${progNumeri(p.file)} cm ${progDove(g)} · ${quante}${p.piante != null && n > 1 && p.piante < n * p.perFila ? ` (${p.piante} in tutto)` : ""} · ${v.fila} × ${v.tra} cm`;
 }
 function progTestoDate(p) {
@@ -452,7 +460,7 @@ function htmlProgAiuola(L, ris, P) {
       : ": semina un sovescio (senape, facelia, favino) o copri la terra."}</div>`;
   }).join("");
   return `<div class="prog-aiuola">
-    <h4>${esc(nomeBreveAiuola(a))} <span class="tenue piccolo">${fmtM(a.larghezza)} × ${fmtM(a.lunghezza)} m${a.pacciamatura === "telo" ? " · telo" : ""}${serraNel(a, P.anno) ? " · serra" : ""} · file ${g.righe ? "da sinistra a destra" : "dal fondo verso di te"}</span></h4>
+    <h4>${esc(nomeBreveAiuola(a))} <span class="tenue piccolo">${fmtM(a.larghezza)} × ${fmtM(a.lunghezza)} m${a.pacciamatura === "telo" ? " · telo" : ""}${serraNel(a, P.anno) ? " · serra" : ""} · file ${g.righe ? "orizzontali, contate dal fondo" : "verticali, contate da sinistra"}</span></h4>
     <div class="prog-campi"><label class="piccolo">File <select data-prog-verso="${a.id}">${htmlOpzioni(PROG_VERSI, g.verso)}</select></label></div>
     ${disegni ? `<div class="prog-disegni">${disegni}</div>` : `<p class="tenue piccolo">Vuota.</p>`}
     ${righe ? `<ul class="piccolo prog-righe">${righe}</ul>` : ""}
@@ -481,18 +489,17 @@ function svgProgAiuola(L, dentro, s, e) {
       continue;
     }
     const v = x.posto.v, lato = Math.max(9, Math.min(v.fila, v.tra, 32) * 0.95);
-    let restano = x.posto.piante ?? Infinity; // l'ultima fila può avere meno piante
-    for (const p of x.posto.file) {
+    const perOgni = progPerOgniFila(x.posto);
+    x.posto.file.forEach((p, k) => {
       if (progFitta(v)) {
         const [x0, y0] = xy(p, 5), [x1, y1] = xy(p, g.W - 5);
         h += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#9bd17a" stroke-width="3" stroke-dasharray="4 3"/>`;
         for (let q = 15; q < g.W - 5; q += 30) { const [cx, cy] = xy(p, q); h += iconaSvg(o, cx, cy, 12); }
       } else {
-        const n = Math.min(x.posto.perFila, restano), inizio = (g.W - (n - 1) * v.fila) / 2;
-        restano -= n;
+        const n = perOgni[k], inizio = (g.W - (n - 1) * v.fila) / 2; // fila non piena: piante al centro
         for (let j = 0; j < n; j++) { const [cx, cy] = xy(p, inizio + j * v.fila); h += iconaSvg(o, cx, cy, lato); }
       }
-    }
+    });
   }
   const nord = g.nordDisegno && (() => {
     const [cx, cy] = { su: [W / 2, 9], giu: [W / 2, H - 4], sx: [8, H / 2], dx: [W - 8, H / 2] }[g.nordDisegno];
