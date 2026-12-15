@@ -1846,7 +1846,7 @@ function moduloImpianto({ aiuolaId, ortaggioId, impianto, celle, griglia } = {})
           if (!v.dataFine || (i.finito && v.dataFine <= aISO(oggi()))) { delete v.dataFine; delete i.dataFine; }
         }
         // Progetto dell'orto: caselle o aiuola cambiate a mano, la fascia delle file non vale più.
-        if (i.fascia && (v.aiuolaId !== i.aiuolaId || String(v.celle ?? "") !== String(i.celle ?? ""))) { delete i.fascia; delete i.mqProgetto; }
+        if (i.fascia && (v.aiuolaId !== i.aiuolaId || String(v.celle ?? "") !== String(i.celle ?? ""))) { delete i.fascia; delete i.fasciaRighe; delete i.mqProgetto; }
         Object.assign(i, v);
       } else S.impianti.push({ id: nuovoId(), finito: false, ...v });
     },
@@ -1979,7 +1979,7 @@ function moduloTrapianto(i) {
         ...(i.piano ? { piano: i.piano } : {}),
         // Dal progetto dell'orto: la fascia occupata dalle file (se il trapianto va nell'aiuola prevista).
         ...(i.progetto ? { progetto: i.progetto } : {}),
-        ...(i.pianoFascia && v.aiuolaId === i.pianoAiuola ? { fascia: i.pianoFascia, mqProgetto: i.pianoMq } : {}),
+        ...(i.pianoFascia && v.aiuolaId === i.pianoAiuola ? { fascia: i.pianoFascia, fasciaRighe: i.pianoRighe, mqProgetto: i.pianoMq } : {}),
       });
     },
   });

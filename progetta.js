@@ -4,6 +4,8 @@
 // l'app li mette a file nelle aiuole di un orto (zona), aiuola per aiuola,
 // con le successioni durante l'anno. Le file vanno di traverso all'aiuola
 // (parallele al lato corto), una dietro l'altra lungo il lato lungo: è l'«asse».
+// Dal 1.12 si possono mettere per lungo (P.verso per tutte, P.versoAiuole[id] per
+// una): allora l'asse è il lato corto. fasciaRighe dice com'era l'asse.
 // La scacchiera dell'aiuola diventa a strisce di circa 10 cm lungo l'asse, così
 // ogni fila sta nella sua striscia. Bozza in S.progetto = { zona, anno, voci,
 // accettato }; le colture scritte nel diario hanno progetto = "<zona>|<anno>",
@@ -80,20 +82,25 @@ function progAiuoleZona(zona) { return aiuoleVere().filter((a) => zonaDiAiuola(a
 function progAiuole(zona) { return progAiuoleZona(zona).filter((a) => !progMotivoNo(a)); }
 function progZone() { return zone().filter((z) => progAiuole(z).length); }
 
-// Geometria dell'aiuola: asse lungo il lato lungo, file parallele al lato corto.
-function progGeo(a) {
+// Come vanno le file in un'aiuola: "traverso" (parallele al lato corto) o "lungo".
+function progVerso(P, a) { return P?.versoAiuole?.[a.id] || P?.verso || "traverso"; }
+// Geometria dell'aiuola: di traverso l'asse è il lato lungo e le file sono parallele
+// al lato corto; per lungo il contrario.
+function progGeo(a, verso = "traverso") {
   const larg = Math.round(a.larghezza * 100), lung = Math.round(a.lunghezza * 100);
-  const righe = lung >= larg; // file da sinistra a destra, una dietro l'altra dal fondo verso di te
+  const righe = (lung >= larg) !== (verso === "lungo"); // file da sinistra a destra, una dietro l'altra dal fondo verso di te
   const L = righe ? lung : larg, W = righe ? larg : lung;
   const N = Math.max(2, Math.min(40, Math.round(L / PROG_PASSO)));
   const or = orientamentoZona(zonaDiAiuola(a));
   let nord = null; // "inizio" (fondo o sinistra), "fine" (davanti o destra) o null
+  let nordDisegno = null; // lato del disegno più a nord: "su", "giu", "sx", "dx"
   if (or.attivo) {
     const nx = -or.sin, ny = -or.cos * or.s; // come latoNord in piano.js
     const q = righe ? ny : nx;
     nord = q < -0.38 ? "inizio" : q > 0.38 ? "fine" : null;
+    nordDisegno = Math.abs(ny) >= Math.abs(nx) ? (ny < 0 ? "su" : "giu") : nx < 0 ? "sx" : "dx";
   }
-  return { larg, lung, righe, L, W, N, passo: L / N, nord, griglia: righe ? { righe: N, colonne: 1 } : { righe: 1, colonne: N } };
+  return { larg, lung, righe, verso, L, W, N, passo: L / N, nord, nordDisegno, griglia: righe ? { righe: N, colonne: 1 } : { righe: 1, colonne: N } };
 }
 function progCella(g, p) {
   const k = Math.min(g.N - 1, Math.max(0, Math.floor(p / g.passo)));
@@ -103,7 +110,11 @@ const progDove = (g) => g.righe ? "dal fondo" : "da sinistra";
 
 // Una coltura già scritta (fuori dal progetto) come fascia lungo l'asse.
 function progFasciaDi(i, a, g) {
-  if (i.fascia?.length === 2) return { da: i.fascia[0], a: i.fascia[1] };
+  if (i.fascia?.length === 2) {
+    // File messe nell'altro verso: per questo asse occupano tutta l'aiuola.
+    if (i.fasciaRighe != null && i.fasciaRighe !== g.righe) return { da: 0, a: g.L };
+    return { da: i.fascia[0], a: i.fascia[1] };
+  }
   const celle = i.celle?.length ? i.celle : null;
   if (!celle) return { da: 0, a: g.L };
   const gi = grigliaDi(i, a);
@@ -132,7 +143,7 @@ function progOccupazioni(a, g, anno, chiave) {
     } else if (i.pianoAiuola === a.id && !i.finito && i.pianoData && aiuola(i.aiuolaId)?.semenzaio) {
       s = daISO(i.pianoData);
       e = PERENNI.has(o.id) ? new Date(9999, 0, 1) : fineStimata(o, s);
-      f = i.pianoFascia ? { da: i.pianoFascia[0], a: i.pianoFascia[1] } : progFasciaDi({ celle: i.pianoCelle }, a, g);
+      f = progFasciaDi({ fascia: i.pianoFascia, fasciaRighe: i.pianoRighe, celle: i.pianoCelle }, a, g);
     } else continue;
     if (e < da || s > fino) continue;
     out.push({ fisso: true, id: o.id, s, e, da: f.da, a: f.a });
@@ -177,7 +188,7 @@ function progDataSemenzaio(v) { return piuGiorni(daISO(v.data), -(PER_ID[v.ortag
 // -----------------------------------------------------------------------------
 function progCalcola(P) {
   const chiave = progChiave(P), storia = storiaAiuole(P.anno);
-  const letti = progAiuole(P.zona).map((a, n) => { const g = progGeo(a); return { a, n, g, occ: progOccupazioni(a, g, P.anno, chiave) }; });
+  const letti = progAiuole(P.zona).map((a, n) => { const g = progGeo(a, progVerso(P, a)); return { a, n, g, occ: progOccupazioni(a, g, P.anno, chiave) }; });
   const posti = [], fuori = [];
   const voci = P.voci.filter((v) => PER_ID[v.ortaggioId] && v.fila > 0 && v.tra > 0 && v.quanti > 0 && v.data);
   const W0 = letti[0]?.g.W || 120;
@@ -344,6 +355,7 @@ function vistaProgetta() {
       <div class="prog-campi">
         <label>Orto <select id="prog-zona">${progZone().map((z) => `<option ${z === P.zona ? "selected" : ""}>${esc(z)}</option>`).join("")}</select></label>
         <label>Anno <select id="prog-anno">${anni.map((y) => `<option ${y === P.anno ? "selected" : ""}>${y}</option>`).join("")}</select></label>
+        <label>File <select id="prog-verso">${htmlOpzioni(PROG_VERSI, P.verso || "traverso")}</select></label>
       </div>
       <p class="tenue piccolo">${ris.letti.length} aiuole: ${ris.letti.map((L) => `${esc(nomeBreveAiuola(L.a))} (${fmtM(L.a.larghezza)} × ${fmtM(L.a.lunghezza)} m)`).join(", ")}.
         ${no.length ? `Restano fuori: ${no.map((a) => `${esc(nomeBreveAiuola(a))} (${progMotivoNo(a)})`).join(", ")}.` : ""}
@@ -391,7 +403,7 @@ function htmlProgElenco(P, ris) {
       <label style="flex:1 1 14em">Aggiungi <select id="prog-nuovo"><option value="">— scegli —</option>${htmlOpzioni(opz)}</select></label>
       <button id="prog-aggiungi">＋ Aggiungi</button>
     </div>
-    <p class="tenue piccolo">Le distanze partono strette per un orto piccolo (circa ⅘ sulla fila e ¾ tra le file della scheda): cambiale come vuoi. Le file vanno di traverso all'aiuola, parallele al lato corto.</p>
+    <p class="tenue piccolo">Le distanze partono strette per un orto piccolo (circa ⅘ sulla fila e ¾ tra le file della scheda): cambiale come vuoi. Come vanno le file (di traverso o per lungo) lo scegli in alto per tutte le aiuole, o sotto la proposta aiuola per aiuola.</p>
   </section>`;
 }
 
@@ -407,6 +419,7 @@ function htmlProgProposta(P, ris) {
   </section>`;
 }
 
+const PROG_VERSI = [["traverso", "di traverso (parallele al lato corto)"], ["lungo", "per lungo (parallele al lato lungo)"]];
 const PROG_STAGIONI = (anno) => [
   ["🌱 Primavera", new Date(anno, 2, 1, 12), new Date(anno, 4, 31, 12)],
   ["☀️ Estate", new Date(anno, 5, 1, 12), new Date(anno, 7, 31, 12)],
@@ -440,6 +453,7 @@ function htmlProgAiuola(L, ris, P) {
   }).join("");
   return `<div class="prog-aiuola">
     <h4>${esc(nomeBreveAiuola(a))} <span class="tenue piccolo">${fmtM(a.larghezza)} × ${fmtM(a.lunghezza)} m${a.pacciamatura === "telo" ? " · telo" : ""}${serraNel(a, P.anno) ? " · serra" : ""} · file ${g.righe ? "da sinistra a destra" : "dal fondo verso di te"}</span></h4>
+    <div class="prog-campi"><label class="piccolo">File <select data-prog-verso="${a.id}">${htmlOpzioni(PROG_VERSI, g.verso)}</select></label></div>
     ${disegni ? `<div class="prog-disegni">${disegni}</div>` : `<p class="tenue piccolo">Vuota.</p>`}
     ${righe ? `<ul class="piccolo prog-righe">${righe}</ul>` : ""}
     ${alte.length && g.nord ? `<div class="bene piccolo">☀️ ${nomiBrevi(alte.map((x) => x.id))} sul lato nord (${g.righe ? (g.nord === "inizio" ? "il fondo" : "il davanti") : g.nord === "inizio" ? "a sinistra" : "a destra"}), così non fanno ombra.</div>` : ""}
@@ -480,8 +494,8 @@ function svgProgAiuola(L, dentro, s, e) {
       }
     }
   }
-  const nord = g.nord && (() => {
-    const [cx, cy] = g.righe ? [W / 2, g.nord === "inizio" ? 9 : H - 4] : [g.nord === "inizio" ? 8 : W - 8, H / 2];
+  const nord = g.nordDisegno && (() => {
+    const [cx, cy] = { su: [W / 2, 9], giu: [W / 2, H - 4], sx: [8, H / 2], dx: [W - 8, H / 2] }[g.nordDisegno];
     return `<text x="${cx}" y="${cy}" font-size="11" text-anchor="middle" fill="#fff" font-weight="700">N</text>`;
   })();
   const fondo = a.pacciamatura === "telo" ? "#3a3a3a" : "#8a6a48";
@@ -514,12 +528,12 @@ function progAccetta() {
   cambiaScacchiera(); // le colture che ci sono tengono la loro scacchiera
   const semenzaio = S.aiuole.find((a) => a.semenzaio);
   for (const id of aiuoleUsate) {
-    const a = aiuola(id), g = progGeo(a);
+    const a = aiuola(id), g = progGeo(a, progVerso(P, a));
     a.righe = g.griglia.righe;
     a.colonne = g.griglia.colonne;
   }
   for (const p of ris.posti) {
-    const a = aiuola(p.aiuolaId), g = progGeo(a), v = p.v;
+    const a = aiuola(p.aiuolaId), g = progGeo(a, progVerso(P, a)), v = p.v;
     const celle = ordinaCelle([...new Set(p.file.map((x) => progCella(g, x)))]);
     const quantita = p.piante != null ? `${p.piante} ${p.piante === 1 ? "pianta" : "piante"}` : `${p.file.length} ${p.file.length === 1 ? "fila" : "file"}`;
     const nota = `Progetto dell'orto ${P.anno}: ${progTestoFile(p, g)}.`;
@@ -528,10 +542,10 @@ function progAccetta() {
     if (v.modo === "sem" && semenzaio) {
       S.impianti.push({ id: nuovoId(), ...base, aiuolaId: semenzaio.id, modo: "sem", data: aISO(progDataSemenzaio(v)), celle: [],
         note: `${nota} Trapianto verso il ${fmt(p.s)} in ${nomeAiuolaId(a.id)}.`,
-        pianoAiuola: a.id, pianoCelle: celle, pianoData: aISO(p.s), pianoFascia: [p.da, p.a], pianoMq: mq });
+        pianoAiuola: a.id, pianoCelle: celle, pianoData: aISO(p.s), pianoFascia: [p.da, p.a], pianoRighe: g.righe, pianoMq: mq });
     } else {
       S.impianti.push({ id: nuovoId(), ...base, aiuolaId: a.id, modo: v.modo === "dir" ? "dir" : "tra", data: aISO(p.s), celle,
-        griglia: { ...g.griglia }, fascia: [p.da, p.a], mqProgetto: mq, note: nota });
+        griglia: { ...g.griglia }, fascia: [p.da, p.a], fasciaRighe: g.righe, mqProgetto: mq, note: nota });
     }
   }
   // Una concimazione per aiuola, come nel piano: prima della prima coltura, per la più esigente dei primi 2 mesi.
@@ -562,6 +576,11 @@ function collegaProgetta(root) {
     P.anno = nuovo;
     salva_e_ridisegna();
   });
+  el("prog-verso")?.addEventListener("change", (e) => { P.verso = e.target.value; delete P.versoAiuole; salva_e_ridisegna(); });
+  root.querySelectorAll("[data-prog-verso]").forEach((c) => c.addEventListener("change", () => {
+    P.versoAiuole = { ...(P.versoAiuole || {}), [c.dataset.progVerso]: c.value };
+    salva_e_ridisegna();
+  }));
   su("#prog-aggiungi", () => {
     const id = el("prog-nuovo").value;
     if (!id) return;
@@ -584,7 +603,7 @@ function collegaProgetta(root) {
       v[campo] = n;
     } else if (campo === "unita" && v.unita !== c.value) {
       // Da piante a file e viceversa: lo stesso spazio.
-      const pf = progPerFila(v, progAiuole(P.zona).map(progGeo)[0]?.W || 120);
+      const a0 = progAiuole(P.zona)[0], pf = progPerFila(v, a0 ? progGeo(a0, progVerso(P, a0)).W : 120);
       v.quanti = c.value === "file" ? Math.max(1, Math.ceil(v.quanti / pf)) : v.quanti * pf;
       v.unita = c.value;
     } else if (campo === "modo") {
