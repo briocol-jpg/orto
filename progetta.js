@@ -375,7 +375,11 @@ function vistaProgetta() {
   const intest = `<p><a href="#orto">← Le aiuole</a></p><h2>🆕 Progetta l'orto</h2>`;
   const P = progBozza();
   if (!P.zona) {
-    return `${intest}<section class="carta"><p style="margin-top:0">Per progettare servono aiuole con le <b>misure</b> (larghezza e lunghezza): mettile con ✏️ nella scheda Orto.</p></section>`;
+    const senzaMisure = aiuoleVere().filter((a) => !a.vaso && (!a.larghezza || !a.lunghezza));
+    return `${intest}<section class="carta"><p style="margin-top:0">Per progettare servono aiuole con le <b>misure</b> (larghezza e lunghezza in metri).
+      ${senzaMisure.length ? `Ci sono aiuole senza misure (${senzaMisure.map((a) => esc(nomeAiuola(a))).join(", ")}): aggiungile con ✏️ Modifica aiuola nella scheda Orto, oppure` : "Crea le aiuole qui sotto:"}
+      con <b>＋ Più aiuole insieme</b> le fai tutte in una volta (stesse misure), con <b>＋ Nuova aiuola</b> una per volta.</p>
+      <div class="riga-bottoni" style="margin-bottom:0"><button id="piu-aiuole">＋ Più aiuole insieme</button><button class="secondario" id="nuova-aiuola">＋ Nuova aiuola</button></div></section>`;
   }
   const ris = progCalcola(P);
   const anni = [oggi().getFullYear(), oggi().getFullYear() + 1];
@@ -390,6 +394,7 @@ function vistaProgetta() {
         <label>File <select id="prog-verso">${htmlOpzioni(PROG_VERSI, P.verso || "traverso")}</select></label>
       </div>
       <p class="tenue piccolo">${ris.letti.length} aiuole: ${ris.letti.map((L) => `${esc(nomeBreveAiuola(L.a))} (${fmtM(L.a.larghezza)} × ${fmtM(L.a.lunghezza)} m)`).join(", ")}.
+        <button class="piccolo secondario" id="nuova-aiuola">＋ Nuova aiuola</button>
         ${no.length ? `Restano fuori: ${no.map((a) => `${esc(nomeBreveAiuola(a))} (${progMotivoNo(a)})`).join(", ")}.` : ""}
         ${ris.letti.some((L) => L.g.nord) ? "" : " Per mettere le piante alte a nord indica l'orientamento dell'orto (⚙️ nella pianta)."}</p>
       ${accettate.length ? `<div class="bene">✅ Nel diario ci sono <b>${accettate.length}</b> colture di questo progetto${P.accettato ? ` (scritte il ${fmtAnno(daISO(P.accettato))})` : ""}. Se cambi l'elenco e tocchi di nuovo «Scrivi nel diario», quelle non ancora fatte vengono sostituite.
