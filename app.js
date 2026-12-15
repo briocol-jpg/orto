@@ -1980,6 +1980,7 @@ function moduloTrapianto(i) {
         // Dal progetto dell'orto: la fascia occupata dalle file (se il trapianto va nell'aiuola prevista).
         ...(i.progetto ? { progetto: i.progetto } : {}),
         ...(i.pianoFascia && v.aiuolaId === i.pianoAiuola ? { fascia: i.pianoFascia, fasciaRighe: i.pianoRighe, mqProgetto: i.pianoMq } : {}),
+        ...(i.pianoFine ? { dataFine: i.pianoFine } : {}),
       });
     },
   });

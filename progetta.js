@@ -32,36 +32,45 @@ function progDistanzeRidotte(o) {
 }
 // Spazio dal bordo dell'aiuola (e da un'altra coltura): metà della distanza più piccola.
 function progBordo(v) { return progArrot5(Math.min(v.fila, v.tra) / 2); }
-// Piante in una fila lunga W cm.
-function progPerFila(v, W) {
-  const m = progBordo(v);
-  return W < 2 * m ? 1 : Math.floor((W - 2 * m) / v.fila) + 1;
+// Distanza dal bordo dell'aiuola su un lato con margine mLato: quella scelta per la
+// coltura (v.bordo), se no il margine o il bordo della pianta, il più grande.
+function progDalBordo(v, mLato = 0) {
+  return Number.isFinite(v.bordo) ? v.bordo : Math.max(progBordo(v), mLato);
 }
-// Fascia di n file nel tratto libero [p, q] di un'asse lunga L, appoggiata all'inizio
-// del tratto (o alla fine, versoFine). Verso il bordo dell'aiuola basta il bordo; verso
-// un'altra coltura o la terra libera serve metà della distanza tra le file (così
-// due fasce di pomodori stanno a 60 cm, non a 40).
-function progFasciaIn(v, p, q, L, n, versoFine) {
-  const m = progBordo(v), t2 = Math.max(m, v.tra / 2), span = (n - 1) * v.tra;
-  let da, a, primo;
+// Piante in una fila lunga W cm, con i margini dell'aiuola ai due capi (ma, mb).
+function progPerFila(v, W, ma = 0, mb = 0) {
+  const spazio = W - progDalBordo(v, ma) - progDalBordo(v, mb);
+  return spazio < 0 ? 1 : Math.floor(spazio / v.fila) + 1;
+}
+// Fascia di n file nel tratto libero [p, q] dell'asse di g (lunga g.L), appoggiata
+// all'inizio del tratto (o alla fine, versoFine). Dal bordo dell'aiuola: il margine
+// dell'aiuola (g.mI, g.mF) o il bordo della pianta, il più grande; verso un'altra
+// coltura o la terra libera serve metà della distanza tra le file (così due fasce
+// di pomodori stanno a 60 cm, non a 40).
+function progFasciaIn(v, p, q, g, n, versoFine) {
+  const L = g.L, m = progBordo(v), t2 = Math.max(m, v.tra / 2), span = (n - 1) * v.tra;
+  const mi = progDalBordo(v, g.mI || 0), mf = progDalBordo(v, g.mF || 0);
+  let da, a, primo, ultimo;
   if (!versoFine) {
-    primo = p + (p < 0.5 ? m : t2);
-    const ultimo = primo + span;
-    a = ultimo + t2 <= L + 0.5 ? ultimo + t2 : ultimo + m <= L + 0.5 ? L : Infinity;
+    primo = Math.max(mi, p + (p < 0.5 ? mi : t2));
+    ultimo = primo + span;
+    if (ultimo > L - mf + 0.5) return null;
     da = p;
+    a = Math.min(L, ultimo + t2);
     if (a > q + 0.5) return null;
   } else {
-    const ultimo = q - (q > L - 0.5 ? m : t2);
+    ultimo = Math.min(L - mf, q - (q > L - 0.5 ? mf : t2));
     primo = ultimo - span;
-    da = primo - t2 >= -0.5 ? primo - t2 : primo - m >= -0.5 ? 0 : -Infinity;
+    if (primo < mi - 0.5) return null;
+    da = Math.max(0, primo - t2);
     a = q;
     if (da < p - 0.5) return null;
   }
   return { da: Math.max(0, da), a: Math.min(L, a), file: Array.from({ length: n }, (_, j) => Math.round(primo + j * v.tra)) };
 }
-function progMaxFile(v, p, q, L, versoFine = false) {
+function progMaxFile(v, p, q, g, versoFine = false) {
   let n = 0;
-  while (n < 200 && progFasciaIn(v, p, q, L, n + 1, versoFine)) n++;
+  while (n < 200 && progFasciaIn(v, p, q, g, n + 1, versoFine)) n++;
   return n;
 }
 const progFitta = (v) => v.fila < 10; // semina continua sulla fila
@@ -82,6 +91,13 @@ function progAiuoleZona(zona) { return aiuoleVere().filter((a) => zonaDiAiuola(a
 function progAiuole(zona) { return progAiuoleZona(zona).filter((a) => !progMotivoNo(a)); }
 function progZone() { return zone().filter((z) => progAiuole(z).length); }
 
+// Margini dell'aiuola in cm (come in un foglio): terra dove non va nessuna pianta.
+const PROG_MARGINE = 10;
+const PROG_LATI = [["sx", "sinistra"], ["su", "alto"], ["dx", "destra"], ["giu", "basso"]];
+function progMargini(a) {
+  const m = a.margini || {};
+  return Object.fromEntries(PROG_LATI.map(([k]) => [k, Number.isFinite(m[k]) ? m[k] : PROG_MARGINE]));
+}
 // Come vanno le file in un'aiuola: "traverso" (parallele al lato corto) o "lungo".
 function progVerso(P, a) { return P?.versoAiuole?.[a.id] || P?.verso || "traverso"; }
 // Geometria dell'aiuola: di traverso l'asse è il lato lungo e le file sono parallele
@@ -100,7 +116,10 @@ function progGeo(a, verso = "traverso") {
     nord = q < -0.38 ? "inizio" : q > 0.38 ? "fine" : null;
     nordDisegno = Math.abs(ny) >= Math.abs(nx) ? (ny < 0 ? "su" : "giu") : nx < 0 ? "sx" : "dx";
   }
-  return { larg, lung, righe, verso, L, W, N, passo: L / N, nord, nordDisegno, griglia: righe ? { righe: N, colonne: 1 } : { righe: 1, colonne: N } };
+  // Margini lungo l'asse (mI all'inizio, mF alla fine) e ai capi delle file (mA, mB).
+  const mg = progMargini(a);
+  const [mI, mF, mA, mB] = righe ? [mg.su, mg.giu, mg.sx, mg.dx] : [mg.sx, mg.dx, mg.su, mg.giu];
+  return { larg, lung, righe, verso, mI, mF, mA, mB, L, W, N, passo: L / N, nord, nordDisegno, griglia: righe ? { righe: N, colonne: 1 } : { righe: 1, colonne: N } };
 }
 function progCella(g, p) {
   const k = Math.min(g.N - 1, Math.max(0, Math.floor(p / g.passo)));
@@ -142,7 +161,7 @@ function progOccupazioni(a, g, anno, chiave) {
       f = progFasciaDi(i, a, g);
     } else if (i.pianoAiuola === a.id && !i.finito && i.pianoData && aiuola(i.aiuolaId)?.semenzaio) {
       s = daISO(i.pianoData);
-      e = PERENNI.has(o.id) ? new Date(9999, 0, 1) : fineStimata(o, s);
+      e = PERENNI.has(o.id) ? new Date(9999, 0, 1) : i.pianoFine ? daISO(i.pianoFine) : fineStimata(o, s);
       f = progFasciaDi({ fascia: i.pianoFascia, fasciaRighe: i.pianoRighe, celle: i.pianoCelle }, a, g);
     } else continue;
     if (e < da || s > fino) continue;
@@ -177,9 +196,14 @@ function progPrimaData(o, modo, anno) {
   const w = finestreAnno(o, f, anno)[0] || finestreAnno(o, f === "tra" ? "dir" : "tra", anno)[0];
   return w ? w.inizio : new Date(anno, 3, 15, 12);
 }
+// Periodo della coltura: la fine la sceglie l'utente (v.fine) o è stimata.
+function progFineStimata(v) {
+  const o = PER_ID[v.ortaggioId];
+  return PERENNI.has(o.id) ? new Date(9999, 0, 1) : fineStimata(o, daISO(v.data));
+}
 function progPeriodo(v) {
-  const o = PER_ID[v.ortaggioId], s = daISO(v.data);
-  return { s, e: PERENNI.has(o.id) ? new Date(9999, 0, 1) : fineStimata(o, s) };
+  const s = daISO(v.data), fine = v.fine && !PERENNI.has(v.ortaggioId) ? daISO(v.fine) : null;
+  return { s, e: fine && fine > s ? fine : progFineStimata(v) };
 }
 function progDataSemenzaio(v) { return piuGiorni(daISO(v.data), -(PER_ID[v.ortaggioId].semTrap || 6) * 7); }
 
@@ -205,9 +229,9 @@ function progCalcola(P) {
       let meglio = null;
       for (const L of letti) {
         if (v.aiuola && L.a.id !== v.aiuola) continue;
-        const liberi = progLiberi(L.g, L.occ, s, e).map(([p, q]) => ({ p, q, n: progMaxFile(v, p, q, L.g.L) })).filter((x) => x.n > 0);
+        const liberi = progLiberi(L.g, L.occ, s, e).map(([p, q]) => ({ p, q, n: progMaxFile(v, p, q, L.g) })).filter((x) => x.n > 0);
         if (!liberi.length) continue;
-        const perFila = progPerFila(v, L.g.W);
+        const perFila = progPerFila(v, L.g.W, L.g.mA, L.g.mB);
         const servono = v.unita === "file" ? resto : Math.ceil(resto / perFila);
         const pt = progPunteggio(v, o, L, s, e, storia, servono, liberi, P.anno);
         if (!meglio || pt > meglio.pt) meglio = { L, pt, liberi, servono, perFila };
@@ -221,7 +245,7 @@ function progCalcola(P) {
       const n = Math.min(t.n, servono);
       // Le alte contro il lato nord, le altre contro il lato sud (senza nord: dal fondo o da sinistra).
       const versoFine = alta ? g.nord === "fine" : g.nord === "inizio";
-      const f = progFasciaIn(v, t.p, t.q, g.L, n, versoFine) || progFasciaIn(v, t.p, t.q, g.L, n, !versoFine);
+      const f = progFasciaIn(v, t.p, t.q, g, n, versoFine) || progFasciaIn(v, t.p, t.q, g, n, !versoFine);
       const { da, a: fino, file } = f;
       const piante = v.unita === "file" ? null : Math.min(resto, n * perFila);
       const posto = { v, k: v.k, aiuolaId: L.a.id, da, a: fino, file, perFila, piante, s, e };
@@ -299,7 +323,7 @@ function progCandidati(L, b, storia) {
   for (const x of CANDIDATI_LIBERI()) {
     if (vicini.some((y) => nemiciDi(x.id).includes(y.id)) || prima.includes(x.fam) || vecchie.includes(x.fam)) continue;
     const d0 = progDistanzeRidotte(x);
-    const nf = Math.min(4, progMaxFile(d0, b.da, b.a, L.g.L));
+    const nf = Math.min(4, progMaxFile(d0, b.da, b.a, L.g));
     if (!nf) continue;
     let q = null;
     for (const f of ["dir", "tra"]) {
@@ -344,7 +368,7 @@ function progTestoFile(p, g) {
 function progTestoDate(p) {
   const v = p.v;
   const inizio = v.modo === "dir" ? `semina ~${fmt(p.s)}` : v.modo === "sem" ? `semenzaio ~${fmt(progDataSemenzaio(v))} → trapianto ~${fmt(p.s)}` : `trapianto ~${fmt(p.s)}`;
-  return `${inizio} · ${p.e.getFullYear() > 9000 ? "perenne" : `fino a ~${fmt(p.e)}${p.e.getFullYear() !== p.s.getFullYear() ? " " + p.e.getFullYear() : ""}`}`;
+  return `${inizio} · ${p.e.getFullYear() > 9000 ? "perenne" : `fino ${v.fine ? "al " : "a ~"}${fmt(p.e)}${p.e.getFullYear() !== p.s.getFullYear() ? " " + p.e.getFullYear() : ""}`}`;
 }
 
 function vistaProgetta() {
@@ -377,7 +401,7 @@ function vistaProgetta() {
 function nomeBreveAiuola(a) { return nomeAiuola(a).replace(/ \([^)]*\)$/, ""); }
 
 function htmlProgElenco(P, ris) {
-  const W = ris.letti[0]?.g.W || 120;
+  const g0 = ris.letti[0]?.g, W = g0?.W || 120, mA = g0?.mA || 0, mB = g0?.mB || 0;
   const opzAiuole = [["", "aiuola: la sceglie l'app"], ...ris.letti.map((L) => [L.a.id, nomeBreveAiuola(L.a)])];
   const righe = P.voci.filter((v) => PER_ID[v.ortaggioId]).map((v) => {
     const o = PER_ID[v.ortaggioId], sch = progDistanzeScheda(o);
@@ -394,11 +418,13 @@ function htmlProgElenco(P, ris) {
         <label>&nbsp;<select data-prog="${k}|unita">${htmlOpzioni([["piante", "piante"], ["file", "file"]], v.unita)}</select></label>
         <label>Sulla fila (cm) <input type="number" min="1" step="1" inputmode="numeric" class="corto" data-prog="${k}|fila" value="${v.fila}"></label>
         <label>Tra le file (cm) <input type="number" min="5" step="1" inputmode="numeric" class="corto" data-prog="${k}|tra" value="${v.tra}"></label>
+        <label>Dal bordo (cm) <input type="number" min="0" step="1" inputmode="numeric" class="corto" data-prog="${k}|bordo" value="${Number.isFinite(v.bordo) ? v.bordo : ""}" placeholder="${progDalBordo({ ...v, bordo: undefined }, mA)}"></label>
         <label>Come <select data-prog="${k}|modo">${htmlOpzioni(modi.map((x) => [x[0], x[1]]), v.modo)}</select></label>
         <label>${v.modo === "dir" ? "Semina" : "Trapianto"} <input type="date" data-prog="${k}|data" value="${v.data}"></label>
+        ${PERENNI.has(o.id) ? "" : `<label>Fine${v.fine ? "" : " (stimata)"} <input type="date" data-prog="${k}|fine" value="${aISO(progPeriodo(v).e)}"></label>`}
         <label>Dove <select data-prog="${k}|aiuola">${htmlOpzioni(opzAiuole, v.aiuola)}</select></label>
       </div>
-      <div class="tenue piccolo">Nella scheda ${sch.fila} × ${sch.tra} cm${progFitta(v) ? "" : ` · su ${Math.round(W)} cm ci stanno ${progPerFila(v, W)} ${progPerFila(v, W) === 1 ? "pianta" : "piante"} per fila`} · ${progBordo(v)} cm dal bordo
+      <div class="tenue piccolo">Nella scheda ${sch.fila} × ${sch.tra} cm${progFitta(v) ? "" : ` · su ${Math.round(W)} cm ci stanno ${progPerFila(v, W, mA, mB)} ${progPerFila(v, W, mA, mB) === 1 ? "pianta" : "piante"} per fila`} · ${progDalBordo(v, mA)} cm dal bordo${Number.isFinite(v.bordo) ? " (scelto da te)" : ""}
         ${v.modo === "sem" ? ` · semina in semenzaio ~${fmt(progDataSemenzaio(v))}` : ""}
         ${fin.length ? ` · periodo giusto ${fin.join(", ")}` : ""}</div>
       ${fuori ? `<div class="avviso piccolo">📅 Il ${fmt(d)} è fuori dal periodo giusto.</div>` : ""}
@@ -438,9 +464,13 @@ function htmlProgAiuola(L, ris, P) {
   const { a, g } = L;
   const qui = L.occ.filter((x) => x.posto || x.fisso).sort((x, y) => x.s - y.s || x.da - y.da);
   const nuove = qui.filter((x) => x.posto);
-  const disegni = PROG_STAGIONI(P.anno).map(([nome, s, e]) => {
+  let autunno = false;
+  const disegni = PROG_STAGIONI(P.anno).map(([nome, s, e], k) => {
     const dentro = qui.filter((x) => progInsieme(x, s, e));
-    return dentro.length ? `<figure class="prog-disegno">${svgProgAiuola(L, dentro, s, e)}<figcaption>${nome}</figcaption></figure>` : "";
+    if (k === 2) autunno = dentro.length > 0;
+    // Inverno vuoto dopo un autunno con colture: si disegna lo stesso, per ricordarsi di concimare.
+    if (!dentro.length && !(k === 3 && autunno)) return "";
+    return `<figure class="prog-disegno">${svgProgAiuola(L, dentro, s, e)}<figcaption>${nome}${dentro.length ? "" : "<br>vuota: concima"}</figcaption></figure>`;
   }).join("");
   const righe = qui.map((x) => x.posto
     ? `<li>${nomeOrtaggio(x.id)} · ${progTestoFile(x.posto, g)}<br><span class="tenue">${progTestoDate(x.posto)}</span></li>`
@@ -461,7 +491,9 @@ function htmlProgAiuola(L, ris, P) {
   }).join("");
   return `<div class="prog-aiuola">
     <h4>${esc(nomeBreveAiuola(a))} <span class="tenue piccolo">${fmtM(a.larghezza)} × ${fmtM(a.lunghezza)} m${a.pacciamatura === "telo" ? " · telo" : ""}${serraNel(a, P.anno) ? " · serra" : ""} · file ${g.righe ? "orizzontali, contate dal fondo" : "verticali, contate da sinistra"}</span></h4>
-    <div class="prog-campi"><label class="piccolo">File <select data-prog-verso="${a.id}">${htmlOpzioni(PROG_VERSI, g.verso)}</select></label></div>
+    <div class="prog-campi"><label class="piccolo">File <select data-prog-verso="${a.id}">${htmlOpzioni(PROG_VERSI, g.verso)}</select></label>
+      <span class="piccolo" style="align-self:center;margin-top:6px">Margini (cm):</span>
+      ${PROG_LATI.map(([k, nome]) => `<label class="piccolo">${nome} <input type="number" min="0" max="100" step="1" inputmode="numeric" class="corto" data-prog-margine="${a.id}|${k}" value="${progMargini(a)[k]}"></label>`).join("")}</div>
     ${disegni ? `<div class="prog-disegni">${disegni}</div>` : `<p class="tenue piccolo">Vuota.</p>`}
     ${righe ? `<ul class="piccolo prog-righe">${righe}</ul>` : ""}
     ${alte.length && g.nord ? `<div class="bene piccolo">☀️ ${nomiBrevi(alte.map((x) => x.id))} sul lato nord (${g.righe ? (g.nord === "inizio" ? "il fondo" : "il davanti") : g.nord === "inizio" ? "a sinistra" : "a destra"}), così non fanno ombra.</div>` : ""}
@@ -479,6 +511,10 @@ function svgProgAiuola(L, dentro, s, e) {
   for (const x of [...dentro].sort((p, q) => giorni(q) - giorni(p))) if (!scelte.some((y) => y.da < x.a - 1 && x.da < y.a - 1)) scelte.push(x);
   let h = "";
   const xy = (p, q) => g.righe ? [q, p] : [p, q];
+  // Margini dell'aiuola: riquadro tratteggiato.
+  const mg = progMargini(a);
+  if (mg.sx + mg.dx < W && mg.su + mg.giu < H && (mg.sx || mg.dx || mg.su || mg.giu))
+    h += `<rect x="${mg.sx}" y="${mg.su}" width="${W - mg.sx - mg.dx}" height="${H - mg.su - mg.giu}" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="3 3"/>`;
   for (const x of scelte) {
     const o = PER_ID[x.id];
     if (!x.posto) { // coltura che c'era già: fascia grigia con un'icona
@@ -489,14 +525,15 @@ function svgProgAiuola(L, dentro, s, e) {
       continue;
     }
     const v = x.posto.v, lato = Math.max(9, Math.min(v.fila, v.tra, 32) * 0.95);
+    const q0 = progDalBordo(v, g.mA), q1 = g.W - progDalBordo(v, g.mB); // dove sta la fila
     const perOgni = progPerOgniFila(x.posto);
     x.posto.file.forEach((p, k) => {
       if (progFitta(v)) {
-        const [x0, y0] = xy(p, 5), [x1, y1] = xy(p, g.W - 5);
+        const [x0, y0] = xy(p, q0), [x1, y1] = xy(p, q1);
         h += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#9bd17a" stroke-width="3" stroke-dasharray="4 3"/>`;
-        for (let q = 15; q < g.W - 5; q += 30) { const [cx, cy] = xy(p, q); h += iconaSvg(o, cx, cy, 12); }
+        for (let q = q0 + 10; q < q1; q += 30) { const [cx, cy] = xy(p, q); h += iconaSvg(o, cx, cy, 12); }
       } else {
-        const n = perOgni[k], inizio = (g.W - (n - 1) * v.fila) / 2; // fila non piena: piante al centro
+        const n = perOgni[k], inizio = (q0 + q1 - (n - 1) * v.fila) / 2; // fila non piena: piante al centro
         for (let j = 0; j < n; j++) { const [cx, cy] = xy(p, inizio + j * v.fila); h += iconaSvg(o, cx, cy, lato); }
       }
     });
@@ -549,10 +586,10 @@ function progAccetta() {
     if (v.modo === "sem" && semenzaio) {
       S.impianti.push({ id: nuovoId(), ...base, aiuolaId: semenzaio.id, modo: "sem", data: aISO(progDataSemenzaio(v)), celle: [],
         note: `${nota} Trapianto verso il ${fmt(p.s)} in ${nomeAiuolaId(a.id)}.`,
-        pianoAiuola: a.id, pianoCelle: celle, pianoData: aISO(p.s), pianoFascia: [p.da, p.a], pianoRighe: g.righe, pianoMq: mq });
+        pianoAiuola: a.id, pianoCelle: celle, pianoData: aISO(p.s), pianoFascia: [p.da, p.a], pianoRighe: g.righe, pianoMq: mq, ...(v.fine ? { pianoFine: aISO(p.e) } : {}) });
     } else {
       S.impianti.push({ id: nuovoId(), ...base, aiuolaId: a.id, modo: v.modo === "dir" ? "dir" : "tra", data: aISO(p.s), celle,
-        griglia: { ...g.griglia }, fascia: [p.da, p.a], fasciaRighe: g.righe, mqProgetto: mq, note: nota });
+        griglia: { ...g.griglia }, fascia: [p.da, p.a], fasciaRighe: g.righe, mqProgetto: mq, note: nota, ...(v.fine ? { dataFine: aISO(p.e) } : {}) });
     }
   }
   // Una concimazione per aiuola, come nel piano: prima della prima coltura, per la più esigente dei primi 2 mesi.
@@ -579,11 +616,16 @@ function collegaProgetta(root) {
   el("prog-zona")?.addEventListener("change", (e) => { P.zona = e.target.value; for (const v of P.voci) v.aiuola = ""; salva_e_ridisegna(); });
   el("prog-anno")?.addEventListener("change", (e) => {
     const nuovo = Number(e.target.value), d = nuovo - P.anno;
-    for (const v of P.voci) v.data = aISO(spostaAnni(v.data, d));
+    for (const v of P.voci) { v.data = aISO(spostaAnni(v.data, d)); if (v.fine) v.fine = aISO(spostaAnni(v.fine, d)); }
     P.anno = nuovo;
     salva_e_ridisegna();
   });
   el("prog-verso")?.addEventListener("change", (e) => { P.verso = e.target.value; delete P.versoAiuole; salva_e_ridisegna(); });
+  root.querySelectorAll("[data-prog-margine]").forEach((c) => c.addEventListener("change", () => {
+    const [id, lato] = c.dataset.progMargine.split("|"), a = aiuola(id), n = Math.round(Number(String(c.value).replace(",", ".")));
+    if (a && n >= 0 && n <= 100) a.margini = { ...progMargini(a), [lato]: n };
+    salva_e_ridisegna();
+  }));
   root.querySelectorAll("[data-prog-verso]").forEach((c) => c.addEventListener("change", () => {
     P.versoAiuole = { ...(P.versoAiuole || {}), [c.dataset.progVerso]: c.value };
     salva_e_ridisegna();
@@ -604,7 +646,12 @@ function collegaProgetta(root) {
     const [k, campo] = c.dataset.prog.split("|");
     const v = P.voci.find((x) => x.k === k);
     if (!v) return;
-    if (["quanti", "fila", "tra"].includes(campo)) {
+    if (campo === "bordo") {
+      // Vuoto = margine dell'aiuola o bordo della pianta.
+      const n = Math.round(Number(String(c.value).replace(",", ".")));
+      if (String(c.value).trim() === "") delete v.bordo;
+      else if (n >= 0 && n <= 100) v.bordo = n;
+    } else if (["quanti", "fila", "tra"].includes(campo)) {
       const n = Math.round(Number(String(c.value).replace(",", ".")));
       if (!(n > 0)) { salva_e_ridisegna(); return; }
       v[campo] = n;
@@ -620,6 +667,12 @@ function collegaProgetta(root) {
     } else if (campo === "data") {
       if (!c.value) { salva_e_ridisegna(); return; }
       v.data = c.value;
+      if (v.fine && v.fine <= v.data) delete v.fine;
+    } else if (campo === "fine") {
+      // Vuota = torna la fine stimata; prima dell'inizio non vale.
+      if (!c.value || c.value === aISO(progFineStimata(v))) delete v.fine;
+      else if (c.value > v.data) v.fine = c.value;
+      else alert("La fine deve venire dopo l'inizio.");
     } else v[campo] = c.value;
     salva_e_ridisegna();
   }));
