@@ -116,6 +116,7 @@ const GUIDA = [
     "Compare <b>🔄 C'è una versione nuova</b>? Toccalo: l'app si aggiorna. L'app controlla da sola quando la apri o ci torni; per controllare subito, in fondo a questa pagina ❓ tocca <b>🔄 Controlla aggiornamenti</b> (lì c'è anche il numero della versione).",
   ] },
   { ico: "👥", titolo: "Più persone, più orti", righe: [
+    "Vuoi consigliare l'app a un amico? In fondo a 📍 Luogo, in <b>Consiglia l'app</b>, tocca <b>💬 WhatsApp</b> o <b>📧 Email</b>: parte un messaggio con il link e le istruzioni per installarla.",
     "Vuoi far vedere il tuo orto a un vicino? Tocca <b>📤 Invia copia</b> in 📍 Luogo e mandagliela su WhatsApp.",
     "Lui, in WhatsApp, <b>tiene premuto</b> il messaggio col file, tocca ↗️ <b>Condividi</b> e sceglie <b>Il mio orto</b>: l'app si apre e chiede se è l'orto di un'altra persona. Il suo non cambia.",
     "Oppure, nel suo telefono, in 📍 Luogo tocca <b>📥 Aggiungi l'orto di un'altra persona</b> e sceglie il file (di solito è in «Recenti»).",

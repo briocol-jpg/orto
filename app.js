@@ -3767,6 +3767,15 @@ function vistaLuogo() {
       <div class="riga-bottoni"><button class="secondario" id="ics">📅 Scarica promemoria (.ics)</button></div>
     </section>
     ${htmlProfili()}
+    <h2>Consiglia l'app</h2>
+    <section class="carta">
+      <p class="tenue piccolo">Manda a un amico il link per installare l'app, con le istruzioni.</p>
+      <div class="riga-bottoni">
+        <button class="secondario" id="invita-whatsapp">💬 WhatsApp</button>
+        <button class="secondario" id="invita-email">📧 Email</button>
+        ${navigator.share ? `<button class="secondario" id="invita-altre">📤 Altre app</button>` : ""}
+      </div>
+    </section>
     <p><a class="bottone secondario" href="#aiuto">❓ Come si usa l'app</a></p>`;
 }
 
@@ -4149,6 +4158,10 @@ function esportaDati() {
   scaricaFile(`orto-copia-${aISO(oggi())}.json`, JSON.stringify(S, null, 1), "application/json");
 }
 
+// «Consiglia l'app»: il link di installazione con le istruzioni, per WhatsApp o email.
+const TESTO_INVITO = "Ti consiglio «Il mio orto», un'app gratuita per l'orto: calendario di semine e raccolti tarato sul tuo luogo, aiuole con le rotazioni, diario, meteo e riconoscimento delle malattie da una foto.\n\n"
+  + "Aprila con Chrome: https://briocol-jpg.github.io/orto/\npoi tocca ⋮ (in alto a destra) e «Installa app» (su iPhone e iPad, con Safari: Condividi → «Aggiungi alla schermata Home»).";
+
 // «Invia copia»: una finestrella con le scelte. Sul telefono il menu Condividi
 // (WhatsApp, email, Drive…: lì si sceglie l'app); sul computer, dove i siti non
 // possono allegare file, la copia si scarica e si apre WhatsApp Web o la posta,
@@ -4415,6 +4428,9 @@ function collega(root) {
   su("#date-brinate", modificaDateBrinate);
   root.querySelector("#luna-modo")?.addEventListener("change", (e) => { S.impostazioni.luna = e.target.value; salva_e_ridisegna(); });
   su("#invia", inviaCopia);
+  su("#invita-whatsapp", () => window.open(`https://wa.me/?text=${encodeURIComponent(TESTO_INVITO)}`, "_blank", "noopener"));
+  su("#invita-email", () => { location.href = `mailto:?subject=${encodeURIComponent("Ti consiglio l'app «Il mio orto»")}&body=${encodeURIComponent(TESTO_INVITO)}`; });
+  su("#invita-altre", () => navigator.share({ title: "Il mio orto", text: TESTO_INVITO }).catch(() => {}));
   su("#esporta", esportaDati);
   su("#copie-automatiche", finestraCopieAutomatiche);
   root.querySelector("#giorni-copie")?.addEventListener("change", (e) => { localStorage.setItem(GIORNI_COPIE, e.target.value); copiaAutomatica(); });
