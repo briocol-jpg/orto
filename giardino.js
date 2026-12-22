@@ -592,11 +592,11 @@ function htmlGoogleGiardino() {
       </div>
       <div class="riga-bottoni">
         ${puoFoto && g ? `<button id="google-foto">📸 Fotografa (2D, già in scala)</button>` : ""}
-        ${g ? `<a class="bottone secondario" target="_blank" rel="noopener" href="https://www.google.com/maps/@${g.lat.toFixed(6)},${g.lon.toFixed(6)},${Math.round(mppGoogle(g) * 900)}m/data=!3m1!1e3">🧭 Vista 3D: apri Google Maps</a>` : ""}
+        ${g ? `<a class="bottone secondario" target="_blank" rel="noopener" href="https://www.google.com/maps/@${g.lat.toFixed(6)},${g.lon.toFixed(6)},${Math.max(80, Math.round(mppGoogle(g) * 700))}a,35y,0h,45t/data=!3m1!1e3">🧭 Vista 3D: apri Google Maps</a>` : ""}
         ${puoFoto ? `<button class="secondario" id="google-foto-scheda">📸 Fotografa la scheda di Google (3D)</button>` : ""}
         <button class="secondario" id="google-chiudi">✖ Chiudi</button>
       </div>
-      ${puoFoto ? `<p class="tenue piccolo">Per il 3D: tocca <b>🧭 Vista 3D</b>, in Google Maps inclina la vista (tasto 3D o Ctrl + trascina) e centra il giardino, torna qui e tocca <b>📸 Fotografa la scheda di Google</b>: scegli la scheda di Google Maps, poi ritaglia il giardino col mouse. La foto 3D va allineata a mano con ➖ ➕ come una foto tua.</p>` : ""}
+      ${puoFoto ? `<p class="tenue piccolo">Per il 3D: tocca <b>🧭 Vista 3D</b>, Google Maps si apre già inclinato (se resta dritto: in basso a sinistra «Livelli» → «Altro» → accendi «Visualizzazione globo», poi tieni premuto Ctrl e trascina col mouse per inclinare); centra il giardino, torna qui e tocca <b>📸 Fotografa la scheda di Google</b>: scegli la scheda di Google Maps, poi ritaglia il giardino col mouse. La foto 3D va allineata a mano con ➖ ➕ come una foto tua.</p>` : ""}
       <p class="tenue piccolo">Immagini © Google. La foto resta solo su questo dispositivo, per uso personale.</p>
     </div>`;
 }
