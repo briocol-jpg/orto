@@ -589,6 +589,8 @@ details.sfondo-giardino summary { cursor: pointer; font-weight: 600; }
 .barra-allinea .gruppo { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
 .barra-allinea button.piccolo { padding: 3px 7px; min-height: 0; }
 .barra-allinea .chip { padding: 2px 8px; }
+.barra-allinea .chip.attiva { background: var(--verde); color: #fff; border-color: var(--verde); font-weight: 700; }
+@media (prefers-color-scheme: dark) { .barra-allinea .chip.attiva { color: #10180f; } }
 .barra-allinea .misura { font-size: 0.8rem; }
 .google-giardino { position: fixed; inset: 0; z-index: 2000; background: var(--sfondo, #f6f3ea); display: flex; flex-direction: column; padding: 6px 10px; gap: 2px; }
 .google-giardino > p { margin: 2px 0 !important; }
