@@ -584,5 +584,12 @@ details.sfondo-giardino { margin-top: 10px; border-top: 1px solid var(--linea); 
 details.sfondo-giardino summary { cursor: pointer; font-weight: 600; }
 .comandi-sfondo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
 .comandi-sfondo > span:first-child { min-width: 9em; }
+.google-giardino { position: fixed; inset: 0; z-index: 2000; background: var(--sfondo, #f6f3ea); display: flex; flex-direction: column; padding: 6px 10px; gap: 2px; }
+.google-giardino > p { margin: 2px 0 !important; }
+.google-giardino .comandi-sfondo, .google-giardino .riga-bottoni { margin: 2px 0; justify-content: center; }
+.google-cornice { position: relative; flex: 1; min-height: 200px; border-radius: 6px; overflow: hidden; background: #ddd; }
+.google-cornice iframe { width: 100%; height: 100%; border: 0; display: block; }
+.google-velo { position: absolute; inset: 0; }
+.google-mirino { position: absolute; border: 2px dashed #ffe14d; box-shadow: 0 0 0 1px rgba(0,0,0,.4); pointer-events: none; }
 .icona-albero { width: 1.2em; height: 1.2em; vertical-align: -0.22em; }
 button.link { background: none; border: none; padding: 0; margin: 0; width: auto; font: inherit; color: var(--verde); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 0; display: inline; border-radius: 0; }

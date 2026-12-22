@@ -427,9 +427,12 @@ function htmlPannelloSfondo() {
         ${S.impostazioni.lat != null ? `<button class="secondario" data-satellite="orto">🛰️ Satellite alla posizione dell'orto</button>` : ""}
         <button class="secondario" id="sfondo-cambia">📷 Cambia foto</button>
         <button class="secondario" id="sfondo-togli">🗑️ Togli la foto</button>
-      </div>`
+      </div>
+      ${htmlGoogleGiardino()}`
     : `<p class="piccolo" style="margin:6px 0">Puoi mettere sotto i cerchi una foto vera del giardino vista dall'alto. La foto resta solo su questo telefono o PC e non viene mandata a nessuno.</p>
-      <p class="piccolo" style="margin:6px 0"><b>Il modo più facile:</b> mettiti in mezzo al giardino col telefono e tocca <b>🛰️ Satellite dove sono</b>. L'app scarica la foto dal satellite della zona (da Esri World Imagery, gratuita) già alla scala giusta: poi la sposti con le frecce finché gli alberi stanno sotto i cerchi.</p>
+      <p class="piccolo" style="margin:6px 0"><b>Dal PC, la foto più nitida:</b> tocca <b>🌍 Foto da Google Maps</b>, centra il giardino e fotografalo: l'app lo mette sotto la mappa già alla misura giusta.</p>
+      ${htmlGoogleGiardino()}
+      <p class="piccolo" style="margin:6px 0"><b>Dal telefono, in giardino:</b> mettiti in mezzo al giardino col telefono e tocca <b>🛰️ Satellite dove sono</b>. L'app scarica la foto dal satellite della zona (da Esri World Imagery, gratuita) già alla scala giusta: poi la sposti con le frecce finché gli alberi stanno sotto i cerchi.</p>
       <div class="riga-bottoni">
         <button data-satellite="gps">🛰️ Satellite dove sono (GPS)</button>
         ${S.impostazioni.lat != null ? `<button class="secondario" data-satellite="orto">🛰️ Satellite alla posizione dell'orto</button>` : ""}
@@ -546,6 +549,116 @@ function sfondoDalSatellite(bottone, daGPS) {
     (e) => { alert("Posizione non disponibile: " + e.message + ". Controlla che la localizzazione sia attiva e che il sito abbia il permesso."); fine(); },
     { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 },
   );
+}
+
+// 🌍 Foto da Google Maps (dal 1.26): la finestrella che Google dà con «Condividi →
+// Incorpora una mappa» (senza chiave), vista satellite, zoom e centro decisi
+// dall'app (un velo sopra impedisce di trascinarla, così scala e centro sono noti).
+// «📸 Fotografa» usa la condivisione della scheda (getDisplayMedia, solo PC: i
+// telefoni non la hanno), ritaglia l'interno della finestrella (GOOGLE_BORDO px
+// per lato, dove ci sono i bottoni di Google) e la mette come foto dall'alto.
+let googleAperto = false;
+const GOOGLE_BORDO = 56;
+function geoGoogle() {
+  const imp = S.impostazioni;
+  const g = imp.giardinoGeo;
+  if (g && Number.isFinite(g.lat) && Number.isFinite(g.lon)) return g;
+  return imp.lat != null ? { lat: Number(imp.lat), lon: Number(imp.lon), z: 19 } : null;
+}
+function mppGoogle(g) { return 156543.03392 * Math.cos(g.lat * Math.PI / 180) / 2 ** g.z; }
+function htmlGoogleGiardino() {
+  const g = geoGoogle();
+  const puoFoto = Boolean(navigator.mediaDevices?.getDisplayMedia);
+  if (!googleAperto) return `<div class="riga-bottoni"><button class="secondario" id="google-apri">🌍 Foto da Google Maps${puoFoto ? "" : " (vedi)"}</button></div>`;
+  const centro = g ? `${g.lat.toFixed(6)},${g.lon.toFixed(6)}` : "45.85,9.39";
+  return `<div class="google-giardino">
+      <p class="piccolo" style="margin:6px 0">Centra il giardino con le frecce e ingrandisci con ➕ finché il giardino riempie il riquadro (la mappa di Google non si trascina: così l'app sa la misura giusta). Il riquadro tratteggiato è la parte che diventa la foto.${puoFoto ? " Poi tocca <b>📸 Fotografa</b>: il browser chiede quale scheda condividere, scegli <b>questa scheda</b>." : " <b>Su questo dispositivo la fotografia non si può fare</b> (i telefoni non lo permettono alle pagine web): falla dal PC e passa la foto col file delle piante."}</p>
+      <div class="google-cornice"><iframe src="https://maps.google.com/maps?ll=${centro}&z=${g ? g.z : 15}&t=k&output=embed" title="Google Maps, vista satellite" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <div class="google-velo"><div class="google-mirino" style="inset:${GOOGLE_BORDO}px"></div></div></div>
+      <div class="comandi-sfondo">
+        <span>Sposta</span>
+        <button class="piccolo secondario" data-google="o" title="a sinistra">⬅️</button>
+        <button class="piccolo secondario" data-google="n" title="in su">⬆️</button>
+        <button class="piccolo secondario" data-google="s" title="in giù">⬇️</button>
+        <button class="piccolo secondario" data-google="e" title="a destra">➡️</button>
+        <span style="min-width:0">Zoom ${g ? g.z : 15}</span>
+        <button class="piccolo secondario" data-google="meno">➖</button>
+        <button class="piccolo secondario" data-google="piu">➕</button>
+      </div>
+      <div class="riga-bottoni">
+        <button class="secondario" id="google-gps">📍 Vai dove sono (GPS)</button>
+        ${puoFoto && g ? `<button id="google-foto">📸 Fotografa e metti sotto la mappa</button>` : ""}
+        <button class="secondario" id="google-chiudi">✖ Chiudi</button>
+      </div>
+      <p class="tenue piccolo">Immagini © Google. La foto resta solo su questo dispositivo, per uso personale.</p>
+    </div>`;
+}
+function muoviGoogle(verso) {
+  const g = { ...(geoGoogle() || { lat: 45.85, lon: 9.39, z: 15 }) };
+  const passo = mppGoogle(g) * 120; // circa un quarto della finestrella
+  if (verso === "piu") g.z = Math.min(21, g.z + 1);
+  else if (verso === "meno") g.z = Math.max(14, g.z - 1);
+  else {
+    const dLat = passo / 111320, dLon = passo / (111320 * Math.cos(g.lat * Math.PI / 180));
+    if (verso === "n") g.lat += dLat; if (verso === "s") g.lat -= dLat;
+    if (verso === "e") g.lon += dLon; if (verso === "o") g.lon -= dLon;
+  }
+  S.impostazioni.giardinoGeo = g;
+  salva(); disegna();
+}
+function googleSulGPS() {
+  if (!navigator.geolocation) { alert("Questo browser non dà accesso al GPS."); return; }
+  navigator.geolocation.getCurrentPosition(
+    (p) => { S.impostazioni.giardinoGeo = { lat: p.coords.latitude, lon: p.coords.longitude, z: geoGoogle()?.z || 19 }; salva(); disegna(); },
+    (e) => alert("Posizione non disponibile: " + e.message),
+    { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 },
+  );
+}
+async function fotografaGoogle() {
+  const g = geoGoogle();
+  const cornice = document.querySelector(".google-cornice");
+  if (!g || !cornice) return;
+  if (sfondoValido(sfondoGiardino()) && !confirm("Metto la foto di Google Maps al posto della foto dall'alto di adesso?")) return;
+  let flusso;
+  try {
+    flusso = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: "browser" }, audio: false, preferCurrentTab: true, selfBrowserSurface: "include" });
+  } catch { return; } // annullato
+  const traccia = flusso.getVideoTracks()[0];
+  try {
+    if (traccia.getSettings().displaySurface && traccia.getSettings().displaySurface !== "browser")
+      throw new Error("hai scelto lo schermo o una finestra: bisogna scegliere «questa scheda»");
+    const video = document.createElement("video");
+    video.muted = true; video.srcObject = flusso;
+    await video.play();
+    cornice.scrollIntoView({ block: "center" });
+    const mirino = cornice.querySelector(".google-mirino");
+    mirino.style.visibility = "hidden";
+    await new Promise((ok) => setTimeout(ok, 900)); // la barra «stai condividendo» può spostare la pagina
+    const kx = video.videoWidth / window.innerWidth, ky = video.videoHeight / window.innerHeight;
+    if (!kx || Math.abs(kx - ky) / kx > 0.08) throw new Error(`non è questa scheda: bisogna scegliere «questa scheda» (${video.videoWidth}×${video.videoHeight} contro ${window.innerWidth}×${window.innerHeight})`);
+    const r = cornice.getBoundingClientRect(), B = GOOGLE_BORDO;
+    const w = r.width - 2 * B, h = r.height - 2 * B;
+    const k = Math.min(1, 1600 / (w * kx));
+    const tela = document.createElement("canvas");
+    tela.width = Math.round(w * kx * k); tela.height = Math.round(h * ky * k);
+    const c = tela.getContext("2d");
+    c.drawImage(video, (r.left + B) * kx, (r.top + B) * ky, w * kx, h * ky, 0, 0, tela.width, tela.height);
+    mirino.style.visibility = "";
+    const fs = Math.max(11, Math.round(tela.width / 90));
+    c.font = `${fs}px sans-serif`;
+    c.fillStyle = "rgba(255,255,255,.75)"; c.fillRect(0, tela.height - fs * 1.6, c.measureText("Immagini © Google").width + fs, fs * 1.6);
+    c.fillStyle = "#222"; c.fillText("Immagini © Google", fs / 2, tela.height - fs * 0.45);
+    let q = 0.82, img;
+    do { img = tela.toDataURL("image/jpeg", q); q -= 0.1; } while (img.length > 1500000 && q > 0.35);
+    const lista = alberi();
+    const { minX, minY, maxX, maxY } = limitiAlberi(lista.length ? lista : [{ x: 10, y: 10, chioma: 3 }]);
+    googleAperto = false; sfondoAperto = true;
+    if (salvaSfondo({ img, rapporto: tela.height / tela.width, x: (minX + maxX) / 2, y: (minY + maxY) / 2, larghezza: Math.round(w * mppGoogle(g) * 100) / 100, rot: 0 })) disegna();
+  } catch (e) {
+    alert("Non riesco a fare la foto: " + e.message);
+  } finally {
+    flusso.getTracks().forEach((t) => t.stop());
+  }
 }
 
 function scegliFotoSfondo() {
@@ -807,6 +920,11 @@ function collegaGiardino(root) {
     salva_e_ridisegna();
   });
   su("#sfondo-cambia", scegliFotoSfondo);
+  su("#google-apri", () => { googleAperto = true; sfondoAperto = true; disegna(); });
+  su("#google-chiudi", () => { googleAperto = false; disegna(); });
+  su("[data-google]", (b) => muoviGoogle(b.dataset.google));
+  su("#google-gps", googleSulGPS);
+  su("#google-foto", fotografaGoogle);
   su("[data-satellite]", (b) => sfondoDalSatellite(b, b.dataset.satellite === "gps"));
   su("#sfondo-togli", () => { if (confirm("Tolgo la foto dall'alto dalla mappa?") && salvaSfondo(null)) disegna(); });
   su("[data-passo-sfondo]", (b) => { passoSfondo = Number(b.dataset.passoSfondo); disegna(); });
