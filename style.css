@@ -584,6 +584,12 @@ details.sfondo-giardino { margin-top: 10px; border-top: 1px solid var(--linea); 
 details.sfondo-giardino summary { cursor: pointer; font-weight: 600; }
 .comandi-sfondo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
 .comandi-sfondo > span:first-child { min-width: 9em; }
+.barra-allinea { position: sticky; z-index: 4; background: var(--carta); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
+  padding: 6px 4px; margin: 0 -4px 6px; border-bottom: 1px solid var(--linea); font-size: 0.9rem; }
+.barra-allinea .gruppo { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.barra-allinea button.piccolo { padding: 3px 7px; min-height: 0; }
+.barra-allinea .chip { padding: 2px 8px; }
+.barra-allinea .misura { font-size: 0.8rem; }
 .google-giardino { position: fixed; inset: 0; z-index: 2000; background: var(--sfondo, #f6f3ea); display: flex; flex-direction: column; padding: 6px 10px; gap: 2px; }
 .google-giardino > p { margin: 2px 0 !important; }
 .google-giardino .comandi-sfondo, .google-giardino .riga-bottoni { margin: 2px 0; justify-content: center; }

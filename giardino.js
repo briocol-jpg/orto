@@ -388,40 +388,31 @@ function htmlMappaGiardino(evidenzia) {
 let sfondoAperto = false; // pannello «Foto dall'alto» aperto
 let passoSfondo = 1;      // metri (o gradi) per ogni tocco delle frecce
 
+// Barra per allineare la foto (dal 1.29): sopra la mappa, resta in vista
+// scorrendo (sticky sotto la testata), si vede col pannello «Foto dall'alto» aperto.
+function htmlBarraAllinea() {
+  const sf = sfondoGiardino();
+  if (!sfondoAperto || !sfondoValido(sf)) return "";
+  const n = (v) => (Math.round(Number(v) * 10) / 10).toLocaleString("it-IT");
+  const bt = (campo, verso, testo, titolo) => `<button class="piccolo secondario" data-sfondo="${campo}" data-verso="${verso}" title="${titolo}">${testo}</button>`;
+  return `<div class="barra-allinea">
+    <span class="gruppo"><span class="tenue">Passo</span>${[0.2, 1, 5].map((p) => `<button class="chip${passoSfondo === p ? " attiva" : ""}" data-passo-sfondo="${p}">${n(p)}</button>`).join("")}</span>
+    <span class="gruppo" title="Ingrandisce o rimpicciolisce tutta la foto">🔍 Zoom ${bt("larghezza", -1, "➖", "rimpicciolisci")}${bt("larghezza", 1, "➕", "ingrandisci")}</span>
+    <span class="gruppo" title="Solo da sinistra a destra">↔️ Larghezza ${bt("largo", -1, "➖", "stringi")}${bt("largo", 1, "➕", "allarga")}</span>
+    <span class="gruppo" title="Solo dall'alto in basso (foto inclinate, 3D)">↕️ Altezza ${bt("altezza", -1, "➖", "schiaccia")}${bt("altezza", 1, "➕", "allunga")}</span>
+    <span class="gruppo">${bt("x", -1, "⬅️", "foto a sinistra")}${bt("y", -1, "⬆️", "foto in su")}${bt("y", 1, "⬇️", "foto in giù")}${bt("x", 1, "➡️", "foto a destra")}</span>
+    <span class="gruppo">${bt("rot", -1, "↺", "gira in senso antiorario")}${bt("rot", 1, "↻", "gira in senso orario")}<span class="tenue">${n(sf.rot || 0)}°</span></span>
+    <span class="tenue misura">${n(sf.larghezza)} × ${n(sf.larghezza * sf.rapporto)} m</span>
+    <button class="piccolo" id="allinea-fine">✔ Fine</button>
+  </div>`;
+}
 function htmlPannelloSfondo() {
   const sf = sfondoGiardino();
   const ok = sfondoValido(sf);
   const n = (v) => (Math.round(Number(v) * 10) / 10).toLocaleString("it-IT");
   return `<details class="sfondo-giardino"${sfondoAperto ? " open" : ""}><summary>🛰️ Foto dall'alto sotto la mappa${ok ? " ✓" : ""}</summary>
-    ${ok ? `<p class="tenue piccolo" style="margin:6px 0">Allinea la foto con le piante: prima la <b>larghezza</b> (e l'<b>altezza</b>, se la foto è inclinata) (la riga «5 m» in basso a sinistra deve essere lunga come 5 m sulla foto), poi sposta la foto finché un albero sicuro sta sotto il suo cerchio. Dopo sistema le altre piante con <b>📍 Sposta sulla mappa</b>. Con la foto dal satellite la larghezza è già giusta: basta spostarla.</p>
-      <div class="comandi-sfondo">
-        <span class="tenue piccolo">Ogni tocco:</span>
-        ${[0.2, 1, 5].map((p) => `<button class="chip${passoSfondo === p ? " attiva" : ""}" data-passo-sfondo="${p}">${n(p)} m</button>`).join("")}
-      </div>
-      <div class="comandi-sfondo">
-        <span>Larghezza <b>${n(sf.larghezza)} m</b></span>
-        <button class="piccolo secondario" data-sfondo="larghezza" data-verso="-1">➖</button>
-        <button class="piccolo secondario" data-sfondo="larghezza" data-verso="1">➕</button>
-      </div>
-      <div class="comandi-sfondo">
-        <span>Altezza <b>${n(sf.larghezza * sf.rapporto)} m</b></span>
-        <button class="piccolo secondario" data-sfondo="altezza" data-verso="-1">➖</button>
-        <button class="piccolo secondario" data-sfondo="altezza" data-verso="1">➕</button>
-        <span class="tenue piccolo">(per le foto inclinate, 3D: allunga la foto dall'alto in basso)</span>
-      </div>
-      <div class="comandi-sfondo">
-        <span>Sposta la foto</span>
-        <button class="piccolo secondario" data-sfondo="x" data-verso="-1" title="a sinistra">⬅️</button>
-        <button class="piccolo secondario" data-sfondo="y" data-verso="-1" title="in su">⬆️</button>
-        <button class="piccolo secondario" data-sfondo="y" data-verso="1" title="in giù">⬇️</button>
-        <button class="piccolo secondario" data-sfondo="x" data-verso="1" title="a destra">➡️</button>
-      </div>
-      <div class="comandi-sfondo">
-        <span>Gira <b>${n(sf.rot || 0)}°</b></span>
-        <button class="piccolo secondario" data-sfondo="rot" data-verso="-1" title="in senso antiorario">↺</button>
-        <button class="piccolo secondario" data-sfondo="rot" data-verso="1" title="in senso orario">↻</button>
-        <span class="tenue piccolo">(di solito 0°: la foto con il nord in alto)</span>
-      </div>
+    ${ok ? `<p class="tenue piccolo" style="margin:6px 0">Allinea la foto con le piante: prima lo <b>zoom</b> (ingrandisce o rimpicciolisce tutta la foto: la riga «5 m» in basso a sinistra deve essere lunga come 5 m sulla foto); se serve correggi con <b>larghezza</b> o <b>altezza</b> (per le foto inclinate, 3D); poi sposta la foto finché un albero sicuro sta sotto il suo cerchio. Dopo sistema le altre piante con <b>📍 Sposta sulla mappa</b>. Con la foto dal satellite o la 2D di Google lo zoom è già giusto: basta spostarla.</p>
+      <p class="piccolo" style="margin:6px 0">👆 I comandi per allineare la foto sono nella barra <b>sopra la mappa</b>; quando hai finito tocca <b>✔ Fine</b>.</p>
       <div class="riga-bottoni">
         <button class="secondario" data-satellite="gps">🛰️ Satellite dove sono (GPS)</button>
         ${S.impostazioni.lat != null ? `<button class="secondario" data-satellite="orto">🛰️ Satellite alla posizione dell'orto</button>` : ""}
@@ -776,7 +767,11 @@ function muoviSfondo(campo, verso) {
   const sf = sfondoGiardino();
   if (!sfondoValido(sf)) return;
   if (campo === "larghezza") sf.larghezza = Math.max(2, Number(sf.larghezza) + verso * passoSfondo);
-  else if (campo === "altezza") sf.rapporto = Math.max(0.05, Number(sf.rapporto) * (1 + verso * (passoSfondo === 0.2 ? 0.01 : passoSfondo === 1 ? 0.03 : 0.1)));
+  else if (campo === "largo") {
+    const H = Number(sf.larghezza) * Number(sf.rapporto);
+    sf.larghezza = Math.max(2, Number(sf.larghezza) * (1 + verso * (passoSfondo === 0.2 ? 0.01 : passoSfondo === 1 ? 0.03 : 0.1)));
+    sf.rapporto = H / sf.larghezza;
+  } else if (campo === "altezza") sf.rapporto = Math.max(0.05, Number(sf.rapporto) * (1 + verso * (passoSfondo === 0.2 ? 0.01 : passoSfondo === 1 ? 0.03 : 0.1)));
   else if (campo === "rot") sf.rot = (Number(sf.rot) || 0) + verso * (passoSfondo === 0.2 ? 0.5 : passoSfondo === 1 ? 2 : 10);
   else sf[campo] = Number(sf[campo]) + verso * passoSfondo;
   sf.rot = Math.round((((Number(sf.rot) || 0) + 540) % 360 - 180) * 10) / 10;
@@ -806,6 +801,7 @@ function vistaGiardino(param) {
     ${lista.length ? `<section class="carta">
       <h3 style="margin-top:0">Vista dall'alto</h3>
       ${daSpostare ? `<div class="avviso">📍 Tocca sulla mappa il punto dove sta <b>${esc(nomeAlbero(daSpostare))}</b>. <button class="piccolo secondario" id="giardino-annulla-sposta">Annulla</button></div>` : ""}
+      ${htmlBarraAllinea()}
       ${htmlMappaGiardino(spostaAlbero)}
       <p class="tenue piccolo">Ogni cerchio è grande quanto la chioma; il nord è in alto, i quadretti sono di 5 m. 🔔 = c'è un lavoro da fare. Tocca una pianta per aprirla.</p>
       <div class="riga-bottoni" style="align-items:center">
@@ -1016,7 +1012,14 @@ function collegaGiardino(root) {
   su("#sfondo-togli", () => { if (confirm("Tolgo la foto dall'alto dalla mappa?") && salvaSfondo(null)) disegna(); });
   su("[data-passo-sfondo]", (b) => { passoSfondo = Number(b.dataset.passoSfondo); disegna(); });
   su("[data-sfondo]", (b) => muoviSfondo(b.dataset.sfondo, Number(b.dataset.verso)));
-  root.querySelector("details.sfondo-giardino")?.addEventListener("toggle", (e) => { sfondoAperto = e.target.open; });
+  root.querySelector("details.sfondo-giardino")?.addEventListener("toggle", (e) => {
+    if (e.target.open === sfondoAperto) return;
+    sfondoAperto = e.target.open;
+    if (sfondoValido(sfondoGiardino())) disegna();
+  });
+  su("#allinea-fine", () => { sfondoAperto = false; disegna(); });
+  const barra = root.querySelector(".barra-allinea");
+  if (barra) barra.style.top = (document.querySelector(".testata")?.offsetHeight || 0) + "px";
   su("#giardino-sposta", () => { spostaAlbero = el("giardino-chi").value; disegna(); });
   su("#giardino-annulla-sposta", () => { spostaAlbero = null; disegna(); });
   const svg = root.querySelector("svg.mappa-giardino");
