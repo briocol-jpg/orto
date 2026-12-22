@@ -575,6 +575,11 @@ function htmlGoogleGiardino() {
       <p class="piccolo" style="margin:6px 0">Centra il giardino con le frecce e ingrandisci con ➕ finché il giardino riempie il riquadro (la mappa di Google non si trascina: così l'app sa la misura giusta). Il riquadro tratteggiato è la parte che diventa la foto.${puoFoto ? " Poi tocca <b>📸 Fotografa</b>: il browser chiede quale scheda condividere, scegli <b>questa scheda</b>." : " <b>Su questo dispositivo la fotografia non si può fare</b> (i telefoni non lo permettono alle pagine web): falla dal PC e passa la foto col file delle piante."}</p>
       <div class="google-cornice"><iframe src="https://maps.google.com/maps?ll=${centro}&z=${g ? g.z : 15}&t=k&output=embed" title="Google Maps, vista satellite" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
         <div class="google-velo"><div class="google-mirino" style="inset:${GOOGLE_BORDO}px"></div></div></div>
+      <form class="comandi-sfondo" id="google-cerca">
+        <input id="google-indirizzo" value="${esc(googleIndirizzo)}" placeholder="Indirizzo: via, numero, paese" style="flex:1;min-width:14em">
+        <button class="piccolo">🔎 Cerca</button>
+        <button type="button" class="piccolo secondario" id="google-gps">📍 Dove sono (GPS)</button>
+      </form>
       <div class="comandi-sfondo">
         <span>Sposta</span>
         <button class="piccolo secondario" data-google="o" title="a sinistra">⬅️</button>
@@ -586,12 +591,92 @@ function htmlGoogleGiardino() {
         <button class="piccolo secondario" data-google="piu">➕</button>
       </div>
       <div class="riga-bottoni">
-        <button class="secondario" id="google-gps">📍 Vai dove sono (GPS)</button>
-        ${puoFoto && g ? `<button id="google-foto">📸 Fotografa e metti sotto la mappa</button>` : ""}
+        ${puoFoto && g ? `<button id="google-foto">📸 Fotografa (2D, già in scala)</button>` : ""}
+        ${g ? `<a class="bottone secondario" target="_blank" rel="noopener" href="https://www.google.com/maps/@${g.lat.toFixed(6)},${g.lon.toFixed(6)},${Math.round(mppGoogle(g) * 900)}m/data=!3m1!1e3">🧭 Vista 3D: apri Google Maps</a>` : ""}
+        ${puoFoto ? `<button class="secondario" id="google-foto-scheda">📸 Fotografa la scheda di Google (3D)</button>` : ""}
         <button class="secondario" id="google-chiudi">✖ Chiudi</button>
       </div>
+      ${puoFoto ? `<p class="tenue piccolo">Per il 3D: tocca <b>🧭 Vista 3D</b>, in Google Maps inclina la vista (tasto 3D o Ctrl + trascina) e centra il giardino, torna qui e tocca <b>📸 Fotografa la scheda di Google</b>: scegli la scheda di Google Maps, poi ritaglia il giardino col mouse. La foto 3D va allineata a mano con ➖ ➕ come una foto tua.</p>` : ""}
       <p class="tenue piccolo">Immagini © Google. La foto resta solo su questo dispositivo, per uso personale.</p>
     </div>`;
+}
+let googleIndirizzo = "";
+async function cercaIndirizzoGoogle(testo) {
+  googleIndirizzo = testo.trim();
+  if (!googleIndirizzo) return;
+  try {
+    const r = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(googleIndirizzo));
+    const d = await r.json();
+    if (!d.length) { alert("Non trovo questo indirizzo. Prova a scrivere via, numero e paese, o usa 📍 Dove sono."); return; }
+    S.impostazioni.giardinoGeo = { lat: Number(d[0].lat), lon: Number(d[0].lon), z: geoGoogle()?.z || 19 };
+    salva(); disegna();
+  } catch { alert("Non riesco a cercare l'indirizzo: c'è internet?"); }
+}
+// Ritaglio a mano (per la foto 3D di un'altra scheda): il riquadro si disegna
+// trascinando col mouse o col dito. Restituisce un canvas o null.
+function ritagliaImmagine(tela) {
+  return new Promise((fine) => {
+    const v = document.createElement("div");
+    v.className = "ritaglio-foto";
+    v.innerHTML = `<p class="piccolo">Trascina col mouse un riquadro intorno al giardino (senza i bottoni di Google), poi tocca ✔.</p>
+      <div class="ritaglio-area"><img alt=""><div class="ritaglio-riquadro" hidden></div></div>
+      <div class="riga-bottoni"><button id="rit-ok">✔ Usa il riquadro</button><button class="secondario" id="rit-tutta">Tutta l'immagine</button><button class="secondario" id="rit-no">✖ Annulla</button></div>`;
+    document.body.append(v);
+    const img = v.querySelector("img"), riq = v.querySelector(".ritaglio-riquadro"), area = v.querySelector(".ritaglio-area");
+    img.src = tela.toDataURL("image/jpeg", 0.9);
+    let r = null, inizio = null;
+    const punto = (e) => { const b = img.getBoundingClientRect(); return [Math.min(Math.max(e.clientX - b.left, 0), b.width), Math.min(Math.max(e.clientY - b.top, 0), b.height)]; };
+    const mostra = () => { if (!r) return; riq.hidden = false; Object.assign(riq.style, { left: img.offsetLeft + r.x + "px", top: img.offsetTop + r.y + "px", width: r.w + "px", height: r.h + "px" }); };
+    area.addEventListener("pointerdown", (e) => { e.preventDefault(); area.setPointerCapture(e.pointerId); inizio = punto(e); r = null; riq.hidden = true; });
+    area.addEventListener("pointermove", (e) => { if (!inizio) return; const p = punto(e);
+      r = { x: Math.min(p[0], inizio[0]), y: Math.min(p[1], inizio[1]), w: Math.abs(p[0] - inizio[0]), h: Math.abs(p[1] - inizio[1]) }; mostra(); });
+    area.addEventListener("pointerup", () => { inizio = null; });
+    const chiudi = (x) => { v.remove(); fine(x); };
+    v.querySelector("#rit-no").onclick = () => chiudi(null);
+    v.querySelector("#rit-tutta").onclick = () => chiudi(tela);
+    v.querySelector("#rit-ok").onclick = () => {
+      if (!r || r.w < 20 || r.h < 20) { alert("Prima trascina un riquadro sull'immagine."); return; }
+      const k = tela.width / img.clientWidth, out = document.createElement("canvas");
+      out.width = Math.round(r.w * k); out.height = Math.round(r.h * k);
+      out.getContext("2d").drawImage(tela, r.x * k, r.y * k, r.w * k, r.h * k, 0, 0, out.width, out.height);
+      chiudi(out);
+    };
+  });
+}
+async function fotografaSchedaGoogle() {
+  let flusso;
+  try { flusso = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false }); } catch { return; }
+  let tela;
+  try {
+    const video = document.createElement("video");
+    video.muted = true; video.srcObject = flusso;
+    await video.play();
+    await new Promise((ok) => setTimeout(ok, 500));
+    tela = document.createElement("canvas");
+    tela.width = video.videoWidth; tela.height = video.videoHeight;
+    tela.getContext("2d").drawImage(video, 0, 0);
+  } catch (e) { alert("Non riesco a fare la foto: " + e.message); return; }
+  finally { flusso.getTracks().forEach((t) => t.stop()); }
+  const pezzo = await ritagliaImmagine(tela);
+  if (!pezzo) return;
+  if (sfondoValido(sfondoGiardino()) && !confirm("Metto questa foto al posto della foto dall'alto di adesso? (la posizione e la misura di adesso restano: poi la sistemi con ➖ ➕)")) return;
+  const k = Math.min(1, 1600 / Math.max(pezzo.width, pezzo.height));
+  const out = document.createElement("canvas");
+  out.width = Math.round(pezzo.width * k); out.height = Math.round(pezzo.height * k);
+  const c = out.getContext("2d");
+  c.drawImage(pezzo, 0, 0, out.width, out.height);
+  const fs = Math.max(11, Math.round(out.width / 90));
+  c.font = `${fs}px sans-serif`;
+  c.fillStyle = "rgba(255,255,255,.75)"; c.fillRect(0, out.height - fs * 1.6, c.measureText("Immagini © Google").width + fs, fs * 1.6);
+  c.fillStyle = "#222"; c.fillText("Immagini © Google", fs / 2, out.height - fs * 0.45);
+  let q = 0.82, img;
+  do { img = out.toDataURL("image/jpeg", q); q -= 0.1; } while (img.length > 1500000 && q > 0.35);
+  const vecchio = sfondoGiardino();
+  const lista = alberi();
+  const { minX, minY, maxX, maxY } = limitiAlberi(lista.length ? lista : [{ x: 10, y: 10, chioma: 3 }]);
+  const base = sfondoValido(vecchio) ? vecchio : { x: (minX + maxX) / 2, y: (minY + maxY) / 2, larghezza: Math.round(maxX - minX), rot: 0 };
+  googleAperto = false; sfondoAperto = true;
+  if (salvaSfondo({ ...base, img, rapporto: out.height / out.width })) disegna();
 }
 function muoviGoogle(verso) {
   const g = { ...(geoGoogle() || { lat: 45.85, lon: 9.39, z: 15 }) };
@@ -925,6 +1010,8 @@ function collegaGiardino(root) {
   su("[data-google]", (b) => muoviGoogle(b.dataset.google));
   su("#google-gps", googleSulGPS);
   su("#google-foto", fotografaGoogle);
+  su("#google-foto-scheda", fotografaSchedaGoogle);
+  root.querySelector("#google-cerca")?.addEventListener("submit", (e) => { e.preventDefault(); cercaIndirizzoGoogle(root.querySelector("#google-indirizzo").value); });
   su("[data-satellite]", (b) => sfondoDalSatellite(b, b.dataset.satellite === "gps"));
   su("#sfondo-togli", () => { if (confirm("Tolgo la foto dall'alto dalla mappa?") && salvaSfondo(null)) disegna(); });
   su("[data-passo-sfondo]", (b) => { passoSfondo = Number(b.dataset.passoSfondo); disegna(); });
