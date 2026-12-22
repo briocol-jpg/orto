@@ -112,6 +112,8 @@ const ARBUSTI_PICCOLI = new Set(["ribes", "lampone", "mora", "mirtillo"]);
 
 // Ogni lavoro: k = chiave, fin = finestre [da, a] (MM-GG, spostate con le brinate
 // del luogo come il calendario), per(a, o) = a quali piante serve, testo(a, o).
+const SICUREZZA_CHIMICI = "☠️ Usa solo prodotti con la scritta «per uso non professionale» e la pianta indicata in etichetta; dose, numero di trattamenti e giorni di attesa prima della raccolta come in etichetta. Guanti, occhiali e mascherina; giornata senza vento, lontano dall'orto, dall'acqua, da bambini e animali. Mai insetticidi in fioritura: uccidono le api. Le confezioni vuote vanno all'ecocentro.";
+function chimiciAttivi() { return Boolean(S.impostazioni?.giardinoChimici); }
 const CURE = [
   { k: "rame-autunno", ico: "🧪", nome: "Rame alla caduta delle foglie", tipo: "trattamento", fin: () => [["11-01", "12-10"]],
     per: (a) => RAME_SPOGLIE.has(a.specie),
@@ -185,6 +187,28 @@ const CURE = [
   { k: "agrumi-copri", ico: "🧣", nome: "Copri gli agrumi in piena terra", tipo: "lavoro", fin: () => [["12-01", "02-28"]],
     per: (a) => agrume(a) && !a.vaso,
     testo: () => "Nelle notti sotto −2 °C coprili col tessuto non tessuto (anche due strati) e pacciama la base con foglie o paglia. Toglilo di giorno col sole." },
+  // Non biologici (dal 1.23): solo se l'utente spunta «☠️ Proponi anche
+  // trattamenti non biologici» (S.impostazioni.giardinoChimici). Nessun nome di
+  // prodotto o principio attivo (le autorizzazioni cambiano): si rimanda
+  // all'etichetta dei prodotti per uso non professionale.
+  { k: "ticchiolatura-sintesi", ico: "☠️🧪", nome: "Fungicida di sintesi contro la ticchiolatura", tipo: "trattamento", chimico: true, fin: () => [["03-20", "05-31"]],
+    per: (a) => ["melo", "pero"].includes(a.specie),
+    testo: () => "Contro la ticchiolatura (macchie scure su foglie e frutti, frutti spaccati e deformi): dalla rottura delle gemme a fine maggio, prima delle piogge, ogni 7–10 giorni nei periodi piovosi. Su meli e peri vecchi o di varietà delicate è il trattamento che fa più differenza. " + SICUREZZA_CHIMICI },
+  { k: "monilia-sintesi", ico: "☠️🧪", nome: "Fungicida di sintesi contro la monilia", tipo: "trattamento", chimico: true, fin: () => [["03-01", "04-20"]],
+    per: (a) => ["albicocco", "ciliegio", "amarena", "susino", "pesco"].includes(a.specie),
+    testo: () => "Contro la monilia (fiori e rametti che seccano di colpo, frutti marci con muffa grigia a cerchi): a inizio e a piena fioritura se piove. È un fungicida, ma in fioritura tratta di sera, quando le api non volano. " + SICUREZZA_CHIMICI },
+  { k: "afidi-sintesi", ico: "☠️🐛", nome: "Insetticida di sintesi contro gli afidi", tipo: "trattamento", chimico: true, fin: () => [["04-20", "05-31"]],
+    per: (a) => ["melo", "pero", "susino", "ciliegio", "amarena", "albicocco", "pesco"].includes(a.specie),
+    testo: () => "Solo dopo la fioritura, quando sono caduti tutti i petali, e solo se le colonie di afidi (foglie accartocciate piene di pidocchi) sono tante: spesso coccinelle, sirfidi e uccelli bastano, e l'insetticida uccide anche loro. " + SICUREZZA_CHIMICI },
+  { k: "carpocapsa-sintesi", ico: "☠️🐛", nome: "Insetticida di sintesi contro la carpocapsa", tipo: "trattamento", chimico: true, fin: () => [["05-20", "07-31"]],
+    per: (a) => ["melo", "pero", "noce"].includes(a.specie),
+    testo: () => "Contro le larve della carpocapsa (il «verme» nella mela): 7–10 giorni dopo che le trappole a feromoni hanno preso più farfalline (di solito più di 2–3 a settimana per trappola). La seconda generazione arriva a luglio. Senza trappole si tratta alla cieca: mettile. " + SICUREZZA_CHIMICI },
+  { k: "mosca-ciliegie-sintesi", ico: "☠️🐛", nome: "Insetticida di sintesi contro la mosca delle ciliegie", tipo: "trattamento", chimico: true, fin: () => [["05-15", "06-20"]],
+    per: (a) => ["ciliegio", "amarena"].includes(a.specie) && !/maggio|precoc/i.test(`${a.varieta || ""} ${a.note || ""}`),
+    testo: () => "Quando le ciliegie passano da verdi a gialline, solo sulle varietà di giugno e luglio (quelle di maggio di solito sfuggono alla mosca). I giorni di attesa scritti in etichetta devono finire prima della raccolta: se non ci stai dentro, non trattare. " + SICUREZZA_CHIMICI },
+  { k: "mosca-olivo-sintesi", ico: "☠️🐛", nome: "Insetticida di sintesi contro la mosca delle olive", tipo: "trattamento", chimico: true, fin: () => [["07-15", "09-30"]],
+    per: (a) => a.specie === "olivo",
+    testo: () => "Solo se nelle trappole le mosche sono tante o trovi olive punte (un puntino scuro con un alone): con poche olive per casa spesso basta il caolino. Rispetta i giorni di attesa prima della raccolta. " + SICUREZZA_CHIMICI },
   { k: "raccolta", ico: "🧺", nome: "Raccolta", tipo: "raccolto", fin: (a, o) => o?.rac || [],
     per: (a, o) => Boolean(o?.rac?.length),
     testo: (a, o) => o?.note ? o.note : "" },
@@ -197,7 +221,7 @@ function finestreCura(c, a, anno) {
 }
 function cureDi(a) {
   const o = PER_ID[a.specie];
-  return CURE.filter((c) => c.per(a, o));
+  return CURE.filter((c) => (!c.chimico || chimiciAttivi()) && c.per(a, o));
 }
 // Il lavoro è già segnato come fatto in quella finestra?
 function curaFatta(c, a, f) {
@@ -242,17 +266,36 @@ function segnaCuraFatta(k, ids) {
 // appesantire le copie). { img: dataURL JPEG, rapporto: altezza/larghezza,
 // x, y: centro in metri, larghezza: metri, rot: gradi }. Si sposta nel file
 // delle piante (📤 / 📥) per passarla dal PC al telefono.
-const CHIAVE_SFONDO = "ilmioorto.sfondoGiardino";
+// Una foto per ogni orto (profilo): la chiave segue quella dell'orto; per il
+// mio orto resta «ilmioorto.sfondoGiardino» (com'era nel 1.20–1.22).
+function chiaveSfondo(chiaveOrto = CHIAVE) {
+  return chiaveOrto === "ilmioorto.v1" ? "ilmioorto.sfondoGiardino" : chiaveOrto + ".sfondoGiardino";
+}
 let sfondoCache;
 function sfondoGiardino() {
   if (sfondoCache === undefined) {
-    try { sfondoCache = JSON.parse(localStorage.getItem(CHIAVE_SFONDO)) || null; } catch { sfondoCache = null; }
+    try { sfondoCache = JSON.parse(localStorage.getItem(chiaveSfondo())) || null; } catch { sfondoCache = null; }
   }
   return sfondoCache;
 }
+// Copie dell'orto (dal 1.23): «Invia copia» e «Scarica copia» ci mettono anche
+// la foto dall'alto (campo sfondoGiardino, fuori da S); ripristino e orto
+// ricevuto la rimettono nella sua chiave e la tolgono dai dati.
+function conSfondo(dati) {
+  const sf = sfondoGiardino();
+  return sfondoValido(sf) ? { ...dati, sfondoGiardino: sf } : dati;
+}
+function separaSfondo(dati, chiaveOrto = CHIAVE) {
+  const sf = dati?.sfondoGiardino;
+  if (dati) delete dati.sfondoGiardino;
+  if (!sfondoValido(sf)) return dati;
+  try { localStorage.setItem(chiaveSfondo(chiaveOrto), JSON.stringify(sf)); } catch { alert("Non c'è spazio sul telefono per la foto dall'alto del giardino: il resto dell'orto c'è."); }
+  if (chiaveOrto === CHIAVE) sfondoCache = undefined;
+  return dati;
+}
 function salvaSfondo(sf) {
   try {
-    if (sf) localStorage.setItem(CHIAVE_SFONDO, JSON.stringify(sf)); else localStorage.removeItem(CHIAVE_SFONDO);
+    if (sf) localStorage.setItem(chiaveSfondo(), JSON.stringify(sf)); else localStorage.removeItem(chiaveSfondo());
     sfondoCache = sf;
     return true;
   } catch (e) {
@@ -497,9 +540,13 @@ function vistaGiardino(param) {
     <div class="riga-bottoni">
       <button id="giardino-nuovo">＋ Nuova pianta</button>
       <button class="secondario" id="giardino-carica">📥 Carica piante da file</button>
-      ${lista.length ? `<button class="secondario" id="giardino-salva">📤 Salva l'elenco in un file</button>` : ""}
+      ${lista.length ? `<button class="secondario" id="giardino-salva">📤 Salva piante e mappa in un file</button>` : ""}
     </div>
-    <p class="tenue piccolo">I trattamenti proposti usano solo prodotti ammessi in agricoltura biologica (rame, zolfo, olio bianco, caolino, virus della granulosi, trappole). Leggi sempre l'etichetta. Le date si spostano con le brinate del tuo luogo.</p>`;
+    <label class="piccolo" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px"><input type="checkbox" id="giardino-chimici"${chimiciAttivi() ? " checked" : ""} style="width:auto;margin-top:3px">
+      <span><b>☠️ Proponi anche trattamenti non biologici</b> (fungicidi e insetticidi di sintesi, segnati col teschio ☠️)</span></label>
+    <p class="tenue piccolo">${chimiciAttivi()
+      ? "Oltre ai trattamenti ammessi in biologico (rame, zolfo, olio bianco, caolino, virus della granulosi, trappole) compaiono quelli di sintesi, col ☠️: usali solo quando i biologici non bastano. Leggi sempre l'etichetta. Le date si spostano con le brinate del tuo luogo."
+      : "I trattamenti proposti usano solo prodotti ammessi in agricoltura biologica (rame, zolfo, olio bianco, caolino, virus della granulosi, trappole). Leggi sempre l'etichetta. Le date si spostano con le brinate del tuo luogo."}</p>`;
 }
 
 function vistaAlbero(a) {
@@ -607,21 +654,25 @@ function caricaPianteDaFile() {
     if (!file) return;
     try {
       const dati = JSON.parse(await file.text());
-      const nuove = (Array.isArray(dati) ? dati : dati.alberi || []).filter((x) => x && PER_ID[x.specie]);
-      const gia = new Set(alberi().map((a) => a.id)), numeri = new Set(alberi().map((a) => String(a.n)));
-      const da = nuove.filter((x) => !gia.has(x.id) && !numeri.has(String(x.n)));
+      // Dal 1.23: le piante che ci sono già (stesso id) vengono aggiornate
+      // (posizione, numero, dati); le nuove aggiunte; la foto dall'alto, con
+      // il suo allineamento, presa dal file se c'è. Una sola conferma.
+      const nelFile = (Array.isArray(dati) ? dati : dati.alberi || []).filter((x) => x && x.id && PER_ID[x.specie]);
+      const gia = new Set(alberi().map((a) => a.id));
+      const daAggiornare = nelFile.filter((x) => gia.has(x.id));
+      const nuove = nelFile.filter((x) => !gia.has(x.id));
       const foto = !Array.isArray(dati) && sfondoValido(dati.sfondo) ? dati.sfondo : null;
-      if (!da.length && !foto) { alert("Nel file non ci sono piante nuove (o hanno numeri già usati nel giardino)."); return; }
-      let fatto = false;
-      if (da.length && confirm(`Aggiungo ${da.length} piante al giardino${nuove.length > da.length ? ` (${nuove.length - da.length} ci sono già e le salto)` : ""}?`)) {
-        for (const x of da) alberi().push({ quante: 1, chioma: 3, x: 0, y: 0, vaso: false, varieta: "", note: "", ...x, id: x.id || nuovoId() });
-        fatto = true;
-      }
-      if (foto && confirm(sfondoValido(sfondoGiardino()) ? "Nel file c'è anche la foto dall'alto: metto quella del file al posto di quella di adesso?" : "Nel file c'è anche la foto dall'alto del giardino: la metto sotto la mappa?")) {
+      if (!nelFile.length && !foto) { alert("Nel file non ci sono piante del giardino."); return; }
+      const cosa = [nuove.length ? `aggiungo ${nuove.length} piante nuove` : "", daAggiornare.length ? `aggiorno ${daAggiornare.length} piante che ci sono già (posizione sulla mappa, numero e dati)` : "",
+        foto ? (sfondoValido(sfondoGiardino()) ? "metto la foto dall'alto del file al posto di quella di adesso" : "metto la foto dall'alto del file sotto la mappa") : ""].filter(Boolean);
+      if (!confirm(`Dal file ${cosa.join(", ")}.\nIl diario delle piante resta com'è. Procedo?`)) return;
+      for (const x of daAggiornare) Object.assign(albero(x.id), x);
+      for (const x of nuove) alberi().push({ quante: 1, chioma: 3, x: 0, y: 0, vaso: false, varieta: "", note: "", ...x });
+      if (foto) {
         const { img, rapporto, x, y, larghezza, rot } = foto;
-        if (salvaSfondo({ img, rapporto: Number(rapporto), x: Number(x), y: Number(y), larghezza: Number(larghezza), rot: Number(rot) || 0 })) fatto = true;
+        salvaSfondo({ img, rapporto: Number(rapporto), x: Number(x), y: Number(y), larghezza: Number(larghezza), rot: Number(rot) || 0 });
       }
-      if (fatto) salva_e_ridisegna();
+      salva_e_ridisegna();
     } catch (e) {
       alert("Non riesco a leggere il file: " + e.message);
     }
@@ -642,10 +693,15 @@ function collegaGiardino(root) {
   su("#giardino-carica", caricaPianteDaFile);
   su("#giardino-salva", () => {
     const sf = sfondoGiardino();
-    const conFoto = sfondoValido(sf) && confirm("Metto nel file anche la foto dall'alto, con il suo allineamento? (Serve per averla uguale sull'altro telefono o sul PC.)");
+    const conFoto = sfondoValido(sf); // dal 1.23 sempre: piante con posizione + foto dall'alto allineata
     scaricaFile(`giardino-piante-${aISO(oggi())}.json`, JSON.stringify({ alberi: alberi(), ...(conFoto ? { sfondo: sf } : {}) }, null, 1), "application/json");
   });
   su("#giardino-rinumera", rinumeraPiante);
+  root.querySelector("#giardino-chimici")?.addEventListener("change", (e) => {
+    if (e.target.checked && !confirm("☠️ Propongo anche fungicidi e insetticidi di sintesi, quando servono.\n\nSono veleni: solo prodotti per uso non professionale, sempre come dice l'etichetta, mai insetticidi in fioritura.\n\nLi attivo?")) { e.target.checked = false; return; }
+    S.impostazioni.giardinoChimici = e.target.checked;
+    salva_e_ridisegna();
+  });
   su("#sfondo-cambia", scegliFotoSfondo);
   su("#sfondo-togli", () => { if (confirm("Tolgo la foto dall'alto dalla mappa?") && salvaSfondo(null)) disegna(); });
   su("[data-passo-sfondo]", (b) => { passoSfondo = Number(b.dataset.passoSfondo); disegna(); });

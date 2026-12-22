@@ -65,6 +65,7 @@ function aggiungiProfilo(nome, dati, mio) {
   if (mio) { const io = l.find((p) => p.id === "principale"); if (io) io.nome = mio; }
   const id = "p" + Date.now().toString(36);
   const p = { id, nome, chiave: "ilmioorto.p." + id };
+  separaSfondo(dati, p.chiave);
   try { localStorage.setItem(p.chiave, JSON.stringify(dati)); } catch (e) { alert("Non c'è abbastanza spazio sul telefono per un altro orto: " + e.message); return null; }
   l.push(p);
   return salvaProfili(l) ? p : null;
@@ -135,6 +136,7 @@ async function riceviCopiaCondivisa() {
     f.querySelector("#ric-altro").addEventListener("click", () => { chiudiFinestra(); aggiungiOrtoDaDati(s); });
     f.querySelector("#ric-mio").addEventListener("click", () => {
       if (!confirm(`Sostituire tutto l'orto «${nomeProfilo(att)}» con quello ricevuto? Aiuole, colture e diario di adesso si perdono.`)) return;
+      separaSfondo(s);
       localStorage.setItem(CHIAVE, JSON.stringify(s));
       S = carica();
       chiudiFinestra();

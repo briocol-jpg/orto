@@ -4159,7 +4159,7 @@ function esportaDati() {
   S.impostazioni.ultimaCopia = aISO(oggi());
   S.impostazioni.proprietario = profiloAttivo().nome || "";
   salva();
-  scaricaFile(`orto-copia-${aISO(oggi())}.json`, JSON.stringify(S, null, 1), "application/json");
+  scaricaFile(`orto-copia-${aISO(oggi())}.json`, JSON.stringify(conSfondo(S), null, 1), "application/json");
 }
 
 // «Consiglia l'app»: il link di installazione con le istruzioni, per WhatsApp o email.
@@ -4176,7 +4176,7 @@ function fileCopia() {
   S.impostazioni.proprietario = profiloAttivo().nome || ""; // chi la riceve sa di chi è l'orto
   salva();
   const nome = `orto-copia-${aISO(oggi())}.txt`;
-  return { nome, testo: JSON.stringify(S, null, 1) };
+  return { nome, testo: JSON.stringify(conSfondo(S), null, 1) }; // con la foto dall'alto del giardino
 }
 async function condividiCopia() {
   const { nome, testo } = fileCopia();
@@ -4197,7 +4197,7 @@ function inviaCopia() {
   const telefono = Boolean(navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.txt", { type: "text/plain" })] }));
   const chi = profiloAttivo().nome ? ` di ${profiloAttivo().nome}` : "";
   apriFinestra(`<h2>📤 Invia la copia dell'orto${esc(chi)}</h2>
-    <p class="tenue piccolo">È un file con tutto l'orto: aiuole, colture, diario. Serve come copia di sicurezza o per farlo vedere a qualcuno.</p>
+    <p class="tenue piccolo">È un file con tutto l'orto: aiuole, colture, diario e il giardino delle piante con la mappa e la foto dall'alto. Serve come copia di sicurezza o per farlo vedere a qualcuno.</p>
     <div class="riga-bottoni" style="flex-direction:column;align-items:stretch">
       ${telefono
         ? `<button id="copia-condividi">📤 WhatsApp, email, Drive… (scegli l'app)</button>`
@@ -4235,6 +4235,7 @@ function importaDati(file) {
       const s = JSON.parse(r.result);
       if (!s.impostazioni || !Array.isArray(s.aiuole)) throw new Error("non è una copia di questa app");
       if (!confirm("Sostituire tutti i dati attuali con quelli del file?")) return;
+      separaSfondo(s);
       localStorage.setItem(CHIAVE, JSON.stringify(s));
       S = carica();
       disegna();
