@@ -2128,7 +2128,7 @@ function problemiDi(ortaggioId) {
   const o = PER_ID[ortaggioId];
   return PROBLEMI.filter((p) => problemaPerFrutta(p, o)).filter((p) => !ortaggioId || p.colpisce.some((c) => c === "*" || c === ortaggioId || (o && c === "fam:" + o.fam)));
 }
-function apriDiagnosi({ ortaggioId = "", aiuolaId = "", impiantoId = "" } = {}) {
+function apriDiagnosi({ ortaggioId = "", aiuolaId = "", impiantoId = "", problemaId = "" } = {}) {
   let ortaggio = ortaggioId;
   const scelti = new Set();
   const corpo = () => {
@@ -2139,7 +2139,7 @@ function apriDiagnosi({ ortaggioId = "", aiuolaId = "", impiantoId = "" } = {}) 
     const trovati = tutti
       .map((p) => ({ p, n: p.sintomi.filter((k) => scelti.has(k)).length }))
       .filter((x) => !scelti.size || x.n > 0)
-      .sort((x, y) => y.n - x.n || generico(x.p) - generico(y.p));
+      .sort((x, y) => (problemaId && !scelti.size ? (y.p.id === problemaId) - (x.p.id === problemaId) : 0) || y.n - x.n || generico(x.p) - generico(y.p));
     const o = PER_ID[ortaggio];
     return `
       <label for="d_ortaggio">Ortaggio</label>
@@ -2147,7 +2147,7 @@ function apriDiagnosi({ ortaggioId = "", aiuolaId = "", impiantoId = "" } = {}) 
       <p style="margin:12px 0 4px"><b>Cosa vedi?</b> <span class="tenue piccolo">Tocca uno o più sintomi.</span></p>
       <div class="sintomi">${sintomi.map((k) => `<button type="button" class="chip${scelti.has(k) ? " attiva" : ""}" data-sintomo="${k}">${esc(SINTOMI[k])}</button>`).join("")}</div>
       <h3>${scelti.size ? "Può essere" : `Problemi più comuni${o ? ` ${icona(o)} ${esc(o.nome.toLowerCase())}` : ""}`}</h3>
-      ${trovati.length ? trovati.map(({ p, n }, k) => `<details class="problema" ${scelti.size && k === 0 ? "open" : ""}>
+      ${trovati.length ? trovati.map(({ p, n }, k) => `<details class="problema" ${(scelti.size && k === 0) || (!scelti.size && p.id === problemaId) ? "open" : ""}${p.id === problemaId ? ' id="problema-scelto"' : ""}>
         <summary><b>${esc(p.nome)}</b> <span class="tenue piccolo">· ${esc(p.tipo)}${scelti.size ? ` · ${n} sintom${n === 1 ? "o" : "i"} su ${scelti.size}` : ""}</span></summary>
         ${htmlFotoMalattia(p.id, ortaggio)}
         <p><b>Come riconoscerlo.</b> ${esc(p.riconosci)}</p>
@@ -2178,6 +2178,7 @@ function apriDiagnosi({ ortaggioId = "", aiuolaId = "", impiantoId = "" } = {}) 
       }
     });
     ridisegna();
+    if (problemaId) setTimeout(() => box.querySelector("#problema-scelto")?.scrollIntoView({ block: "start" }), 50);
   });
 }
 

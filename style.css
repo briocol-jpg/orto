@@ -585,3 +585,4 @@ details.sfondo-giardino summary { cursor: pointer; font-weight: 600; }
 .comandi-sfondo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
 .comandi-sfondo > span:first-child { min-width: 9em; }
 .icona-albero { width: 1.2em; height: 1.2em; vertical-align: -0.22em; }
+button.link { background: none; border: none; padding: 0; margin: 0; width: auto; font: inherit; color: var(--verde); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 0; display: inline; border-radius: 0; }

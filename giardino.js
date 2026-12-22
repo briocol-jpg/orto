@@ -115,28 +115,28 @@ const ARBUSTI_PICCOLI = new Set(["ribes", "lampone", "mora", "mirtillo"]);
 const SICUREZZA_CHIMICI = "☠️ Usa solo prodotti con la scritta «per uso non professionale» e la pianta indicata in etichetta; dose, numero di trattamenti e giorni di attesa prima della raccolta come in etichetta. Guanti, occhiali e mascherina; giornata senza vento, lontano dall'orto, dall'acqua, da bambini e animali. Mai insetticidi in fioritura: uccidono le api. Le confezioni vuote vanno all'ecocentro.";
 function chimiciAttivi() { return Boolean(S.impostazioni?.giardinoChimici); }
 const CURE = [
-  { k: "rame-autunno", ico: "🧪", nome: "Rame alla caduta delle foglie", tipo: "trattamento", fin: () => [["11-01", "12-10"]],
+  { k: "rame-autunno", prob: ["bolla-pesco", "corineo", "ticchiolatura", "monilia"], ico: "🧪", nome: "Rame alla caduta delle foglie", tipo: "trattamento", fin: () => [["11-01", "12-10"]],
     per: (a) => RAME_SPOGLIE.has(a.specie),
     testo: () => "Poltiglia bordolese o ossicloruro di rame (ammessi in biologico) su rami e tronco quando sono cadute quasi tutte le foglie, in una giornata senza pioggia: chiude le ferite delle foglie cadute contro bolla, corineo, ticchiolatura, cancri e batteriosi. Usa la dose dell'etichetta, non di più." },
-  { k: "cancro", ico: "🩹", nome: "Pulisci le piaghe del cancro del legno", tipo: "lavoro", fin: () => [["11-15", "12-20"], ["02-01", "02-28"]],
+  { k: "cancro", prob: ["carie-legno"], ico: "🩹", nome: "Pulisci le piaghe del cancro del legno", tipo: "lavoro", fin: () => [["11-15", "12-20"], ["02-01", "02-28"]],
     per: (a) => /cancr/i.test(a.note || ""),
     testo: () => "Con un coltello ben affilato togli la corteccia malata fino al legno sano (verde chiaro), taglia i rametti secchi, porta via e brucia tutto. Disinfetta la lama con alcol tra un taglio e l'altro e copri le ferite con mastice o pasta al rame. Poi il rame su tutta la pianta. Se fa ancora tante mele va bene così: si tiene sotto controllo, non si guarisce del tutto." },
-  { k: "olio-bianco", ico: "🫧", nome: "Olio bianco contro le cocciniglie", tipo: "trattamento", fin: () => [["02-01", "03-10"]],
+  { k: "olio-bianco", prob: ["cocciniglia"], ico: "🫧", nome: "Olio bianco contro le cocciniglie", tipo: "trattamento", fin: () => [["02-01", "03-10"]],
     per: (a) => COCCINIGLIE.has(a.specie) || agrume(a),
     testo: () => "Olio bianco (olio minerale paraffinico) o olio di colza, ammessi in biologico, su rami e tronco a fine inverno, con 5–15 °C e senza gelo nei giorni dopo: soffoca cocciniglie e uova di afidi e acari. Bagna bene anche sotto i rami. Mai insieme allo zolfo né a meno di 3 settimane da un trattamento con zolfo." },
-  { k: "rame-inverno", ico: "🧪", nome: "Rame a fine inverno, gemme gonfie", tipo: "trattamento", fin: () => [["02-10", "03-15"]],
+  { k: "rame-inverno", prob: ["bolla-pesco", "corineo"], ico: "🧪", nome: "Rame a fine inverno, gemme gonfie", tipo: "trattamento", fin: () => [["02-10", "03-15"]],
     per: (a) => RAME_SPOGLIE.has(a.specie),
     testo: () => "Secondo rame quando le gemme si gonfiano, prima che si aprano: è il più importante contro la bolla del pesco e il corineo di albicocco, ciliegio e susino. Dopo la fioritura niente più rame sulle drupacee." },
-  { k: "rame-olivo", ico: "🧪", nome: "Rame sull'olivo (occhio di pavone)", tipo: "trattamento", fin: () => [["03-20", "04-30"], ["10-15", "11-30"]],
+  { k: "rame-olivo", prob: ["occhio-pavone"], ico: "🧪", nome: "Rame sull'olivo (occhio di pavone)", tipo: "trattamento", fin: () => [["03-20", "04-30"], ["10-15", "11-30"]],
     per: (a) => a.specie === "olivo",
     testo: () => "Rame in primavera dopo la potatura e in autunno dopo le prime piogge: protegge le foglie dall'occhio di pavone (macchie tonde con un alone) e chiude i tagli di potatura." },
   { k: "rame-noce", ico: "🧪", nome: "Rame sul noce al germogliamento", tipo: "trattamento", fin: () => [["04-01", "04-30"]],
     per: (a) => a.specie === "noce",
     testo: () => "Rame quando spuntano le foglie, e di nuovo dopo 10–15 giorni se piove molto: contro la batteriosi (macchie nere su foglie e malli) e l'antracnosi." },
-  { k: "vite", ico: "🍇", nome: "Rame e zolfo sulla vite", tipo: "trattamento", fin: () => [["04-25", "07-31"]],
+  { k: "vite", prob: ["peronospora-vite", "oidio-vite"], ico: "🍇", nome: "Rame e zolfo sulla vite", tipo: "trattamento", fin: () => [["04-25", "07-31"]],
     per: (a) => a.specie === "vite" && !viteResistente(a),
     testo: () => "Dai germogli lunghi 10 cm fino all'invaiatura: rame dopo le piogge forti (peronospora: macchie gialle «d'olio» sopra, muffa bianca sotto) e zolfo ogni 10–15 giorni col bel tempo (oidio: polvere grigia su foglie e acini). Non con più di 30 °C." },
-  { k: "vite-resistente", ico: "🍇", nome: "Controlla la vite (uva americana)", tipo: "lavoro", fin: () => [["05-01", "07-15"]],
+  { k: "vite-resistente", prob: ["peronospora-vite", "oidio-vite"], ico: "🍇", nome: "Controlla la vite (uva americana)", tipo: "lavoro", fin: () => [["05-01", "07-15"]],
     per: (a) => viteResistente(a),
     testo: () => "L'uva americana resiste a peronospora e oidio: di solito non serve trattarla. Guarda le foglie dopo le piogge: solo se vedi macchie gialle con muffa bianca sotto, un rame. Togli i germogli dal piede e quelli in più." },
   { k: "potatura", ico: "✂️", nome: "Potatura", tipo: "lavoro", fin: (a, o) => o?.pot?.length ? o.pot : a.specie === "alloro" ? [["03-15", "04-30"]] : [],
@@ -162,20 +162,20 @@ const CURE = [
   { k: "concime", ico: "🟤", nome: "Concime di fine inverno", tipo: "concimazione", fin: () => [["02-20", "03-31"]],
     per: (a) => !agrume(a),
     testo: (a, o) => o?.concime || "Compost o letame maturo intorno alla pianta, fino all'ampiezza della chioma, non contro il tronco." },
-  { k: "concime-agrumi", ico: "🟤", nome: "Concime per agrumi", tipo: "concimazione", fin: () => [["03-01", "03-31"], ["05-01", "05-31"], ["07-01", "07-31"]],
+  { k: "concime-agrumi", prob: ["clorosi-agrumi"], ico: "🟤", nome: "Concime per agrumi", tipo: "concimazione", fin: () => [["03-01", "03-31"], ["05-01", "05-31"], ["07-01", "07-31"]],
     per: (a) => agrume(a),
     testo: () => "Concime organico per agrumi con ferro (foglie gialle con le venature verdi = manca ferro). In vaso annaffia prima e dopo. Niente concime dopo agosto." },
   { k: "diradamento", ico: "✋", nome: "Dirada i frutticini", tipo: "lavoro", fin: (a) => DIRADARE[a.specie] || [],
     per: (a) => Boolean(DIRADARE[a.specie]),
     testo: (a) => a.specie === "nespolo-giappone" ? "Lascia 4–6 frutticini per grappolo: le nespole vengono più grosse."
       : "Quando i frutticini sono grossi come una nocciola togli quelli in più: uno ogni 10–15 cm di ramo (mele e pere uno per mazzetto). Frutti più grossi e la pianta non si stanca (produce anche l'anno dopo)." },
-  { k: "carpocapsa", ico: "🪤", nome: "Trappole per la carpocapsa (il verme)", tipo: "trattamento", fin: () => [["04-15", "05-20"]],
+  { k: "carpocapsa", prob: ["carpocapsa"], ico: "🪤", nome: "Trappole per la carpocapsa (il verme)", tipo: "trattamento", fin: () => [["04-15", "05-20"]],
     per: (a) => ["melo", "pero", "noce"].includes(a.specie),
     testo: () => "Appendi una trappola a feromoni per pianta: dice quando volano le farfalline. In biologico contro le larve: virus della granulosi (CpGV) alla schiusa delle uova; a giugno una fascia di cartone ondulato intorno al tronco (le larve ci si nascondono: toglila e bruciala ad agosto). Raccogli sempre i frutti caduti." },
-  { k: "mosca-ciliegie", ico: "🪤", nome: "Mosca delle ciliegie e Drosophila", tipo: "trattamento", fin: () => [["05-01", "06-20"]],
+  { k: "mosca-ciliegie", prob: ["suzukii"], ico: "🪤", nome: "Mosca delle ciliegie e Drosophila", tipo: "trattamento", fin: () => [["05-01", "06-20"]],
     per: (a) => ["ciliegio", "amarena"].includes(a.specie),
     testo: (a) => "Trappole gialle adesive quando le ciliegie cambiano colore; se la pianta è piccola, rete anti-insetto. Raccogli appena mature e non lasciare ciliegie marce sotto la pianta." + (/maggio|precoc/i.test(`${a.varieta} ${a.note}`) ? " Le ciliegie di maggio maturano presto e di solito sfuggono alla mosca." : "") },
-  { k: "mosca-olivo", ico: "🪤", nome: "Mosca delle olive", tipo: "trattamento", fin: () => [["07-01", "09-30"]],
+  { k: "mosca-olivo", prob: ["mosca-olivo"], ico: "🪤", nome: "Mosca delle olive", tipo: "trattamento", fin: () => [["07-01", "09-30"]],
     per: (a) => a.specie === "olivo",
     testo: () => "Trappole a feromoni o bottiglie con esca (acqua, aceto e un po' di zucchero) da luglio. In biologico il caolino (argilla bianca) spruzzato sulla chioma: la mosca non riconosce le olive. Ripeti dopo le piogge forti." },
   { k: "agrumi-riparo", ico: "🧣", nome: "Metti al riparo gli agrumi in vaso", tipo: "lavoro", fin: () => [["11-01", "11-30"]],
@@ -191,22 +191,22 @@ const CURE = [
   // trattamenti non biologici» (S.impostazioni.giardinoChimici). Nessun nome di
   // prodotto o principio attivo (le autorizzazioni cambiano): si rimanda
   // all'etichetta dei prodotti per uso non professionale.
-  { k: "ticchiolatura-sintesi", ico: "☠️🧪", nome: "Fungicida di sintesi contro la ticchiolatura", tipo: "trattamento", chimico: true, fin: () => [["03-20", "05-31"]],
+  { k: "ticchiolatura-sintesi", prob: ["ticchiolatura"], ico: "☠️🧪", nome: "Fungicida di sintesi contro la ticchiolatura", tipo: "trattamento", chimico: true, fin: () => [["03-20", "05-31"]],
     per: (a) => ["melo", "pero"].includes(a.specie),
     testo: () => "Contro la ticchiolatura (macchie scure su foglie e frutti, frutti spaccati e deformi): dalla rottura delle gemme a fine maggio, prima delle piogge, ogni 7–10 giorni nei periodi piovosi. Su meli e peri vecchi o di varietà delicate è il trattamento che fa più differenza. " + SICUREZZA_CHIMICI },
-  { k: "monilia-sintesi", ico: "☠️🧪", nome: "Fungicida di sintesi contro la monilia", tipo: "trattamento", chimico: true, fin: () => [["03-01", "04-20"]],
+  { k: "monilia-sintesi", prob: ["monilia"], ico: "☠️🧪", nome: "Fungicida di sintesi contro la monilia", tipo: "trattamento", chimico: true, fin: () => [["03-01", "04-20"]],
     per: (a) => ["albicocco", "ciliegio", "amarena", "susino", "pesco"].includes(a.specie),
     testo: () => "Contro la monilia (fiori e rametti che seccano di colpo, frutti marci con muffa grigia a cerchi): a inizio e a piena fioritura se piove. È un fungicida, ma in fioritura tratta di sera, quando le api non volano. " + SICUREZZA_CHIMICI },
-  { k: "afidi-sintesi", ico: "☠️🐛", nome: "Insetticida di sintesi contro gli afidi", tipo: "trattamento", chimico: true, fin: () => [["04-20", "05-31"]],
+  { k: "afidi-sintesi", prob: ["afidi"], ico: "☠️🐛", nome: "Insetticida di sintesi contro gli afidi", tipo: "trattamento", chimico: true, fin: () => [["04-20", "05-31"]],
     per: (a) => ["melo", "pero", "susino", "ciliegio", "amarena", "albicocco", "pesco"].includes(a.specie),
     testo: () => "Solo dopo la fioritura, quando sono caduti tutti i petali, e solo se le colonie di afidi (foglie accartocciate piene di pidocchi) sono tante: spesso coccinelle, sirfidi e uccelli bastano, e l'insetticida uccide anche loro. " + SICUREZZA_CHIMICI },
-  { k: "carpocapsa-sintesi", ico: "☠️🐛", nome: "Insetticida di sintesi contro la carpocapsa", tipo: "trattamento", chimico: true, fin: () => [["05-20", "07-31"]],
+  { k: "carpocapsa-sintesi", prob: ["carpocapsa"], ico: "☠️🐛", nome: "Insetticida di sintesi contro la carpocapsa", tipo: "trattamento", chimico: true, fin: () => [["05-20", "07-31"]],
     per: (a) => ["melo", "pero", "noce"].includes(a.specie),
     testo: () => "Contro le larve della carpocapsa (il «verme» nella mela): 7–10 giorni dopo che le trappole a feromoni hanno preso più farfalline (di solito più di 2–3 a settimana per trappola). La seconda generazione arriva a luglio. Senza trappole si tratta alla cieca: mettile. " + SICUREZZA_CHIMICI },
-  { k: "mosca-ciliegie-sintesi", ico: "☠️🐛", nome: "Insetticida di sintesi contro la mosca delle ciliegie", tipo: "trattamento", chimico: true, fin: () => [["05-15", "06-20"]],
+  { k: "mosca-ciliegie-sintesi", prob: ["suzukii"], ico: "☠️🐛", nome: "Insetticida di sintesi contro la mosca delle ciliegie", tipo: "trattamento", chimico: true, fin: () => [["05-15", "06-20"]],
     per: (a) => ["ciliegio", "amarena"].includes(a.specie) && !/maggio|precoc/i.test(`${a.varieta || ""} ${a.note || ""}`),
     testo: () => "Quando le ciliegie passano da verdi a gialline, solo sulle varietà di giugno e luglio (quelle di maggio di solito sfuggono alla mosca). I giorni di attesa scritti in etichetta devono finire prima della raccolta: se non ci stai dentro, non trattare. " + SICUREZZA_CHIMICI },
-  { k: "mosca-olivo-sintesi", ico: "☠️🐛", nome: "Insetticida di sintesi contro la mosca delle olive", tipo: "trattamento", chimico: true, fin: () => [["07-15", "09-30"]],
+  { k: "mosca-olivo-sintesi", prob: ["mosca-olivo"], ico: "☠️🐛", nome: "Insetticida di sintesi contro la mosca delle olive", tipo: "trattamento", chimico: true, fin: () => [["07-15", "09-30"]],
     per: (a) => a.specie === "olivo",
     testo: () => "Solo se nelle trappole le mosche sono tante o trovi olive punte (un puntino scuro con un alone): con poche olive per casa spesso basta il caolino. Rispetta i giorni di attesa prima della raccolta. " + SICUREZZA_CHIMICI },
   { k: "raccolta", ico: "🧺", nome: "Raccolta", tipo: "raccolto", fin: (a, o) => o?.rac || [],
@@ -247,8 +247,22 @@ function promemoriaGiardino(anticipo = ANTICIPO_PROMEMORIA) {
   return [...gruppi.values()].map(({ c, f, alberi: lista }) => ({
     data: f.inizio > ora ? f.inizio : ora, ico: c.ico, titolo: `${c.nome} · 🌳 giardino`,
     dove: lista.map(nomeAlbero).join(", "), testo: `fino al ${fmt(f.fine)} · dettagli in 🌳 ${NOME_GIARDINO}`, spiega: c.testo(lista[0], PER_ID[lista[0].specie]),
-    giardino: c.k, alberiId: lista.map((a) => a.id).join(","),
+    giardino: c.k, alberiId: lista.map((a) => a.id).join(","), malattie: malattieCura(c, lista),
   }));
+}
+// Malattie collegate a un lavoro (dal 1.24): solo quelle che la guida 🩺 dà per
+// almeno una di queste piante. [{ id, nome, specie }]
+function malattieCura(c, lista) {
+  const fuori = [];
+  for (const id of c.prob || []) {
+    const a = lista.find((x) => problemiDi(x.specie).some((p) => p.id === id));
+    const p = PROBLEMI.find((x) => x.id === id);
+    if (a && p) fuori.push({ id, nome: p.nome, specie: a.specie });
+  }
+  return fuori;
+}
+function htmlLinkMalattie(m) {
+  return m.length ? `<p class="piccolo" style="margin:4px 0">🩺 Com'è fatta: ${m.map((x) => `<button type="button" class="link" data-malattia="${x.id}" data-specie="${x.specie}">${esc(x.nome)}</button>`).join(" · ")}</p>` : "";
 }
 function segnaCuraFatta(k, ids) {
   const c = CURE.find((x) => x.k === k);
@@ -528,7 +542,7 @@ function vistaGiardino(param) {
     ${daFare.length ? `<section class="carta promemoria"><h3 style="margin-top:0">🔔 Da fare nel giardino</h3>
       <ul class="elenco">${daFare.map((v) => `<li><div class="riga"><span><b>${v.ico} ${esc(v.titolo.replace(" · 🌳 giardino", ""))}</b> <span class="tenue">· ${quandoTesto(v.data)}</span>
         <br><span class="tenue piccolo">${esc(v.dove)}</span><br><span class="tenue piccolo">${esc(v.testo.split(" · ")[0])}</span>
-        <details><summary class="piccolo">come si fa</summary><p class="piccolo" style="margin:4px 0">${esc(v.spiega)}</p></details></span>
+        <details><summary class="piccolo">come si fa</summary><p class="piccolo" style="margin:4px 0">${esc(v.spiega)}</p>${htmlLinkMalattie(v.malattie || [])}</details></span>
         <span><button class="piccolo" data-giardino="${v.giardino}" data-alberi="${v.alberiId}">✅ Fatto</button></span></div></li>`).join("")}</ul></section>` : ""}
     ${lista.map((a) => {
       const eta = etaAlbero(a);
@@ -559,7 +573,7 @@ function vistaAlbero(a) {
     const stato = fatta ? `<span class="bene piccolo" style="padding:1px 6px">✅ fatto</span>`
       : f.inizio <= oggi() && f.fine >= oggi() ? `<span class="avviso piccolo" style="padding:1px 6px">adesso</span>` : "";
     return `<li><b>${c.ico} ${esc(c.nome)}</b> <span class="tenue">· ${fmt(f.inizio)}${f.inizio.getFullYear() !== anno ? " " + f.inizio.getFullYear() : ""} – ${fmt(f.fine)}${f.fine.getFullYear() !== anno ? " " + f.fine.getFullYear() : ""}</span> ${stato}
-      <details><summary class="piccolo">come si fa</summary><p class="piccolo" style="margin:4px 0">${esc(c.testo(a, o))}</p></details></li>`;
+      <details><summary class="piccolo">come si fa</summary><p class="piccolo" style="margin:4px 0">${esc(c.testo(a, o))}</p>${htmlLinkMalattie(malattieCura(c, [a]))}</details></li>`;
   }).join("");
   const eventi = S.eventi.filter((e) => e.alberoId === a.id || (e.alberi || []).includes(a.id)).sort((p, q) => q.data.localeCompare(p.data));
   const kg = eventi.reduce((t, e) => t + (e.tipo === "raccolto" && e.kg && e.alberoId === a.id ? e.kg : 0), 0);
@@ -571,6 +585,7 @@ function vistaAlbero(a) {
       <div class="riga-bottoni" style="margin-bottom:0">
         <button class="secondario" id="albero-modifica" data-albero="${a.id}">✏️ Modifica</button>
         <button class="secondario" id="albero-annota" data-albero="${a.id}">＋ Annotazione</button>
+        <button class="secondario" id="albero-duplica" data-albero="${a.id}">⧉ Duplica pianta</button>
         ${o ? `<button class="secondario" data-ortaggio="${o.id}">📖 Scheda ${esc(nomeSpecie(a).toLowerCase())}</button>` : ""}
       </div>
     </section>
@@ -588,25 +603,29 @@ function vistaAlbero(a) {
 // -----------------------------------------------------------------------------
 // Moduli
 // -----------------------------------------------------------------------------
-function moduloAlbero(a) {
+// modello (dal 1.24, «⧉ Duplica pianta»): pianta nuova con gli stessi dati di
+// un'altra (senza note), numero nuovo, posizione accanto; salvata, si sceglie
+// il posto toccando la mappa.
+function moduloAlbero(a, modello = null) {
   const nuovo = !a;
+  const b = a ?? (modello ? { ...modello, note: "", x: (Number(modello.x) || 0) + (Number(modello.chioma) || 3), n: undefined } : null);
   const prossimo = Math.max(0, ...alberi().map((x) => Number(x.n) || 0)) + 1;
   modulo({
-    titolo: nuovo ? "Nuova pianta del giardino" : `Modifica ${nomeAlbero(a)}`,
+    titolo: modello ? `Copia di ${nomeAlbero(modello)}` : nuovo ? "Nuova pianta del giardino" : `Modifica ${nomeAlbero(a)}`,
     campi: [
-      { id: "specie", etichetta: "Che pianta è", tipo: "select", opzioni: [["", "— scegli —"], ...specieGiardino().map((o) => [o.id, `${o.emoji} ${o.nome}`])], valore: a?.specie ?? "", richiesto: true },
-      { id: "varieta", etichetta: "Varietà (facoltativo, es. Golden, Durone, uva americana)", valore: a?.varieta ?? "" },
-      { id: "n", etichetta: "Numero sulla mappa", tipo: "number", valore: a?.n ?? prossimo, richiesto: true },
-      { id: "quante", etichetta: "Quante piante in questo posto (es. 2 allori vicini)", tipo: "number", valore: a?.quante ?? 1 },
-      { id: "anno", etichetta: "Anno in cui è stata piantata (anche circa)", tipo: "number", valore: a?.anno ?? "" },
-      { id: "altezza", etichetta: "Altezza in metri (circa)", tipo: "number", passo: "0.5", valore: a?.altezza ?? "" },
-      { id: "chioma", etichetta: "Larghezza della chioma in metri (circa)", tipo: "number", passo: "0.5", valore: a?.chioma ?? 3 },
-      { id: "vaso", etichetta: "È in vaso", tipo: "check", valore: a?.vaso ?? false },
-      { id: "x", etichetta: "Posizione: metri da sinistra sulla mappa", tipo: "number", passo: "0.5", valore: a?.x ?? 0 },
-      { id: "y", etichetta: "Posizione: metri dall'alto sulla mappa (il nord è in alto)", tipo: "number", passo: "0.5", valore: a?.y ?? 0 },
-      { id: "note", etichetta: "Note (malattie, se produce poco, cosa noti)", tipo: "textarea", valore: a?.note ?? "" },
+      { id: "specie", etichetta: "Che pianta è", tipo: "select", opzioni: [["", "— scegli —"], ...specieGiardino().map((o) => [o.id, `${o.emoji} ${o.nome}`])], valore: b?.specie ?? "", richiesto: true },
+      { id: "varieta", etichetta: "Varietà (facoltativo, es. Golden, Durone, uva americana)", valore: b?.varieta ?? "" },
+      { id: "n", etichetta: "Numero sulla mappa", tipo: "number", valore: b?.n ?? prossimo, richiesto: true },
+      { id: "quante", etichetta: "Quante piante in questo posto (es. 2 allori vicini)", tipo: "number", valore: b?.quante ?? 1 },
+      { id: "anno", etichetta: "Anno in cui è stata piantata (anche circa)", tipo: "number", valore: b?.anno ?? "" },
+      { id: "altezza", etichetta: "Altezza in metri (circa)", tipo: "number", passo: "0.5", valore: b?.altezza ?? "" },
+      { id: "chioma", etichetta: "Larghezza della chioma in metri (circa)", tipo: "number", passo: "0.5", valore: b?.chioma ?? 3 },
+      { id: "vaso", etichetta: "È in vaso", tipo: "check", valore: b?.vaso ?? false },
+      { id: "x", etichetta: "Posizione: metri da sinistra sulla mappa", tipo: "number", passo: "0.5", valore: b?.x ?? 0 },
+      { id: "y", etichetta: "Posizione: metri dall'alto sulla mappa (il nord è in alto)", tipo: "number", passo: "0.5", valore: b?.y ?? 0 },
+      { id: "note", etichetta: "Note (malattie, se produce poco, cosa noti)", tipo: "textarea", valore: b?.note ?? "" },
     ],
-    extra: `<p class="tenue piccolo">La posizione si può anche sistemare dopo: nella pagina del giardino scegli la pianta e tocca «📍 Sposta sulla mappa».</p>`,
+    extra: `${modello ? `<p class="avviso piccolo">Controlla varietà, anno e misure: dopo «Salva» tocca sulla mappa il punto dove sta la pianta nuova.</p>` : ""}<p class="tenue piccolo">La posizione si può anche sistemare dopo: nella pagina del giardino scegli la pianta e tocca «📍 Sposta sulla mappa».</p>`,
     elimina: nuovo ? null : () => {
       if (!confirm(`Tolgo ${nomeAlbero(a)} dal giardino? Le annotazioni restano nel diario.`)) return false;
       S.alberi = alberi().filter((x) => x.id !== a.id);
@@ -616,7 +635,11 @@ function moduloAlbero(a) {
       const num = (x) => (x === "" || x == null ? null : Number(String(x).replace(",", ".")));
       const dati = { specie: v.specie, varieta: v.varieta, n: num(v.n) ?? prossimo, quante: Math.max(1, num(v.quante) || 1), anno: num(v.anno),
         altezza: num(v.altezza), chioma: num(v.chioma) || 3, vaso: v.vaso, x: num(v.x) ?? 0, y: num(v.y) ?? 0, note: v.note };
-      if (nuovo) alberi().push({ id: nuovoId(), ...dati });
+      if (nuovo) {
+        const id = nuovoId();
+        alberi().push({ id, ...dati });
+        if (modello) { spostaAlbero = id; setTimeout(() => { location.hash = "#giardino"; disegna(); window.scrollTo(0, 0); }, 0); }
+      }
       else Object.assign(a, dati);
     },
   });
@@ -686,6 +709,7 @@ function collegaGiardino(root) {
   su("#giardino-nuovo", () => moduloAlbero(null));
   su("#albero-modifica", (b) => moduloAlbero(albero(b.dataset.albero)));
   su("#albero-annota", (b) => moduloAnnotazioneAlbero(albero(b.dataset.albero)));
+  su("#albero-duplica", (b) => moduloAlbero(null, albero(b.dataset.albero)));
   su("[data-annota-modifica]", (b) => {
     const ev = S.eventi.find((e) => e.id === b.dataset.annotaModifica);
     if (ev) moduloAnnotazioneAlbero(albero(ev.alberoId), ev);
@@ -697,6 +721,7 @@ function collegaGiardino(root) {
     scaricaFile(`giardino-piante-${aISO(oggi())}.json`, JSON.stringify({ alberi: alberi(), ...(conFoto ? { sfondo: sf } : {}) }, null, 1), "application/json");
   });
   su("#giardino-rinumera", rinumeraPiante);
+  su("[data-malattia]", (b) => apriDiagnosi({ ortaggioId: b.dataset.specie, problemaId: b.dataset.malattia }));
   root.querySelector("#giardino-chimici")?.addEventListener("change", (e) => {
     if (e.target.checked && !confirm("☠️ Propongo anche fungicidi e insetticidi di sintesi, quando servono.\n\nSono veleni: solo prodotti per uso non professionale, sempre come dice l'etichetta, mai insetticidi in fioritura.\n\nLi attivo?")) { e.target.checked = false; return; }
     S.impostazioni.giardinoChimici = e.target.checked;

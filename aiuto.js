@@ -75,7 +75,9 @@ const GUIDA = [
     "Con <b>🔢 Rinumera le piante</b> i numeri vanno in ordine come si legge la mappa: a file dall'alto in basso, ogni fila da destra a sinistra (la n. 1 è la più in alto a destra). Conviene farlo dopo aver messo le piante al posto giusto.",
     "Sotto la mappa apri <b>🛰️ Foto dall'alto sotto la mappa</b>: scegli una foto del giardino presa dritta dall'alto (per esempio Google Maps in vista Satellite 2D, con il nord in alto) e allineala con ➖ ➕ (larghezza e, per una foto inclinata in 3D, altezza) e con le frecce. La foto resta solo sul tuo telefono o PC; con 📤 Salva piante e mappa in un file la passi all'altro insieme alle piante.",
     "I trattamenti usano solo prodotti ammessi in biologico: rame, zolfo, olio bianco, caolino, trappole. In fondo alla pagina del giardino puoi spuntare <b>☠️ Proponi anche trattamenti non biologici</b>: compaiono anche fungicidi e insetticidi di sintesi (ticchiolatura, monilia, afidi, carpocapsa, mosca di ciliegie e olive), segnati col teschio ☠️, con le regole per usarli senza rischi.",
+    "Nei trattamenti, sotto «come si fa», tocca il nome della malattia o del parassita (🩺 Com'è fatta): si apre la sua scheda con le foto, come riconoscerlo e cosa fare.",
     "Quando è il momento, il lavoro compare in ☀️ Oggi → 🔔 Da fare: fatto il lavoro tocca <b>✅ Fatto</b> e resta nel diario della pianta.",
+    "Hai un'altra pianta uguale? Nella pagina della pianta tocca <b>⧉ Duplica pianta</b>: copia tipo, varietà, età e misure (non le note), le dà il numero dopo l'ultimo e poi ti fa toccare sulla mappa dove sta.",
     "Con <b>＋ Annotazione</b> nella pagina della pianta segni potature, trattamenti, raccolti in kg e osservazioni.",
   ] },
   { ico: "📋", titolo: "Preparare l'orto dell'anno nuovo", righe: [

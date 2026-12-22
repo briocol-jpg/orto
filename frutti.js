@@ -338,7 +338,7 @@ SINTOMI.rami = "Rami o tronco con gomma, cancri o parti secche";
 
 PROBLEMI.find((p) => p.id === "moria-piantine").soloOrtaggi = true;
 const aggiungiColpiti = (id, lista) => PROBLEMI.find((p) => p.id === id)?.colpisce.push(...lista);
-aggiungiColpiti("cocciniglia", ["olivo", "fico", "caco", "pesco", "kiwi", "kiwi-giallo"]);
+aggiungiColpiti("cocciniglia", ["olivo", "fico", "caco", "pesco", "kiwi", "kiwi-giallo", "pero", "melo", "susino", "albicocco", "nespolo-giappone", "corbezzolo"]);
 aggiungiColpiti("clorosi-agrumi", ["pesco", "pero", "kiwi", "kiwi-giallo", "mirtillo", "lampone"]);
 aggiungiColpiti("oidio", ["melo", "pesco", "ribes"]);
 aggiungiColpiti("botrite", ["vite", "lampone", "mora", "mirtillo", "kiwi", "kiwi-giallo"]);
