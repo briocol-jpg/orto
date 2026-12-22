@@ -71,6 +71,7 @@ const GUIDA = [
     "Hai già un elenco in un file? Tocca <b>📥 Carica piante da file</b>. Con <b>📤 Salva l'elenco in un file</b> lo copi su un altro telefono o sul PC.",
     "Sulla mappa ogni cerchio è grande quanto la chioma, il nord è in alto e i quadretti sono di 5 m. Per metterla al posto giusto scegli la pianta e tocca <b>📍 Sposta sulla mappa</b>, poi tocca il punto. 🔔 = c'è un lavoro da fare.",
     "Tocca una pianta: vedi età, misure, note e il <b>📅 Calendario di cura</b> dei prossimi 12 mesi (potatura, spollonatura, trattamenti, concime, diradamento dei frutti, raccolta). Tocca «come si fa» per sapere come.",
+    "Sotto la mappa apri <b>🛰️ Foto dall'alto sotto la mappa</b>: scegli una foto del giardino presa dritta dall'alto (per esempio Google Maps in vista Satellite 2D, con il nord in alto) e allineala con ➖ ➕ (larghezza e, per una foto inclinata in 3D, altezza) e con le frecce. La foto resta solo sul tuo telefono o PC; con 📤 Salva l'elenco in un file puoi passarla all'altro.",
     "I trattamenti usano solo prodotti ammessi in biologico: rame, zolfo, olio bianco, caolino, trappole.",
     "Quando è il momento, il lavoro compare in ☀️ Oggi → 🔔 Da fare: fatto il lavoro tocca <b>✅ Fatto</b> e resta nel diario della pianta.",
     "Con <b>＋ Annotazione</b> nella pagina della pianta segni potature, trattamenti, raccolti in kg e osservazioni.",

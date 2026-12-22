@@ -573,3 +573,14 @@ svg.mappa-giardino circle.chioma.vaso { fill: #e0a060; stroke: #8a5a2b; }
 svg.mappa-giardino circle.chioma.scelta { stroke: #c0392b; stroke-width: 0.3; }
 svg.mappa-giardino text.numero { fill: #234; font-weight: bold; }
 svg.mappa-giardino a:hover circle.chioma { fill-opacity: 0.8; }
+svg.mappa-giardino.con-foto { background: #dfe6d8; }
+svg.mappa-giardino.con-foto .griglia line { stroke: #fff; stroke-opacity: 0.35; }
+svg.mappa-giardino.con-foto circle.chioma { fill-opacity: 0.15; stroke: #ffe14d; stroke-width: 0.15; }
+svg.mappa-giardino.con-foto circle.chioma.vaso { stroke: #ffa64d; }
+svg.mappa-giardino.con-foto circle.chioma.scelta { stroke: #ff3b30; stroke-width: 0.3; }
+svg.mappa-giardino.con-foto text { paint-order: stroke; stroke: #fff; stroke-width: 0.18; }
+svg.mappa-giardino.con-foto a:hover circle.chioma { fill-opacity: 0.35; }
+details.sfondo-giardino { margin-top: 10px; border-top: 1px solid var(--linea); padding-top: 8px; }
+details.sfondo-giardino summary { cursor: pointer; font-weight: 600; }
+.comandi-sfondo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
+.comandi-sfondo > span:first-child { min-width: 9em; }

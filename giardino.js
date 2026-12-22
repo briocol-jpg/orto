@@ -168,13 +168,78 @@ function segnaCuraFatta(k, ids) {
 // -----------------------------------------------------------------------------
 // Mappa vista dall'alto
 // -----------------------------------------------------------------------------
+// Foto dall'alto sotto la mappa (dal 1.20): scelta dall'utente, resta solo su
+// questo dispositivo in una chiave a parte di localStorage (non in S, per non
+// appesantire le copie). { img: dataURL JPEG, rapporto: altezza/larghezza,
+// x, y: centro in metri, larghezza: metri, rot: gradi }. Si sposta nel file
+// delle piante (📤 / 📥) per passarla dal PC al telefono.
+const CHIAVE_SFONDO = "ilmioorto.sfondoGiardino";
+let sfondoCache;
+function sfondoGiardino() {
+  if (sfondoCache === undefined) {
+    try { sfondoCache = JSON.parse(localStorage.getItem(CHIAVE_SFONDO)) || null; } catch { sfondoCache = null; }
+  }
+  return sfondoCache;
+}
+function salvaSfondo(sf) {
+  try {
+    if (sf) localStorage.setItem(CHIAVE_SFONDO, JSON.stringify(sf)); else localStorage.removeItem(CHIAVE_SFONDO);
+    sfondoCache = sf;
+    return true;
+  } catch (e) {
+    alert("Non c'è spazio per salvare la foto sul telefono: prova con una foto più piccola (ritagliata sul giardino).");
+    return false;
+  }
+}
+function sfondoValido(x) {
+  return x && typeof x.img === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(x.img)
+    && [x.rapporto, x.x, x.y, x.larghezza].every((v) => Number.isFinite(Number(v))) && Number(x.larghezza) > 0;
+}
+function limitiAlberi(lista) {
+  const r = (a) => Math.max(0.6, (Number(a.chioma) || 3) / 2);
+  return {
+    minX: Math.min(0, ...lista.map((a) => (Number(a.x) || 0) - r(a))) - 1,
+    minY: Math.min(0, ...lista.map((a) => (Number(a.y) || 0) - r(a))) - 1,
+    maxX: Math.max(...lista.map((a) => (Number(a.x) || 0) + r(a))) + 2,
+    maxY: Math.max(...lista.map((a) => (Number(a.y) || 0) + r(a))) + 1,
+  };
+}
+// Riduce la foto (lato lungo al massimo 1600 px) e la trasforma in JPEG.
+function leggiFotoSfondo(file) {
+  return new Promise((ok, ko) => {
+    const url = URL.createObjectURL(file);
+    const im = new Image();
+    im.onload = () => {
+      let lato = 1600, img;
+      const tela = document.createElement("canvas");
+      do {
+        const k = Math.min(1, lato / Math.max(im.naturalWidth, im.naturalHeight));
+        tela.width = Math.round(im.naturalWidth * k); tela.height = Math.round(im.naturalHeight * k);
+        tela.getContext("2d").drawImage(im, 0, 0, tela.width, tela.height);
+        img = tela.toDataURL("image/jpeg", 0.78);
+        lato -= 300;
+      } while (img.length > 1500000 && lato > 600);
+      URL.revokeObjectURL(url);
+      ok({ img, rapporto: tela.height / tela.width });
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); ko(new Error("non è un'immagine")); };
+    im.src = url;
+  });
+}
+
 function htmlMappaGiardino(evidenzia) {
   const lista = alberiOrdinati();
   if (!lista.length) return "";
   const r = (a) => Math.max(0.6, (Number(a.chioma) || 3) / 2);
-  const minX = Math.min(0, ...lista.map((a) => (Number(a.x) || 0) - r(a))) - 1, minY = Math.min(0, ...lista.map((a) => (Number(a.y) || 0) - r(a))) - 1;
-  const maxX = Math.max(...lista.map((a) => (Number(a.x) || 0) + r(a))) + 2, maxY = Math.max(...lista.map((a) => (Number(a.y) || 0) + r(a))) + 1;
+  const { minX, minY, maxX, maxY } = limitiAlberi(lista);
   const w = maxX - minX, h = maxY - minY;
+  const sf = sfondoGiardino();
+  let foto = "";
+  if (sfondoValido(sf)) {
+    const L = Number(sf.larghezza), H = L * Number(sf.rapporto), cx = Number(sf.x), cy = Number(sf.y);
+    foto = `<image href="${sf.img}" x="${cx - L / 2}" y="${cy - H / 2}" width="${L}" height="${H}" preserveAspectRatio="none"
+      transform="rotate(${Number(sf.rot) || 0} ${cx} ${cy})"/>`;
+  }
   const griglia = [];
   for (let x = Math.ceil(minX / 5) * 5; x <= maxX; x += 5) griglia.push(`<line x1="${x}" y1="${minY}" x2="${x}" y2="${maxY}"/>`);
   for (let y = Math.ceil(minY / 5) * 5; y <= maxY; y += 5) griglia.push(`<line x1="${minX}" y1="${y}" x2="${maxX}" y2="${y}"/>`);
@@ -187,11 +252,103 @@ function htmlMappaGiardino(evidenzia) {
       <text x="${x}" y="${y + fs * 0.35}" font-size="${fs}" text-anchor="middle">${emojiAlbero(a)}</text>
       <text x="${x}" y="${y - rr - 0.25}" font-size="1" text-anchor="middle" class="numero">${esc(String(a.n))}${da ? " 🔔" : ""}</text></a>`;
   }).join("");
-  return `<svg class="mappa-giardino" viewBox="${minX} ${minY - 1} ${w} ${h + 1}" style="width:100%;height:auto;aspect-ratio:${w} / ${h + 1}" role="img" aria-label="Mappa del giardino">
-    <g class="griglia">${griglia.join("")}</g>${cerchi}
+  return `<svg class="mappa-giardino${foto ? " con-foto" : ""}" viewBox="${minX} ${minY - 1} ${w} ${h + 1}" style="width:100%;height:auto;aspect-ratio:${w} / ${h + 1}" role="img" aria-label="Mappa del giardino">
+    ${foto}<g class="griglia">${griglia.join("")}</g>${cerchi}
     <g transform="translate(${maxX - 1.2} ${minY + 0.6})"><text font-size="1.1" text-anchor="middle">N</text><path d="M0 0.6 L0.5 2.2 L-0.5 2.2 Z" fill="#b22"/></g>
     <g transform="translate(${minX + 1} ${maxY - 0.6})"><line x1="0" y1="0" x2="5" y2="0" stroke="#333" stroke-width="0.15"/><text x="2.5" y="-0.3" font-size="0.9" text-anchor="middle">5 m</text></g>
   </svg>`;
+}
+
+let sfondoAperto = false; // pannello «Foto dall'alto» aperto
+let passoSfondo = 1;      // metri (o gradi) per ogni tocco delle frecce
+
+function htmlPannelloSfondo() {
+  const sf = sfondoGiardino();
+  const ok = sfondoValido(sf);
+  const n = (v) => (Math.round(Number(v) * 10) / 10).toLocaleString("it-IT");
+  return `<details class="sfondo-giardino"${sfondoAperto ? " open" : ""}><summary>🛰️ Foto dall'alto sotto la mappa${ok ? " ✓" : ""}</summary>
+    ${ok ? `<p class="tenue piccolo" style="margin:6px 0">Allinea la foto con le piante: prima la <b>larghezza</b> (e l'<b>altezza</b>, se la foto è inclinata) (la riga «5 m» in basso a sinistra deve essere lunga come 5 m sulla foto), poi sposta la foto finché un albero sicuro sta sotto il suo cerchio. Dopo sistema le altre piante con <b>📍 Sposta sulla mappa</b>.</p>
+      <div class="comandi-sfondo">
+        <span class="tenue piccolo">Ogni tocco:</span>
+        ${[0.2, 1, 5].map((p) => `<button class="chip${passoSfondo === p ? " attiva" : ""}" data-passo-sfondo="${p}">${n(p)} m</button>`).join("")}
+      </div>
+      <div class="comandi-sfondo">
+        <span>Larghezza <b>${n(sf.larghezza)} m</b></span>
+        <button class="piccolo secondario" data-sfondo="larghezza" data-verso="-1">➖</button>
+        <button class="piccolo secondario" data-sfondo="larghezza" data-verso="1">➕</button>
+      </div>
+      <div class="comandi-sfondo">
+        <span>Altezza <b>${n(sf.larghezza * sf.rapporto)} m</b></span>
+        <button class="piccolo secondario" data-sfondo="altezza" data-verso="-1">➖</button>
+        <button class="piccolo secondario" data-sfondo="altezza" data-verso="1">➕</button>
+        <span class="tenue piccolo">(per le foto inclinate, 3D: allunga la foto dall'alto in basso)</span>
+      </div>
+      <div class="comandi-sfondo">
+        <span>Sposta la foto</span>
+        <button class="piccolo secondario" data-sfondo="x" data-verso="-1" title="a sinistra">⬅️</button>
+        <button class="piccolo secondario" data-sfondo="y" data-verso="-1" title="in su">⬆️</button>
+        <button class="piccolo secondario" data-sfondo="y" data-verso="1" title="in giù">⬇️</button>
+        <button class="piccolo secondario" data-sfondo="x" data-verso="1" title="a destra">➡️</button>
+      </div>
+      <div class="comandi-sfondo">
+        <span>Gira <b>${n(sf.rot || 0)}°</b></span>
+        <button class="piccolo secondario" data-sfondo="rot" data-verso="-1" title="in senso antiorario">↺</button>
+        <button class="piccolo secondario" data-sfondo="rot" data-verso="1" title="in senso orario">↻</button>
+        <span class="tenue piccolo">(di solito 0°: la foto con il nord in alto)</span>
+      </div>
+      <div class="riga-bottoni">
+        <button class="secondario" id="sfondo-cambia">📷 Cambia foto</button>
+        <button class="secondario" id="sfondo-togli">🗑️ Togli la foto</button>
+      </div>`
+    : `<p class="piccolo" style="margin:6px 0">Puoi mettere sotto i cerchi una foto vera del giardino vista dall'alto. La foto resta solo su questo telefono o PC e non viene mandata a nessuno.</p>
+      <ol class="piccolo" style="margin:4px 0 8px 1.2em;padding:0">
+        <li>Sul PC apri Google Maps, metti la vista <b>Satellite</b> e cerca il giardino.</li>
+        <li>Se la vista è inclinata (3D), tocca <b>2D</b> e poi la bussola, così il nord sta in alto e la foto è dritta dall'alto.</li>
+        <li>Ingrandisci finché il giardino riempie lo schermo, con la riga della scala in basso a destra visibile.</li>
+        <li>Fai una foto dello schermo (tasto Stamp) e ritagliala sul giardino.</li>
+      </ol>
+      <button class="secondario" id="sfondo-cambia">📷 Scegli la foto</button>`}
+  </details>`;
+}
+
+function scegliFotoSfondo() {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "image/*";
+  input.addEventListener("change", async () => {
+    const file = input.files[0];
+    if (!file) return;
+    try {
+      const { img, rapporto } = await leggiFotoSfondo(file);
+      const vecchio = sfondoGiardino();
+      let nuovo;
+      if (sfondoValido(vecchio)) nuovo = { ...vecchio, img, rapporto };
+      else {
+        const { minX, minY, maxX, maxY } = limitiAlberi(alberi().length ? alberi() : [{ x: 10, y: 10, chioma: 3 }]);
+        nuovo = { img, rapporto, x: (minX + maxX) / 2, y: (minY + maxY) / 2, larghezza: Math.round(maxX - minX), rot: 0 };
+      }
+      sfondoAperto = true;
+      if (salvaSfondo(nuovo)) disegna();
+    } catch (e) {
+      alert("Non riesco a leggere la foto: " + e.message);
+    }
+  });
+  input.click();
+}
+
+let timerSfondo = null;
+function muoviSfondo(campo, verso) {
+  const sf = sfondoGiardino();
+  if (!sfondoValido(sf)) return;
+  if (campo === "larghezza") sf.larghezza = Math.max(2, Number(sf.larghezza) + verso * passoSfondo);
+  else if (campo === "altezza") sf.rapporto = Math.max(0.05, Number(sf.rapporto) * (1 + verso * (passoSfondo === 0.2 ? 0.01 : passoSfondo === 1 ? 0.03 : 0.1)));
+  else if (campo === "rot") sf.rot = (Number(sf.rot) || 0) + verso * (passoSfondo === 0.2 ? 0.5 : passoSfondo === 1 ? 2 : 10);
+  else sf[campo] = Number(sf[campo]) + verso * passoSfondo;
+  sf.rot = Math.round((((Number(sf.rot) || 0) + 540) % 360 - 180) * 10) / 10;
+  sfondoCache = sf;
+  disegna();
+  clearTimeout(timerSfondo);
+  timerSfondo = setTimeout(() => salvaSfondo(sfondoCache), 500);
 }
 
 // -----------------------------------------------------------------------------
@@ -219,7 +376,8 @@ function vistaGiardino(param) {
       <div class="riga-bottoni" style="align-items:center">
         <select id="giardino-chi" style="width:auto;flex:1;min-width:10em">${lista.map((a) => `<option value="${a.id}">${esc(nomeAlbero(a))}</option>`).join("")}</select>
         <button class="secondario" id="giardino-sposta">📍 Sposta sulla mappa</button>
-      </div></section>`
+      </div>
+      ${htmlPannelloSfondo()}</section>`
     : `<section class="carta"><p style="margin-top:0">Qui metti gli alberi e gli arbusti da frutto del giardino (e gli agrumi in vaso): ognuno ha il suo posto sulla mappa, l'età, le note, il calendario di cura (potatura, spollonatura, trattamenti biologici, concime, diradamento, raccolta) e il diario dei lavori.</p>
       <p class="tenue">Comincia con <b>＋ Nuova pianta</b>, oppure carica un elenco già pronto con <b>📥 Carica piante da file</b>.</p></section>`}
     ${daFare.length ? `<section class="carta promemoria"><h3 style="margin-top:0">🔔 Da fare nel giardino</h3>
@@ -350,10 +508,18 @@ function caricaPianteDaFile() {
       const nuove = (Array.isArray(dati) ? dati : dati.alberi || []).filter((x) => x && PER_ID[x.specie]);
       const gia = new Set(alberi().map((a) => a.id)), numeri = new Set(alberi().map((a) => String(a.n)));
       const da = nuove.filter((x) => !gia.has(x.id) && !numeri.has(String(x.n)));
-      if (!da.length) { alert("Nel file non ci sono piante nuove (o hanno numeri già usati nel giardino)."); return; }
-      if (!confirm(`Aggiungo ${da.length} piante al giardino${nuove.length > da.length ? ` (${nuove.length - da.length} ci sono già e le salto)` : ""}?`)) return;
-      for (const x of da) alberi().push({ quante: 1, chioma: 3, x: 0, y: 0, vaso: false, varieta: "", note: "", ...x, id: x.id || nuovoId() });
-      salva_e_ridisegna();
+      const foto = !Array.isArray(dati) && sfondoValido(dati.sfondo) ? dati.sfondo : null;
+      if (!da.length && !foto) { alert("Nel file non ci sono piante nuove (o hanno numeri già usati nel giardino)."); return; }
+      let fatto = false;
+      if (da.length && confirm(`Aggiungo ${da.length} piante al giardino${nuove.length > da.length ? ` (${nuove.length - da.length} ci sono già e le salto)` : ""}?`)) {
+        for (const x of da) alberi().push({ quante: 1, chioma: 3, x: 0, y: 0, vaso: false, varieta: "", note: "", ...x, id: x.id || nuovoId() });
+        fatto = true;
+      }
+      if (foto && confirm(sfondoValido(sfondoGiardino()) ? "Nel file c'è anche la foto dall'alto: metto quella del file al posto di quella di adesso?" : "Nel file c'è anche la foto dall'alto del giardino: la metto sotto la mappa?")) {
+        const { img, rapporto, x, y, larghezza, rot } = foto;
+        if (salvaSfondo({ img, rapporto: Number(rapporto), x: Number(x), y: Number(y), larghezza: Number(larghezza), rot: Number(rot) || 0 })) fatto = true;
+      }
+      if (fatto) salva_e_ridisegna();
     } catch (e) {
       alert("Non riesco a leggere il file: " + e.message);
     }
@@ -372,7 +538,16 @@ function collegaGiardino(root) {
     if (ev) moduloAnnotazioneAlbero(albero(ev.alberoId), ev);
   });
   su("#giardino-carica", caricaPianteDaFile);
-  su("#giardino-salva", () => scaricaFile(`giardino-piante-${aISO(oggi())}.json`, JSON.stringify({ alberi: alberi() }, null, 1), "application/json"));
+  su("#giardino-salva", () => {
+    const sf = sfondoGiardino();
+    const conFoto = sfondoValido(sf) && confirm("Metto nel file anche la foto dall'alto, con il suo allineamento? (Serve per averla uguale sull'altro telefono o sul PC.)");
+    scaricaFile(`giardino-piante-${aISO(oggi())}.json`, JSON.stringify({ alberi: alberi(), ...(conFoto ? { sfondo: sf } : {}) }, null, 1), "application/json");
+  });
+  su("#sfondo-cambia", scegliFotoSfondo);
+  su("#sfondo-togli", () => { if (confirm("Tolgo la foto dall'alto dalla mappa?") && salvaSfondo(null)) disegna(); });
+  su("[data-passo-sfondo]", (b) => { passoSfondo = Number(b.dataset.passoSfondo); disegna(); });
+  su("[data-sfondo]", (b) => muoviSfondo(b.dataset.sfondo, Number(b.dataset.verso)));
+  root.querySelector("details.sfondo-giardino")?.addEventListener("toggle", (e) => { sfondoAperto = e.target.open; });
   su("#giardino-sposta", () => { spostaAlbero = el("giardino-chi").value; disegna(); });
   su("#giardino-annulla-sposta", () => { spostaAlbero = null; disegna(); });
   const svg = root.querySelector("svg.mappa-giardino");
