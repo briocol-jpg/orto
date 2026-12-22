@@ -311,6 +311,38 @@ function htmlPannelloSfondo() {
   </details>`;
 }
 
+// 🔢 Rinumera (dal 1.21): a file dall'alto (nord) in basso; in ogni fila da
+// destra a sinistra. Una fila raccoglie le piante col centro entro FILA_M metri
+// dalla prima della fila. Aggiorna anche i nomi scritti nei testi del diario.
+const FILA_M = 4;
+function ordineRinumera() {
+  const perY = [...alberi()].sort((p, q) => (Number(p.y) || 0) - (Number(q.y) || 0));
+  const file = [];
+  for (const a of perY) {
+    const f = file[file.length - 1];
+    if (f && (Number(a.y) || 0) - (Number(f[0].y) || 0) <= FILA_M) f.push(a); else file.push([a]);
+  }
+  return file.flatMap((f) => f.sort((p, q) => (Number(q.x) || 0) - (Number(p.x) || 0)));
+}
+function rinumeraPiante() {
+  const ordine = ordineRinumera();
+  if (!ordine.length) return;
+  const cambia = ordine.filter((a, i) => String(a.n) !== String(i + 1));
+  if (!cambia.length) { alert("Le piante sono già numerate in quest'ordine."); return; }
+  if (!confirm(`Rinumero le ${ordine.length} piante come si legge la mappa: a file dall'alto in basso, ogni fila da destra a sinistra (la n. 1 è quella più in alto a destra).\n\nCambiano numero ${cambia.length} piante. Il diario resta collegato a ogni pianta.`)) return;
+  const vecchi = new Map(ordine.map((a) => [a.id, nomeAlbero(a)]));
+  ordine.forEach((a, i) => { a.n = i + 1; });
+  const escRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  for (const e of S.eventi || []) {
+    const ids = [e.alberoId, ...(Array.isArray(e.alberi) ? e.alberi : [])].filter((id) => vecchi.has(id));
+    if (!ids.length || typeof e.testo !== "string") continue;
+    let t = e.testo;
+    for (const id of ids) t = t.replace(new RegExp("(^|[^0-9])" + escRe(vecchi.get(id)), "g"), `$1\u0000${id}\u0000`);
+    e.testo = t.replace(/\u0000([^\u0000]+)\u0000/g, (_, id) => nomeAlbero(albero(id)));
+  }
+  salva_e_ridisegna();
+}
+
 function scegliFotoSfondo() {
   const input = document.createElement("input");
   input.type = "file";
@@ -376,6 +408,7 @@ function vistaGiardino(param) {
       <div class="riga-bottoni" style="align-items:center">
         <select id="giardino-chi" style="width:auto;flex:1;min-width:10em">${lista.map((a) => `<option value="${a.id}">${esc(nomeAlbero(a))}</option>`).join("")}</select>
         <button class="secondario" id="giardino-sposta">📍 Sposta sulla mappa</button>
+        <button class="secondario" id="giardino-rinumera" title="Numeri in ordine come si legge la mappa: a file dall'alto in basso, ogni fila da destra a sinistra">🔢 Rinumera le piante</button>
       </div>
       ${htmlPannelloSfondo()}</section>`
     : `<section class="carta"><p style="margin-top:0">Qui metti gli alberi e gli arbusti da frutto del giardino (e gli agrumi in vaso): ognuno ha il suo posto sulla mappa, l'età, le note, il calendario di cura (potatura, spollonatura, trattamenti biologici, concime, diradamento, raccolta) e il diario dei lavori.</p>
@@ -543,6 +576,7 @@ function collegaGiardino(root) {
     const conFoto = sfondoValido(sf) && confirm("Metto nel file anche la foto dall'alto, con il suo allineamento? (Serve per averla uguale sull'altro telefono o sul PC.)");
     scaricaFile(`giardino-piante-${aISO(oggi())}.json`, JSON.stringify({ alberi: alberi(), ...(conFoto ? { sfondo: sf } : {}) }, null, 1), "application/json");
   });
+  su("#giardino-rinumera", rinumeraPiante);
   su("#sfondo-cambia", scegliFotoSfondo);
   su("#sfondo-togli", () => { if (confirm("Tolgo la foto dall'alto dalla mappa?") && salvaSfondo(null)) disegna(); });
   su("[data-passo-sfondo]", (b) => { passoSfondo = Number(b.dataset.passoSfondo); disegna(); });
