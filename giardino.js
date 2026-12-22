@@ -393,7 +393,7 @@ function htmlPannelloSfondo() {
   const ok = sfondoValido(sf);
   const n = (v) => (Math.round(Number(v) * 10) / 10).toLocaleString("it-IT");
   return `<details class="sfondo-giardino"${sfondoAperto ? " open" : ""}><summary>🛰️ Foto dall'alto sotto la mappa${ok ? " ✓" : ""}</summary>
-    ${ok ? `<p class="tenue piccolo" style="margin:6px 0">Allinea la foto con le piante: prima la <b>larghezza</b> (e l'<b>altezza</b>, se la foto è inclinata) (la riga «5 m» in basso a sinistra deve essere lunga come 5 m sulla foto), poi sposta la foto finché un albero sicuro sta sotto il suo cerchio. Dopo sistema le altre piante con <b>📍 Sposta sulla mappa</b>.</p>
+    ${ok ? `<p class="tenue piccolo" style="margin:6px 0">Allinea la foto con le piante: prima la <b>larghezza</b> (e l'<b>altezza</b>, se la foto è inclinata) (la riga «5 m» in basso a sinistra deve essere lunga come 5 m sulla foto), poi sposta la foto finché un albero sicuro sta sotto il suo cerchio. Dopo sistema le altre piante con <b>📍 Sposta sulla mappa</b>. Con la foto dal satellite la larghezza è già giusta: basta spostarla.</p>
       <div class="comandi-sfondo">
         <span class="tenue piccolo">Ogni tocco:</span>
         ${[0.2, 1, 5].map((p) => `<button class="chip${passoSfondo === p ? " attiva" : ""}" data-passo-sfondo="${p}">${n(p)} m</button>`).join("")}
@@ -423,10 +423,18 @@ function htmlPannelloSfondo() {
         <span class="tenue piccolo">(di solito 0°: la foto con il nord in alto)</span>
       </div>
       <div class="riga-bottoni">
+        <button class="secondario" data-satellite="gps">🛰️ Satellite dove sono (GPS)</button>
+        ${S.impostazioni.lat != null ? `<button class="secondario" data-satellite="orto">🛰️ Satellite alla posizione dell'orto</button>` : ""}
         <button class="secondario" id="sfondo-cambia">📷 Cambia foto</button>
         <button class="secondario" id="sfondo-togli">🗑️ Togli la foto</button>
       </div>`
     : `<p class="piccolo" style="margin:6px 0">Puoi mettere sotto i cerchi una foto vera del giardino vista dall'alto. La foto resta solo su questo telefono o PC e non viene mandata a nessuno.</p>
+      <p class="piccolo" style="margin:6px 0"><b>Il modo più facile:</b> mettiti in mezzo al giardino col telefono e tocca <b>🛰️ Satellite dove sono</b>. L'app scarica la foto dal satellite della zona (da Esri World Imagery, gratuita) già alla scala giusta: poi la sposti con le frecce finché gli alberi stanno sotto i cerchi.</p>
+      <div class="riga-bottoni">
+        <button data-satellite="gps">🛰️ Satellite dove sono (GPS)</button>
+        ${S.impostazioni.lat != null ? `<button class="secondario" data-satellite="orto">🛰️ Satellite alla posizione dell'orto</button>` : ""}
+      </div>
+      <p class="piccolo" style="margin:10px 0 4px">Oppure usa una tua foto dello schermo:</p>
       <ol class="piccolo" style="margin:4px 0 8px 1.2em;padding:0">
         <li>Sul PC apri Google Maps, metti la vista <b>Satellite</b> e cerca il giardino.</li>
         <li>Se la vista è inclinata (3D), tocca <b>2D</b> e poi la bussola, così il nord sta in alto e la foto è dritta dall'alto.</li>
@@ -467,6 +475,77 @@ function rinumeraPiante() {
     e.testo = t.replace(/\u0000([^\u0000]+)\u0000/g, (_, id) => nomeAlbero(albero(id)));
   }
   salva_e_ridisegna();
+}
+
+// 🛰️ Foto dal satellite (dal 1.25): immagini Esri World Imagery, gratuite con la
+// citazione della fonte (scritta sulla foto). Google Maps non si può: serve una
+// chiave a pagamento. Zoom 19 (circa 0,2 m per punto in Lombardia): la larghezza
+// in metri è esatta, quindi la foto va solo spostata, non ingrandita.
+const SATELLITE_FONTE = "Esri, Maxar, Earthstar Geographics e GIS User Community";
+function tegolaSatellite(z, x, y) {
+  return new Promise((ok) => {
+    const im = new Image();
+    im.crossOrigin = "anonymous";
+    im.onload = () => ok(im);
+    im.onerror = () => ok(null);
+    im.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
+  });
+}
+async function fotoSatellite(lat, lon, metri) {
+  const z = 19, T = 256, n = 2 ** z;
+  const mpp = 156543.03392 * Math.cos(lat * Math.PI / 180) / n; // metri per punto
+  const lato = Math.min(1600, Math.max(400, Math.round(metri / mpp)));
+  const s = Math.sin(lat * Math.PI / 180);
+  const px = (lon + 180) / 360 * n * T;
+  const py = (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n * T;
+  const x0 = Math.round(px - lato / 2), y0 = Math.round(py - lato / 2);
+  const tela = document.createElement("canvas");
+  tela.width = tela.height = lato;
+  const g = tela.getContext("2d");
+  g.fillStyle = "#777"; g.fillRect(0, 0, lato, lato);
+  const lavori = [];
+  for (let tx = Math.floor(x0 / T); tx <= Math.floor((x0 + lato - 1) / T); tx++)
+    for (let ty = Math.floor(y0 / T); ty <= Math.floor((y0 + lato - 1) / T); ty++)
+      lavori.push(tegolaSatellite(z, tx, ty).then((im) => { if (im) g.drawImage(im, tx * T - x0, ty * T - y0); return Boolean(im); }));
+  const esiti = await Promise.all(lavori);
+  if (esiti.filter(Boolean).length < esiti.length / 2) throw new Error("non arrivano le immagini dal satellite (c'è internet?)");
+  const fs = Math.max(11, Math.round(lato / 90));
+  g.font = `${fs}px sans-serif`;
+  const testo = "Foto: " + SATELLITE_FONTE;
+  g.fillStyle = "rgba(255,255,255,.75)";
+  g.fillRect(0, lato - fs * 1.6, g.measureText(testo).width + fs, fs * 1.6);
+  g.fillStyle = "#222"; g.fillText(testo, fs / 2, lato - fs * 0.45);
+  let q = 0.8, img;
+  do { img = tela.toDataURL("image/jpeg", q); q -= 0.1; } while (img.length > 1500000 && q > 0.35);
+  return { img, rapporto: 1, larghezza: Math.round(lato * mpp * 100) / 100 };
+}
+function sfondoDalSatellite(bottone, daGPS) {
+  if (sfondoValido(sfondoGiardino()) && !confirm("Metto la foto dal satellite al posto della foto dall'alto di adesso?")) return;
+  const lista = alberi();
+  const { minX, minY, maxX, maxY } = limitiAlberi(lista.length ? lista : [{ x: 10, y: 10, chioma: 3 }]);
+  const metri = Math.max(80, Math.max(maxX - minX, maxY - minY) + 40);
+  const testo = bottone.textContent;
+  const fine = () => { bottone.disabled = false; bottone.textContent = testo; };
+  bottone.disabled = true;
+  const scarica = async (lat, lon) => {
+    bottone.textContent = "🛰️ Scarico le foto…";
+    try {
+      const f = await fotoSatellite(lat, lon, metri);
+      sfondoAperto = true;
+      if (salvaSfondo({ ...f, x: (minX + maxX) / 2, y: (minY + maxY) / 2, rot: 0 })) disegna(); else fine();
+    } catch (e) { alert("Non riesco a prendere la foto dal satellite: " + e.message); fine(); }
+  };
+  if (!daGPS) { scarica(Number(S.impostazioni.lat), Number(S.impostazioni.lon)); return; }
+  if (!navigator.geolocation) { alert("Questo browser non dà accesso al GPS."); fine(); return; }
+  bottone.textContent = "📍 Cerco la posizione…";
+  navigator.geolocation.getCurrentPosition(
+    (p) => {
+      if (p.coords.accuracy > 50 && !confirm(`Il GPS è preciso solo a ${Math.round(p.coords.accuracy)} m: la foto potrebbe essere spostata. Continuo lo stesso?`)) { fine(); return; }
+      scarica(p.coords.latitude, p.coords.longitude);
+    },
+    (e) => { alert("Posizione non disponibile: " + e.message + ". Controlla che la localizzazione sia attiva e che il sito abbia il permesso."); fine(); },
+    { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 },
+  );
 }
 
 function scegliFotoSfondo() {
@@ -728,6 +807,7 @@ function collegaGiardino(root) {
     salva_e_ridisegna();
   });
   su("#sfondo-cambia", scegliFotoSfondo);
+  su("[data-satellite]", (b) => sfondoDalSatellite(b, b.dataset.satellite === "gps"));
   su("#sfondo-togli", () => { if (confirm("Tolgo la foto dall'alto dalla mappa?") && salvaSfondo(null)) disegna(); });
   su("[data-passo-sfondo]", (b) => { passoSfondo = Number(b.dataset.passoSfondo); disegna(); });
   su("[data-sfondo]", (b) => muoviSfondo(b.dataset.sfondo, Number(b.dataset.verso)));
