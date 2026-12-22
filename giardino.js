@@ -24,6 +24,75 @@ function nomeAlbero(a) {
   return `${a.n} · ${nomeSpecie(a)}${a.varieta ? ` «${a.varieta}»` : ""}${Number(a.quante) > 1 ? ` (${a.quante} piante)` : ""}`;
 }
 function emojiAlbero(a) { return PER_ID[a.specie]?.emoji ?? "🌳"; }
+// Disegni (dal 1.22) per i frutti che non hanno un'emoji giusta (noce, fico,
+// susino, caco…): SVG in coordinate da -0.5 a 0.5. Il colore di fichi e susini
+// dipende da varietà e note (verde, nero, giallo, rosso). "" = si usa l'emoji.
+function coloreFrutto(a, colori, base) {
+  const t = `${a.varieta || ""} ${a.note || ""}`.toLowerCase();
+  for (const [re, c] of colori) if (re.test(t)) return c;
+  return base;
+}
+function disegnoAlbero(a) {
+  const lucido = (x, y, rx, ry) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#fff" opacity=".35"/>`;
+  const gambo = (x1, y1, x2, y2) => `<path d="M${x1} ${y1} Q${(x1 + x2) / 2 + 0.05} ${(y1 + y2) / 2} ${x2} ${y2}" stroke="#6b4a24" stroke-width=".06" fill="none" stroke-linecap="round"/>`;
+  const foglia = (x, y, rot) => `<path transform="translate(${x} ${y}) rotate(${rot})" d="M0 0 C.08 -.1 .25 -.1 .32 0 C.25 .08 .08 .08 0 0Z" fill="#5f9a3a" stroke="#3c6b22" stroke-width=".025"/>`;
+  switch (a.specie) {
+    case "noce":
+      return `<ellipse rx=".4" ry=".45" fill="#c9a064" stroke="#6b4a24" stroke-width=".05"/>
+        <path d="M0 -.45 C.07 -.2 -.07 .2 0 .45" stroke="#6b4a24" stroke-width=".05" fill="none"/>
+        <path d="M-.3 -.2 q.08 .06 .16 -.04 M-.33 .08 q.1 .07 .19 -.03 M-.24 .3 q.08 .05 .14 -.03 M.12 -.24 q.1 .06 .18 -.02 M.13 .06 q.1 .07 .2 -.02 M.1 .3 q.08 .05 .14 -.02"
+          stroke="#7a5530" stroke-width=".035" fill="none"/>${lucido(-0.16, -0.28, 0.08, 0.04)}`;
+    case "fico": {
+      const [c, b] = coloreFrutto(a, [[/verd|bianc|dottat/, ["#a6c454", "#5e7d1e"]], [/ner|viol|scur/, ["#4e2752", "#2a1230"]]], ["#7d4a7a", "#4a2348"]);
+      return `<path d="M0 -.36 C.07 -.3 .1 -.24 .16 -.16 C.42 .04 .42 .46 0 .46 C-.42 .46 -.42 .04 -.16 -.16 C-.1 -.24 -.07 -.3 0 -.36Z" fill="${c}" stroke="${b}" stroke-width=".05"/>
+        ${gambo(0, -0.36, 0.04, -0.48)}${lucido(-0.14, 0.12, 0.07, 0.12)}`;
+    }
+    case "susino": {
+      const [c, b] = coloreFrutto(a, [[/giall|oro|mirabol|ramassin/, ["#e6c234", "#957610"]], [/ner|scur/, ["#3d2a5e", "#1e1233"]], [/ross/, ["#b3364e", "#6b1a2a"]]], ["#6c3f8c", "#3b1d55"]);
+      return `<ellipse cy=".06" rx=".33" ry=".4" fill="${c}" stroke="${b}" stroke-width=".05"/>
+        <path d="M.02 -.32 C.12 -.1 .12 .2 .03 .44" stroke="${b}" stroke-width=".03" fill="none" opacity=".7"/>
+        ${gambo(0, -0.33, 0.06, -0.48)}${foglia(0.06, -0.42, -25)}${lucido(-0.15, -0.05, 0.06, 0.12)}`;
+    }
+    case "caco":
+      return `<ellipse cy=".06" rx=".44" ry=".38" fill="#f08a24" stroke="#a5500e" stroke-width=".05"/>
+        <path d="M0 -.3 L.2 -.38 L.08 -.22 L.24 -.12 L.04 -.16 L0 0 L-.04 -.16 L-.24 -.12 L-.08 -.22 L-.2 -.38Z" fill="#6b8f2e" stroke="#3e5a16" stroke-width=".025"/>
+        ${lucido(-0.2, 0.08, 0.08, 0.1)}`;
+    case "melograno":
+      return `<circle cy=".06" r=".4" fill="#c0392b" stroke="#771d14" stroke-width=".05"/>
+        <path d="M-.12 -.3 L-.14 -.44 L-.05 -.36 L0 -.47 L.05 -.36 L.14 -.44 L.12 -.3Z" fill="#a8302a" stroke="#771d14" stroke-width=".03"/>
+        ${lucido(-0.16, -0.06, 0.08, 0.1)}`;
+    case "giuggiolo":
+      return `${gambo(-0.05, -0.45, -0.15, -0.2)}${gambo(-0.05, -0.45, 0.16, -0.16)}
+        <ellipse cx="-.17" cy=".07" rx=".2" ry=".28" fill="#9b3d22" stroke="#5c2010" stroke-width=".04"/>
+        <ellipse cx=".18" cy=".12" rx=".2" ry=".28" fill="#b9a24a" stroke="#6f5e1c" stroke-width=".04"/>
+        <path d="M.08 .0 q.1 .12 .02 .3" stroke="#9b3d22" stroke-width=".07" fill="none" opacity=".7"/>
+        ${lucido(-0.23, -0.02, 0.04, 0.07)}`;
+    case "goumi": {
+      const bacca = (x, y) => `<ellipse cx="${x}" cy="${y}" rx=".14" ry=".19" fill="#d6312b" stroke="#7d1512" stroke-width=".035"/>
+        <circle cx="${x - 0.04}" cy="${y - 0.05}" r=".018" fill="#f6d9c0"/><circle cx="${x + 0.04}" cy="${y + 0.04}" r=".018" fill="#f6d9c0"/><circle cx="${x - 0.02}" cy="${y + 0.09}" r=".015" fill="#f6d9c0"/>`;
+      return `${gambo(0, -0.46, -0.2, -0.05)}${gambo(0, -0.46, 0.02, 0.1)}${gambo(0, -0.46, 0.22, -0.06)}${bacca(-0.22, 0.1)}${bacca(0.24, 0.08)}${bacca(0.02, 0.26)}`;
+    }
+    case "nespolo-giappone": {
+      const frutto = (x, y) => `<ellipse cx="${x}" cy="${y}" rx=".17" ry=".2" fill="#f3a93b" stroke="#a5660e" stroke-width=".035"/><circle cx="${x}" cy="${y + 0.17}" r=".025" fill="#7a4a12"/>`;
+      return `${gambo(0, -0.46, -0.2, -0.12)}${gambo(0, -0.46, 0.2, -0.12)}${gambo(0, -0.46, 0, 0.06)}${frutto(-0.22, -0.02)}${frutto(0.22, -0.02)}${frutto(0, 0.22)}`;
+    }
+    case "sambuco": {
+      const punti = [];
+      for (const [cx, cy] of [[-0.25, 0.05], [0, -0.05], [0.25, 0.05]]) {
+        punti.push(`<path d="M0 .42 L${cx} ${cy}" stroke="#b0566a" stroke-width=".045" fill="none"/>`);
+        for (const [dx, dy] of [[0, 0], [-0.08, 0.05], [0.08, 0.05], [-0.05, -0.08], [0.05, -0.08], [0, 0.1], [-0.11, -0.03], [0.11, -0.03]])
+          punti.push(`<circle cx="${cx + dx}" cy="${cy + dy - 0.08}" r=".05" fill="#1d1426" stroke="#d8d0e0" stroke-width=".02"/>`);
+      }
+      return punti.join("");
+    }
+    default: return "";
+  }
+}
+// Icona per le pagine (HTML): il disegno se c'è, altrimenti l'emoji.
+function iconaAlbero(a) {
+  const d = disegnoAlbero(a);
+  return d ? `<svg class="icona-albero" viewBox="-.5 -.5 1 1" aria-hidden="true">${d}</svg>` : emojiAlbero(a);
+}
 function etaAlbero(a) { return a.anno ? oggi().getFullYear() - Number(a.anno) : null; }
 function agrume(a) { return PER_ID[a.specie]?.fam === "rutacee"; }
 // Piante che si possono mettere nel giardino: frutti, agrumi e alloro.
@@ -249,7 +318,7 @@ function htmlMappaGiardino(evidenzia) {
       .some((f) => c.k !== "raccolta" && f.inizio <= piuGiorni(oggi(), ANTICIPO_PROMEMORIA) && f.fine >= oggi() && !curaFatta(c, a, f))));
     return `<a href="#giardino/${a.id}" data-albero-mappa="${a.id}"><title>${esc(nomeAlbero(a))}</title>
       <circle cx="${x}" cy="${y}" r="${rr}" class="chioma${a.vaso ? " vaso" : ""}${evidenzia === a.id ? " scelta" : ""}"/>
-      <text x="${x}" y="${y + fs * 0.35}" font-size="${fs}" text-anchor="middle">${emojiAlbero(a)}</text>
+      ${disegnoAlbero(a) ? `<g transform="translate(${x} ${y}) scale(${fs})">${disegnoAlbero(a)}</g>` : `<text x="${x}" y="${y + fs * 0.35}" font-size="${fs}" text-anchor="middle">${emojiAlbero(a)}</text>`}
       <text x="${x}" y="${y - rr - 0.25}" font-size="1" text-anchor="middle" class="numero">${esc(String(a.n))}${da ? " 🔔" : ""}</text></a>`;
   }).join("");
   return `<svg class="mappa-giardino${foto ? " con-foto" : ""}" viewBox="${minX} ${minY - 1} ${w} ${h + 1}" style="width:100%;height:auto;aspect-ratio:${w} / ${h + 1}" role="img" aria-label="Mappa del giardino">
@@ -421,7 +490,7 @@ function vistaGiardino(param) {
     ${lista.map((a) => {
       const eta = etaAlbero(a);
       return `<a class="carta" href="#giardino/${a.id}" style="display:block;color:inherit;text-decoration:none">
-        <div class="riga" style="display:flex;justify-content:space-between;gap:8px"><b>${emojiAlbero(a)} ${esc(nomeAlbero(a))}</b>
+        <div class="riga" style="display:flex;justify-content:space-between;gap:8px"><b>${iconaAlbero(a)} ${esc(nomeAlbero(a))}</b>
         <span class="tenue piccolo">${esc([eta != null ? `${eta} anni` : "", a.altezza ? `alto ${a.altezza} m` : "", a.chioma ? `chioma ${a.chioma} m` : "", a.vaso ? "in vaso" : ""].filter(Boolean).join(" · "))}</span></div>
         ${a.note ? `<div class="tenue piccolo">${esc(a.note)}</div>` : ""}</a>`;
     }).join("")}
@@ -448,7 +517,7 @@ function vistaAlbero(a) {
   const eventi = S.eventi.filter((e) => e.alberoId === a.id || (e.alberi || []).includes(a.id)).sort((p, q) => q.data.localeCompare(p.data));
   const kg = eventi.reduce((t, e) => t + (e.tipo === "raccolto" && e.kg && e.alberoId === a.id ? e.kg : 0), 0);
   return `<p><a href="#giardino">← ${NOME_GIARDINO}</a></p>
-    <h2>${emojiAlbero(a)} ${esc(nomeAlbero(a))}</h2>
+    <h2>${iconaAlbero(a)} ${esc(nomeAlbero(a))}</h2>
     <section class="carta">
       <p style="margin-top:0">${esc([o?.latino, eta != null ? `circa ${eta} anni (piantato nel ${a.anno})` : "", a.altezza ? `alto ${a.altezza} m` : "", a.chioma ? `chioma larga ${a.chioma} m` : "", a.vaso ? "in vaso" : "in piena terra"].filter(Boolean).join(" · "))}</p>
       ${a.note ? `<p class="avviso" style="margin:0 0 8px">📝 ${esc(a.note)}</p>` : ""}

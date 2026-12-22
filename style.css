@@ -584,3 +584,4 @@ details.sfondo-giardino { margin-top: 10px; border-top: 1px solid var(--linea); 
 details.sfondo-giardino summary { cursor: pointer; font-weight: 600; }
 .comandi-sfondo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
 .comandi-sfondo > span:first-child { min-width: 9em; }
+.icona-albero { width: 1.2em; height: 1.2em; vertical-align: -0.22em; }
