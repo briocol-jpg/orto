@@ -1,0 +1,393 @@
+// =============================================================================
+// 🌳 Giardino delle piante (dal 1.19): gli alberi e gli arbusti da frutto del
+// giardino, ognuno come un'aiuola: cerchio grande quanto la chioma sulla mappa
+// (posizione in metri), pagina con età, misure, note, calendario di cura e
+// diario. Dati in S.alberi = [{ id, n, specie, varieta, quante, anno, altezza,
+// chioma, x, y, vaso, note }]; x, y in metri dall'angolo in alto a sinistra
+// della mappa (nord in alto). Le annotazioni sono eventi con alberoId; i lavori
+// del calendario segnati con ✅ Fatto sono eventi con giardino = chiave del
+// lavoro e alberi = [id]. Trattamenti solo con prodotti ammessi in biologico.
+// Caricato prima di app.js (usa le sue funzioni solo quando viene chiamato).
+// =============================================================================
+
+const NOME_GIARDINO = "Giardino delle piante";
+let spostaAlbero = null; // id della pianta da spostare toccando la mappa
+
+function alberi() {
+  if (!Array.isArray(S.alberi)) S.alberi = [];
+  return S.alberi;
+}
+function albero(id) { return alberi().find((a) => a.id === id); }
+function alberiOrdinati() { return [...alberi()].sort((p, q) => (Number(p.n) || 0) - (Number(q.n) || 0)); }
+function nomeSpecie(a) { return PER_ID[a.specie]?.nome.split(" (")[0] ?? "Pianta"; }
+function nomeAlbero(a) {
+  return `${a.n} · ${nomeSpecie(a)}${a.varieta ? ` «${a.varieta}»` : ""}${Number(a.quante) > 1 ? ` (${a.quante} piante)` : ""}`;
+}
+function emojiAlbero(a) { return PER_ID[a.specie]?.emoji ?? "🌳"; }
+function etaAlbero(a) { return a.anno ? oggi().getFullYear() - Number(a.anno) : null; }
+function agrume(a) { return PER_ID[a.specie]?.fam === "rutacee"; }
+// Piante che si possono mettere nel giardino: frutti, agrumi e alloro.
+function specieGiardino() {
+  return ORTAGGI.filter((o) => o.frutta || o.id === "alloro").sort((p, q) => p.nome.localeCompare(q.nome, "it"));
+}
+// Uva americana (uva fragola, Isabella, Clinton…) e varietà resistenti: pochi trattamenti.
+function viteResistente(a) { return a.specie === "vite" && /americ|fragola|isabella|clinto|bac[oò]|piwi|resistent/i.test(`${a.varieta} ${a.note}`); }
+
+// -----------------------------------------------------------------------------
+// Calendario di cura
+// -----------------------------------------------------------------------------
+const RAME_SPOGLIE = new Set(["pesco", "albicocco", "susino", "ciliegio", "amarena", "melo", "pero", "nespolo", "nespolo-giappone", "kiwi", "kiwi-giallo", "gelso"]);
+const COCCINIGLIE = new Set(["olivo", "alloro", "pero", "melo", "susino", "albicocco", "pesco", "fico", "caco", "nespolo-giappone", "corbezzolo"]);
+const DIRADARE = { melo: [["05-20", "06-20"]], pero: [["05-20", "06-20"]], albicocco: [["05-01", "05-31"]], pesco: [["05-01", "05-31"]], susino: [["05-10", "06-10"]], caco: [["06-20", "07-15"]], "nespolo-giappone": [["03-01", "03-31"]] };
+const ARBUSTI_PICCOLI = new Set(["ribes", "lampone", "mora", "mirtillo"]);
+
+// Ogni lavoro: k = chiave, fin = finestre [da, a] (MM-GG, spostate con le brinate
+// del luogo come il calendario), per(a, o) = a quali piante serve, testo(a, o).
+const CURE = [
+  { k: "rame-autunno", ico: "🧪", nome: "Rame alla caduta delle foglie", tipo: "trattamento", fin: () => [["11-01", "12-10"]],
+    per: (a) => RAME_SPOGLIE.has(a.specie),
+    testo: () => "Poltiglia bordolese o ossicloruro di rame (ammessi in biologico) su rami e tronco quando sono cadute quasi tutte le foglie, in una giornata senza pioggia: chiude le ferite delle foglie cadute contro bolla, corineo, ticchiolatura, cancri e batteriosi. Usa la dose dell'etichetta, non di più." },
+  { k: "cancro", ico: "🩹", nome: "Pulisci le piaghe del cancro del legno", tipo: "lavoro", fin: () => [["11-15", "12-20"], ["02-01", "02-28"]],
+    per: (a) => /cancr/i.test(a.note || ""),
+    testo: () => "Con un coltello ben affilato togli la corteccia malata fino al legno sano (verde chiaro), taglia i rametti secchi, porta via e brucia tutto. Disinfetta la lama con alcol tra un taglio e l'altro e copri le ferite con mastice o pasta al rame. Poi il rame su tutta la pianta. Se fa ancora tante mele va bene così: si tiene sotto controllo, non si guarisce del tutto." },
+  { k: "olio-bianco", ico: "🫧", nome: "Olio bianco contro le cocciniglie", tipo: "trattamento", fin: () => [["02-01", "03-10"]],
+    per: (a) => COCCINIGLIE.has(a.specie) || agrume(a),
+    testo: () => "Olio bianco (olio minerale paraffinico) o olio di colza, ammessi in biologico, su rami e tronco a fine inverno, con 5–15 °C e senza gelo nei giorni dopo: soffoca cocciniglie e uova di afidi e acari. Bagna bene anche sotto i rami. Mai insieme allo zolfo né a meno di 3 settimane da un trattamento con zolfo." },
+  { k: "rame-inverno", ico: "🧪", nome: "Rame a fine inverno, gemme gonfie", tipo: "trattamento", fin: () => [["02-10", "03-15"]],
+    per: (a) => RAME_SPOGLIE.has(a.specie),
+    testo: () => "Secondo rame quando le gemme si gonfiano, prima che si aprano: è il più importante contro la bolla del pesco e il corineo di albicocco, ciliegio e susino. Dopo la fioritura niente più rame sulle drupacee." },
+  { k: "rame-olivo", ico: "🧪", nome: "Rame sull'olivo (occhio di pavone)", tipo: "trattamento", fin: () => [["03-20", "04-30"], ["10-15", "11-30"]],
+    per: (a) => a.specie === "olivo",
+    testo: () => "Rame in primavera dopo la potatura e in autunno dopo le prime piogge: protegge le foglie dall'occhio di pavone (macchie tonde con un alone) e chiude i tagli di potatura." },
+  { k: "rame-noce", ico: "🧪", nome: "Rame sul noce al germogliamento", tipo: "trattamento", fin: () => [["04-01", "04-30"]],
+    per: (a) => a.specie === "noce",
+    testo: () => "Rame quando spuntano le foglie, e di nuovo dopo 10–15 giorni se piove molto: contro la batteriosi (macchie nere su foglie e malli) e l'antracnosi." },
+  { k: "vite", ico: "🍇", nome: "Rame e zolfo sulla vite", tipo: "trattamento", fin: () => [["04-25", "07-31"]],
+    per: (a) => a.specie === "vite" && !viteResistente(a),
+    testo: () => "Dai germogli lunghi 10 cm fino all'invaiatura: rame dopo le piogge forti (peronospora: macchie gialle «d'olio» sopra, muffa bianca sotto) e zolfo ogni 10–15 giorni col bel tempo (oidio: polvere grigia su foglie e acini). Non con più di 30 °C." },
+  { k: "vite-resistente", ico: "🍇", nome: "Controlla la vite (uva americana)", tipo: "lavoro", fin: () => [["05-01", "07-15"]],
+    per: (a) => viteResistente(a),
+    testo: () => "L'uva americana resiste a peronospora e oidio: di solito non serve trattarla. Guarda le foglie dopo le piogge: solo se vedi macchie gialle con muffa bianca sotto, un rame. Togli i germogli dal piede e quelli in più." },
+  { k: "potatura", ico: "✂️", nome: "Potatura", tipo: "lavoro", fin: (a, o) => o?.pot?.length ? o.pot : a.specie === "alloro" ? [["03-15", "04-30"]] : [],
+    per: (a, o) => Boolean(o),
+    testo: (a, o) => {
+      const eta = etaAlbero(a);
+      const base = o?.potatura || (a.specie === "alloro" ? "Accorcia i rami troppo lunghi e togli quelli secchi; si può potare anche a fine estate per tenere la forma." : "");
+      const extra = eta != null && eta < 4 ? " Pianta giovane: potatura di formazione, leggera, per dare la forma (a vaso o a palmetta)."
+        : eta != null && eta >= 40 ? " Pianta vecchia: ringiovaniscila un po' ogni anno, mai più di un quarto della chioma in una volta; togli prima secco, rami malati e incrociati."
+        : "";
+      return base + extra;
+    } },
+  { k: "kiwi-verde", ico: "✂️", nome: "Potatura verde del kiwi", tipo: "lavoro", fin: () => [["06-15", "07-31"]],
+    per: (a) => a.specie === "kiwi" || a.specie === "kiwi-giallo",
+    testo: () => "Cima i tralci con i frutti 6–7 foglie dopo l'ultimo frutto e togli i getti che nascono dal tronco: la luce arriva ai frutti e le gemme per l'anno dopo si formano meglio." },
+  { k: "kiwi-fiori", ico: "🌸", nome: "Kiwi: guarda la fioritura", tipo: "lavoro", fin: () => [["05-10", "06-10"]],
+    per: (a) => a.specie === "kiwi" || a.specie === "kiwi-giallo",
+    testo: () => "Se il kiwi non fa frutti, controlla in fioritura: 1) il maschio fiorisce insieme alle femmine? Se fiorisce prima o dopo, serve un altro maschio di varietà adatta (es. Tomuri per Hayward). 2) Le femmine fanno fiori? Se no, la potatura d'inverno ha tolto i rami giusti: i fiori nascono sui germogli dei tralci dell'anno prima, lascia 8–12 gemme per tralcio. 3) Gelate tardive (germogli anneriti ad aprile) e troppa ombra impediscono la fioritura." },
+  { k: "spollonatura", ico: "🌿", nome: "Spollonatura: togli polloni e succhioni", tipo: "lavoro", fin: () => [["06-01", "07-15"]],
+    per: (a) => !ARBUSTI_PICCOLI.has(a.specie),
+    testo: (a) => (agrume(a) ? "Togli i getti che nascono sotto il punto d'innesto (spine lunghe, foglie diverse): sono del portinnesto selvatico. " : "")
+      + "Taglia rasente i rami che nascono dalla base o dalle radici (polloni) e quelli dritti in verticale sulla chioma (succhioni): rubano forza ai frutti. Meglio quando sono ancora verdi e teneri." },
+  { k: "concime", ico: "🟤", nome: "Concime di fine inverno", tipo: "concimazione", fin: () => [["02-20", "03-31"]],
+    per: (a) => !agrume(a),
+    testo: (a, o) => o?.concime || "Compost o letame maturo intorno alla pianta, fino all'ampiezza della chioma, non contro il tronco." },
+  { k: "concime-agrumi", ico: "🟤", nome: "Concime per agrumi", tipo: "concimazione", fin: () => [["03-01", "03-31"], ["05-01", "05-31"], ["07-01", "07-31"]],
+    per: (a) => agrume(a),
+    testo: () => "Concime organico per agrumi con ferro (foglie gialle con le venature verdi = manca ferro). In vaso annaffia prima e dopo. Niente concime dopo agosto." },
+  { k: "diradamento", ico: "✋", nome: "Dirada i frutticini", tipo: "lavoro", fin: (a) => DIRADARE[a.specie] || [],
+    per: (a) => Boolean(DIRADARE[a.specie]),
+    testo: (a) => a.specie === "nespolo-giappone" ? "Lascia 4–6 frutticini per grappolo: le nespole vengono più grosse."
+      : "Quando i frutticini sono grossi come una nocciola togli quelli in più: uno ogni 10–15 cm di ramo (mele e pere uno per mazzetto). Frutti più grossi e la pianta non si stanca (produce anche l'anno dopo)." },
+  { k: "carpocapsa", ico: "🪤", nome: "Trappole per la carpocapsa (il verme)", tipo: "trattamento", fin: () => [["04-15", "05-20"]],
+    per: (a) => ["melo", "pero", "noce"].includes(a.specie),
+    testo: () => "Appendi una trappola a feromoni per pianta: dice quando volano le farfalline. In biologico contro le larve: virus della granulosi (CpGV) alla schiusa delle uova; a giugno una fascia di cartone ondulato intorno al tronco (le larve ci si nascondono: toglila e bruciala ad agosto). Raccogli sempre i frutti caduti." },
+  { k: "mosca-ciliegie", ico: "🪤", nome: "Mosca delle ciliegie e Drosophila", tipo: "trattamento", fin: () => [["05-01", "06-20"]],
+    per: (a) => ["ciliegio", "amarena"].includes(a.specie),
+    testo: (a) => "Trappole gialle adesive quando le ciliegie cambiano colore; se la pianta è piccola, rete anti-insetto. Raccogli appena mature e non lasciare ciliegie marce sotto la pianta." + (/maggio|precoc/i.test(`${a.varieta} ${a.note}`) ? " Le ciliegie di maggio maturano presto e di solito sfuggono alla mosca." : "") },
+  { k: "mosca-olivo", ico: "🪤", nome: "Mosca delle olive", tipo: "trattamento", fin: () => [["07-01", "09-30"]],
+    per: (a) => a.specie === "olivo",
+    testo: () => "Trappole a feromoni o bottiglie con esca (acqua, aceto e un po' di zucchero) da luglio. In biologico il caolino (argilla bianca) spruzzato sulla chioma: la mosca non riconosce le olive. Ripeti dopo le piogge forti." },
+  { k: "agrumi-riparo", ico: "🧣", nome: "Metti al riparo gli agrumi in vaso", tipo: "lavoro", fin: () => [["11-01", "11-30"]],
+    per: (a) => agrume(a) && a.vaso,
+    testo: () => "Quando di notte si scende sotto i 3–5 °C: in serra fredda, veranda o un locale luminoso a 5–12 °C (non in casa al caldo). Se restano fuori, tessuto non tessuto in due strati e vaso avvolto." },
+  { k: "agrumi-fuori", ico: "☀️", nome: "Riporta fuori gli agrumi in vaso", tipo: "lavoro", fin: () => [["04-15", "05-15"]],
+    per: (a) => agrume(a) && a.vaso,
+    testo: () => "Finite le gelate, all'aperto: i primi giorni all'ombra, poi al sole. Ogni 2–3 anni rinvaso con terriccio per agrumi." },
+  { k: "agrumi-copri", ico: "🧣", nome: "Copri gli agrumi in piena terra", tipo: "lavoro", fin: () => [["12-01", "02-28"]],
+    per: (a) => agrume(a) && !a.vaso,
+    testo: () => "Nelle notti sotto −2 °C coprili col tessuto non tessuto (anche due strati) e pacciama la base con foglie o paglia. Toglilo di giorno col sole." },
+  { k: "raccolta", ico: "🧺", nome: "Raccolta", tipo: "raccolto", fin: (a, o) => o?.rac || [],
+    per: (a, o) => Boolean(o?.rac?.length),
+    testo: (a, o) => o?.note ? o.note : "" },
+];
+
+// Le finestre di un lavoro per una pianta, nell'anno (inizio e fine come Date).
+function finestreCura(c, a, anno) {
+  const o = PER_ID[a.specie];
+  return c.fin(a, o).map(([da, fino]) => ({ inizio: sposta(da, anno), fine: fino < da ? sposta(fino, anno + 1) : sposta(fino, anno) }));
+}
+function cureDi(a) {
+  const o = PER_ID[a.specie];
+  return CURE.filter((c) => c.per(a, o));
+}
+// Il lavoro è già segnato come fatto in quella finestra?
+function curaFatta(c, a, f) {
+  const da = aISO(piuGiorni(f.inizio, -20)), fino = aISO(f.fine);
+  return S.eventi.some((e) => e.giardino === c.k && (e.alberi || []).includes(a.id) && e.data >= da && e.data <= fino);
+}
+// Lavori da fare adesso o nei prossimi giorni, raggruppati per lavoro e periodo (per «Da fare»).
+function promemoriaGiardino(anticipo = ANTICIPO_PROMEMORIA) {
+  const ora = oggi(), limite = piuGiorni(ora, anticipo), gruppi = new Map();
+  for (const a of alberiOrdinati()) {
+    for (const c of cureDi(a)) {
+      if (c.k === "raccolta") continue; // la raccolta si vede nella pagina della pianta
+      for (const anno of [ora.getFullYear() - 1, ora.getFullYear()]) {
+        for (const f of finestreCura(c, a, anno)) {
+          if (f.inizio > limite || f.fine < ora || curaFatta(c, a, f)) continue;
+          const chiave = `${c.k}|${aISO(f.inizio)}`;
+          if (!gruppi.has(chiave)) gruppi.set(chiave, { c, f, alberi: [] });
+          gruppi.get(chiave).alberi.push(a);
+        }
+      }
+    }
+  }
+  return [...gruppi.values()].map(({ c, f, alberi: lista }) => ({
+    data: f.inizio > ora ? f.inizio : ora, ico: c.ico, titolo: `${c.nome} · 🌳 giardino`,
+    dove: lista.map(nomeAlbero).join(", "), testo: `fino al ${fmt(f.fine)} · dettagli in 🌳 ${NOME_GIARDINO}`, spiega: c.testo(lista[0], PER_ID[lista[0].specie]),
+    giardino: c.k, alberiId: lista.map((a) => a.id).join(","),
+  }));
+}
+function segnaCuraFatta(k, ids) {
+  const c = CURE.find((x) => x.k === k);
+  const lista = ids.split(",").map(albero).filter(Boolean);
+  if (!c || !lista.length) return;
+  S.eventi.push({ id: nuovoId(), tipo: c.tipo === "raccolto" ? "lavoro" : c.tipo, data: aISO(oggi()), aiuolaId: "", impiantoId: "", kg: null,
+    giardino: k, alberi: lista.map((a) => a.id), testo: `🌳 ${c.nome}: ${lista.map(nomeAlbero).join(", ")}` });
+}
+
+// -----------------------------------------------------------------------------
+// Mappa vista dall'alto
+// -----------------------------------------------------------------------------
+function htmlMappaGiardino(evidenzia) {
+  const lista = alberiOrdinati();
+  if (!lista.length) return "";
+  const r = (a) => Math.max(0.6, (Number(a.chioma) || 3) / 2);
+  const minX = Math.min(0, ...lista.map((a) => (Number(a.x) || 0) - r(a))) - 1, minY = Math.min(0, ...lista.map((a) => (Number(a.y) || 0) - r(a))) - 1;
+  const maxX = Math.max(...lista.map((a) => (Number(a.x) || 0) + r(a))) + 2, maxY = Math.max(...lista.map((a) => (Number(a.y) || 0) + r(a))) + 1;
+  const w = maxX - minX, h = maxY - minY;
+  const griglia = [];
+  for (let x = Math.ceil(minX / 5) * 5; x <= maxX; x += 5) griglia.push(`<line x1="${x}" y1="${minY}" x2="${x}" y2="${maxY}"/>`);
+  for (let y = Math.ceil(minY / 5) * 5; y <= maxY; y += 5) griglia.push(`<line x1="${minX}" y1="${y}" x2="${maxX}" y2="${y}"/>`);
+  const cerchi = lista.map((a) => {
+    const x = Number(a.x) || 0, y = Number(a.y) || 0, rr = r(a), fs = Math.min(2.4, Math.max(1, rr * 0.9));
+    const da = cureDi(a).some((c) => [oggi().getFullYear() - 1, oggi().getFullYear()].some((anno) => finestreCura(c, a, anno)
+      .some((f) => c.k !== "raccolta" && f.inizio <= piuGiorni(oggi(), ANTICIPO_PROMEMORIA) && f.fine >= oggi() && !curaFatta(c, a, f))));
+    return `<a href="#giardino/${a.id}" data-albero-mappa="${a.id}"><title>${esc(nomeAlbero(a))}</title>
+      <circle cx="${x}" cy="${y}" r="${rr}" class="chioma${a.vaso ? " vaso" : ""}${evidenzia === a.id ? " scelta" : ""}"/>
+      <text x="${x}" y="${y + fs * 0.35}" font-size="${fs}" text-anchor="middle">${emojiAlbero(a)}</text>
+      <text x="${x}" y="${y - rr - 0.25}" font-size="1" text-anchor="middle" class="numero">${esc(String(a.n))}${da ? " 🔔" : ""}</text></a>`;
+  }).join("");
+  return `<svg class="mappa-giardino" viewBox="${minX} ${minY - 1} ${w} ${h + 1}" style="width:100%;height:auto;aspect-ratio:${w} / ${h + 1}" role="img" aria-label="Mappa del giardino">
+    <g class="griglia">${griglia.join("")}</g>${cerchi}
+    <g transform="translate(${maxX - 1.2} ${minY + 0.6})"><text font-size="1.1" text-anchor="middle">N</text><path d="M0 0.6 L0.5 2.2 L-0.5 2.2 Z" fill="#b22"/></g>
+    <g transform="translate(${minX + 1} ${maxY - 0.6})"><line x1="0" y1="0" x2="5" y2="0" stroke="#333" stroke-width="0.15"/><text x="2.5" y="-0.3" font-size="0.9" text-anchor="middle">5 m</text></g>
+  </svg>`;
+}
+
+// -----------------------------------------------------------------------------
+// Pagine
+// -----------------------------------------------------------------------------
+function htmlSceltaOrtiGiardino() {
+  return `<div class="scelta-orto">
+    <button class="chip" data-vai-orto="">Tutti</button>
+    <button class="chip attiva">🌳 ${NOME_GIARDINO}</button>
+    ${zone().map((z) => `<button class="chip" data-vai-orto="${esc(z)}">${esc(z)}</button>`).join("")}</div>`;
+}
+
+function vistaGiardino(param) {
+  if (param && albero(param)) return vistaAlbero(albero(param));
+  const lista = alberiOrdinati();
+  const daFare = promemoriaGiardino();
+  const daSpostare = spostaAlbero && albero(spostaAlbero);
+  return `<div class="riga" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2>🌳 ${NOME_GIARDINO}</h2></div>
+    ${htmlSceltaOrtiGiardino()}
+    ${lista.length ? `<section class="carta">
+      <h3 style="margin-top:0">Vista dall'alto</h3>
+      ${daSpostare ? `<div class="avviso">📍 Tocca sulla mappa il punto dove sta <b>${esc(nomeAlbero(daSpostare))}</b>. <button class="piccolo secondario" id="giardino-annulla-sposta">Annulla</button></div>` : ""}
+      ${htmlMappaGiardino(spostaAlbero)}
+      <p class="tenue piccolo">Ogni cerchio è grande quanto la chioma; il nord è in alto, i quadretti sono di 5 m. 🔔 = c'è un lavoro da fare. Tocca una pianta per aprirla.</p>
+      <div class="riga-bottoni" style="align-items:center">
+        <select id="giardino-chi" style="width:auto;flex:1;min-width:10em">${lista.map((a) => `<option value="${a.id}">${esc(nomeAlbero(a))}</option>`).join("")}</select>
+        <button class="secondario" id="giardino-sposta">📍 Sposta sulla mappa</button>
+      </div></section>`
+    : `<section class="carta"><p style="margin-top:0">Qui metti gli alberi e gli arbusti da frutto del giardino (e gli agrumi in vaso): ognuno ha il suo posto sulla mappa, l'età, le note, il calendario di cura (potatura, spollonatura, trattamenti biologici, concime, diradamento, raccolta) e il diario dei lavori.</p>
+      <p class="tenue">Comincia con <b>＋ Nuova pianta</b>, oppure carica un elenco già pronto con <b>📥 Carica piante da file</b>.</p></section>`}
+    ${daFare.length ? `<section class="carta promemoria"><h3 style="margin-top:0">🔔 Da fare nel giardino</h3>
+      <ul class="elenco">${daFare.map((v) => `<li><div class="riga"><span><b>${v.ico} ${esc(v.titolo.replace(" · 🌳 giardino", ""))}</b> <span class="tenue">· ${quandoTesto(v.data)}</span>
+        <br><span class="tenue piccolo">${esc(v.dove)}</span><br><span class="tenue piccolo">${esc(v.testo.split(" · ")[0])}</span>
+        <details><summary class="piccolo">come si fa</summary><p class="piccolo" style="margin:4px 0">${esc(v.spiega)}</p></details></span>
+        <span><button class="piccolo" data-giardino="${v.giardino}" data-alberi="${v.alberiId}">✅ Fatto</button></span></div></li>`).join("")}</ul></section>` : ""}
+    ${lista.map((a) => {
+      const eta = etaAlbero(a);
+      return `<a class="carta" href="#giardino/${a.id}" style="display:block;color:inherit;text-decoration:none">
+        <div class="riga" style="display:flex;justify-content:space-between;gap:8px"><b>${emojiAlbero(a)} ${esc(nomeAlbero(a))}</b>
+        <span class="tenue piccolo">${esc([eta != null ? `${eta} anni` : "", a.altezza ? `alto ${a.altezza} m` : "", a.chioma ? `chioma ${a.chioma} m` : "", a.vaso ? "in vaso" : ""].filter(Boolean).join(" · "))}</span></div>
+        ${a.note ? `<div class="tenue piccolo">${esc(a.note)}</div>` : ""}</a>`;
+    }).join("")}
+    <div class="riga-bottoni">
+      <button id="giardino-nuovo">＋ Nuova pianta</button>
+      <button class="secondario" id="giardino-carica">📥 Carica piante da file</button>
+      ${lista.length ? `<button class="secondario" id="giardino-salva">📤 Salva l'elenco in un file</button>` : ""}
+    </div>
+    <p class="tenue piccolo">I trattamenti proposti usano solo prodotti ammessi in agricoltura biologica (rame, zolfo, olio bianco, caolino, virus della granulosi, trappole). Leggi sempre l'etichetta. Le date si spostano con le brinate del tuo luogo.</p>`;
+}
+
+function vistaAlbero(a) {
+  const o = PER_ID[a.specie], eta = etaAlbero(a), anno = oggi().getFullYear(), fra12 = piuGiorni(oggi(), 365);
+  // I prossimi 12 mesi: le finestre in corso o che cominciano entro un anno.
+  const cure = cureDi(a).flatMap((c) => [anno - 1, anno, anno + 1].flatMap((y) => finestreCura(c, a, y)).filter((f) => f.fine >= oggi() && f.inizio < fra12).map((f) => ({ c, f })))
+    .sort((p, q) => p.f.inizio - q.f.inizio);
+  const righe = cure.map(({ c, f }) => {
+    const fatta = curaFatta(c, a, f);
+    const stato = fatta ? `<span class="bene piccolo" style="padding:1px 6px">✅ fatto</span>`
+      : f.inizio <= oggi() && f.fine >= oggi() ? `<span class="avviso piccolo" style="padding:1px 6px">adesso</span>` : "";
+    return `<li><b>${c.ico} ${esc(c.nome)}</b> <span class="tenue">· ${fmt(f.inizio)}${f.inizio.getFullYear() !== anno ? " " + f.inizio.getFullYear() : ""} – ${fmt(f.fine)}${f.fine.getFullYear() !== anno ? " " + f.fine.getFullYear() : ""}</span> ${stato}
+      <details><summary class="piccolo">come si fa</summary><p class="piccolo" style="margin:4px 0">${esc(c.testo(a, o))}</p></details></li>`;
+  }).join("");
+  const eventi = S.eventi.filter((e) => e.alberoId === a.id || (e.alberi || []).includes(a.id)).sort((p, q) => q.data.localeCompare(p.data));
+  const kg = eventi.reduce((t, e) => t + (e.tipo === "raccolto" && e.kg && e.alberoId === a.id ? e.kg : 0), 0);
+  return `<p><a href="#giardino">← ${NOME_GIARDINO}</a></p>
+    <h2>${emojiAlbero(a)} ${esc(nomeAlbero(a))}</h2>
+    <section class="carta">
+      <p style="margin-top:0">${esc([o?.latino, eta != null ? `circa ${eta} anni (piantato nel ${a.anno})` : "", a.altezza ? `alto ${a.altezza} m` : "", a.chioma ? `chioma larga ${a.chioma} m` : "", a.vaso ? "in vaso" : "in piena terra"].filter(Boolean).join(" · "))}</p>
+      ${a.note ? `<p class="avviso" style="margin:0 0 8px">📝 ${esc(a.note)}</p>` : ""}
+      <div class="riga-bottoni" style="margin-bottom:0">
+        <button class="secondario" id="albero-modifica" data-albero="${a.id}">✏️ Modifica</button>
+        <button class="secondario" id="albero-annota" data-albero="${a.id}">＋ Annotazione</button>
+        ${o ? `<button class="secondario" data-ortaggio="${o.id}">📖 Scheda ${esc(nomeSpecie(a).toLowerCase())}</button>` : ""}
+      </div>
+    </section>
+    <section class="carta"><h3 style="margin-top:0">📅 Calendario di cura (prossimi 12 mesi)</h3>
+      ${righe ? `<ul class="elenco">${righe}</ul>` : `<p class="tenue">Nessun lavoro particolare per questa pianta.</p>`}
+      <p class="tenue piccolo">Quando hai fatto un lavoro toccalo ✅ Fatto in 🔔 Da fare (in ☀️ Oggi o nella pagina del giardino): resta nel diario della pianta.</p></section>
+    <section class="carta"><h3 style="margin-top:0">📓 Diario della pianta</h3>
+      ${kg ? `<p class="bene">🧺 Raccolto in tutto: <b>${String(Math.round(kg * 10) / 10).replace(".", ",")} kg</b></p>` : ""}
+      ${eventi.length ? `<ul class="elenco">${eventi.map((e) => `<li><b>${esc(TIPI_EVENTO[e.tipo] ?? e.tipo)}</b> <span class="tenue">· ${fmt(daISO(e.data))} ${e.data.slice(0, 4)}</span>${e.kg ? ` · ${String(e.kg).replace(".", ",")} kg` : ""}
+        <br><span class="piccolo">${esc(e.testo || "")}</span> ${e.alberoId === a.id ? `<button class="piccolo secondario" data-annota-modifica="${e.id}">✏️</button>` : ""}</li>`).join("")}</ul>`
+        : `<p class="tenue">Ancora niente. Con ＋ Annotazione segni potature, trattamenti, raccolti (in kg) e osservazioni.</p>`}
+    </section>`;
+}
+
+// -----------------------------------------------------------------------------
+// Moduli
+// -----------------------------------------------------------------------------
+function moduloAlbero(a) {
+  const nuovo = !a;
+  const prossimo = Math.max(0, ...alberi().map((x) => Number(x.n) || 0)) + 1;
+  modulo({
+    titolo: nuovo ? "Nuova pianta del giardino" : `Modifica ${nomeAlbero(a)}`,
+    campi: [
+      { id: "specie", etichetta: "Che pianta è", tipo: "select", opzioni: [["", "— scegli —"], ...specieGiardino().map((o) => [o.id, `${o.emoji} ${o.nome}`])], valore: a?.specie ?? "", richiesto: true },
+      { id: "varieta", etichetta: "Varietà (facoltativo, es. Golden, Durone, uva americana)", valore: a?.varieta ?? "" },
+      { id: "n", etichetta: "Numero sulla mappa", tipo: "number", valore: a?.n ?? prossimo, richiesto: true },
+      { id: "quante", etichetta: "Quante piante in questo posto (es. 2 allori vicini)", tipo: "number", valore: a?.quante ?? 1 },
+      { id: "anno", etichetta: "Anno in cui è stata piantata (anche circa)", tipo: "number", valore: a?.anno ?? "" },
+      { id: "altezza", etichetta: "Altezza in metri (circa)", tipo: "number", passo: "0.5", valore: a?.altezza ?? "" },
+      { id: "chioma", etichetta: "Larghezza della chioma in metri (circa)", tipo: "number", passo: "0.5", valore: a?.chioma ?? 3 },
+      { id: "vaso", etichetta: "È in vaso", tipo: "check", valore: a?.vaso ?? false },
+      { id: "x", etichetta: "Posizione: metri da sinistra sulla mappa", tipo: "number", passo: "0.5", valore: a?.x ?? 0 },
+      { id: "y", etichetta: "Posizione: metri dall'alto sulla mappa (il nord è in alto)", tipo: "number", passo: "0.5", valore: a?.y ?? 0 },
+      { id: "note", etichetta: "Note (malattie, se produce poco, cosa noti)", tipo: "textarea", valore: a?.note ?? "" },
+    ],
+    extra: `<p class="tenue piccolo">La posizione si può anche sistemare dopo: nella pagina del giardino scegli la pianta e tocca «📍 Sposta sulla mappa».</p>`,
+    elimina: nuovo ? null : () => {
+      if (!confirm(`Tolgo ${nomeAlbero(a)} dal giardino? Le annotazioni restano nel diario.`)) return false;
+      S.alberi = alberi().filter((x) => x.id !== a.id);
+      location.hash = "#giardino";
+    },
+    salva: (v) => {
+      const num = (x) => (x === "" || x == null ? null : Number(String(x).replace(",", ".")));
+      const dati = { specie: v.specie, varieta: v.varieta, n: num(v.n) ?? prossimo, quante: Math.max(1, num(v.quante) || 1), anno: num(v.anno),
+        altezza: num(v.altezza), chioma: num(v.chioma) || 3, vaso: v.vaso, x: num(v.x) ?? 0, y: num(v.y) ?? 0, note: v.note };
+      if (nuovo) alberi().push({ id: nuovoId(), ...dati });
+      else Object.assign(a, dati);
+    },
+  });
+}
+
+function moduloAnnotazioneAlbero(a, ev) {
+  const prefisso = `🌳 ${nomeAlbero(a)}: `;
+  modulo({
+    titolo: ev ? "Modifica annotazione" : `Annotazione · ${nomeAlbero(a)}`,
+    campi: [
+      { id: "tipo", etichetta: "Che cosa", tipo: "select", opzioni: ["raccolto", "trattamento", "lavoro", "concimazione", "annaffiatura", "nota"].map((k) => [k, TIPI_EVENTO[k]]), valore: ev?.tipo ?? "lavoro" },
+      { id: "data", etichetta: "Data", tipo: "date", valore: ev?.data ?? aISO(oggi()), richiesto: true },
+      { id: "kg", etichetta: "Quantità raccolta in kg (solo raccolto)", tipo: "number", passo: "0.1", valore: ev?.kg },
+      { id: "testo", etichetta: "Descrizione (es. potatura, prodotto usato, osservazioni)", tipo: "textarea", valore: ev ? (ev.testo || "").replace(prefisso, "") : "" },
+    ],
+    elimina: ev ? () => {
+      if (!confirm("Eliminare questa annotazione?")) return false;
+      S.eventi = S.eventi.filter((x) => x.id !== ev.id);
+    } : null,
+    salva: (v) => {
+      const dati = { tipo: v.tipo, data: v.data, kg: v.kg ? Number(String(v.kg).replace(",", ".")) : null, testo: prefisso + v.testo };
+      if (ev) Object.assign(ev, dati);
+      else S.eventi.push({ id: nuovoId(), aiuolaId: "", impiantoId: "", alberoId: a.id, ...dati });
+    },
+  });
+}
+
+// File con l'elenco delle piante: { alberi: [...] }. Aggiunge quelle che non ci sono (stesso id o stesso numero).
+function caricaPianteDaFile() {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = ".json,.txt,application/json,text/plain";
+  input.addEventListener("change", async () => {
+    const file = input.files[0];
+    if (!file) return;
+    try {
+      const dati = JSON.parse(await file.text());
+      const nuove = (Array.isArray(dati) ? dati : dati.alberi || []).filter((x) => x && PER_ID[x.specie]);
+      const gia = new Set(alberi().map((a) => a.id)), numeri = new Set(alberi().map((a) => String(a.n)));
+      const da = nuove.filter((x) => !gia.has(x.id) && !numeri.has(String(x.n)));
+      if (!da.length) { alert("Nel file non ci sono piante nuove (o hanno numeri già usati nel giardino)."); return; }
+      if (!confirm(`Aggiungo ${da.length} piante al giardino${nuove.length > da.length ? ` (${nuove.length - da.length} ci sono già e le salto)` : ""}?`)) return;
+      for (const x of da) alberi().push({ quante: 1, chioma: 3, x: 0, y: 0, vaso: false, varieta: "", note: "", ...x, id: x.id || nuovoId() });
+      salva_e_ridisegna();
+    } catch (e) {
+      alert("Non riesco a leggere il file: " + e.message);
+    }
+  });
+  input.click();
+}
+
+function collegaGiardino(root) {
+  const su = (sel, fn) => root.querySelectorAll(sel).forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); fn(b, e); }));
+  su("[data-vai-orto]", (b) => { S.impostazioni.zonaVista = b.dataset.vaiOrto; salva(); location.hash = "#orto"; });
+  su("#giardino-nuovo", () => moduloAlbero(null));
+  su("#albero-modifica", (b) => moduloAlbero(albero(b.dataset.albero)));
+  su("#albero-annota", (b) => moduloAnnotazioneAlbero(albero(b.dataset.albero)));
+  su("[data-annota-modifica]", (b) => {
+    const ev = S.eventi.find((e) => e.id === b.dataset.annotaModifica);
+    if (ev) moduloAnnotazioneAlbero(albero(ev.alberoId), ev);
+  });
+  su("#giardino-carica", caricaPianteDaFile);
+  su("#giardino-salva", () => scaricaFile(`giardino-piante-${aISO(oggi())}.json`, JSON.stringify({ alberi: alberi() }, null, 1), "application/json"));
+  su("#giardino-sposta", () => { spostaAlbero = el("giardino-chi").value; disegna(); });
+  su("#giardino-annulla-sposta", () => { spostaAlbero = null; disegna(); });
+  const svg = root.querySelector("svg.mappa-giardino");
+  if (svg && spostaAlbero) {
+    svg.querySelectorAll("a").forEach((x) => x.addEventListener("click", (e) => e.preventDefault()));
+    svg.addEventListener("click", (e) => {
+      const a = albero(spostaAlbero);
+      if (!a) return;
+      const p = svg.createSVGPoint();
+      p.x = e.clientX; p.y = e.clientY;
+      const m = p.matrixTransform(svg.getScreenCTM().inverse());
+      a.x = Math.round(m.x * 2) / 2;
+      a.y = Math.round(m.y * 2) / 2;
+      spostaAlbero = null;
+      salva_e_ridisegna();
+    });
+  }
+}

@@ -306,6 +306,16 @@ const FRUTTI = [
     potatura: "Leggera dopo la raccolta, per sfoltire.",
     concime: "Quasi niente: si concima da solo.",
     note: "Bacche rosse punteggiate d'argento a giugno, dolci-acidule, buone fresche e in marmellata. Fiori profumati ad aprile, amati dalle api. Quasi senza malattie." },
+  { id: "sambuco", nome: "Sambuco nero", emoji: "⚫", fam: "adoxacee", esig: "bassa", latino: "Sambucus nigra",
+    tra: DIMORA_SPOGLIE, rac: [["05-15", "06-15"], ["08-15", "09-30"]], pot: [["12-01", "02-28"]], dist: "3 × 3 m", forma: "arbusto o piccolo albero, 3–6 m",
+    terreno: "Qualsiasi, meglio fresco e ricco.",
+    esposizione: "Sole o mezz'ombra.",
+    freddo: "Molto rustico.",
+    impollinazione: "Autofertile.",
+    produzione: "Dal 2°–3° anno.",
+    potatura: "D'inverno: togli i rami vecchi e secchi dalla base e i polloni in più, lascia 5–8 rami giovani e robusti. Fa fiori e bacche sui rami di 1–2 anni.",
+    concime: CONCIME_POCO,
+    note: "A maggio–giugno i fiori per lo sciroppo e le frittelle; a fine estate le bacche nere per marmellate e succhi. Le bacche si mangiano solo mature e cotte: crude, acerbe, le foglie e i rami fanno male." },
 ];
 
 for (const f of FRUTTI) ORTAGGI.push({ sem: [], dir: [], gg: null, ...f, frutta: true });

@@ -99,6 +99,7 @@ function statoVuoto() {
     zone: {}, // per nome di zona: { corridoio: metri tra le aiuole }
     impianti: [],
     eventi: [],
+    alberi: [],
     clima: null,
     terreno: null,
     meteo: null,
@@ -112,7 +113,7 @@ function carica() {
       const s = JSON.parse(testo);
       const vuoto = statoVuoto();
       s.impostazioni = Object.assign(vuoto.impostazioni, s.impostazioni || {});
-      for (const k of ["aiuole", "impianti", "eventi"]) if (!Array.isArray(s[k])) s[k] = vuoto[k];
+      for (const k of ["aiuole", "impianti", "eventi", "alberi"]) if (!Array.isArray(s[k])) s[k] = vuoto[k];
       if (!s.aiuole.some((a) => a.semenzaio)) s.aiuole.unshift(vuoto.aiuole[0]);
       if (!s.zone || typeof s.zone !== "object") s.zone = {};
       migraAiuole(s.aiuole);
@@ -2410,7 +2411,7 @@ function attivitaInProgramma(giorni) {
   const voci = [];
   for (const e of S.eventi) {
     const d = daISO(e.data);
-    if (d < ora || d > fino) continue;
+    if (d < ora || d > fino || e.giardino) continue; // i lavori del giardino segnati ✅ Fatto non sono «da fare»
     const imp = S.impianti.find((i) => i.id === e.impiantoId);
     voci.push({
       data: d, tipo: "ev", id: e.id,
@@ -2479,14 +2480,14 @@ function vistaOggi() {
     ? `<p class="tenue">Imposta la posizione dell'orto nella scheda <a href="#luogo">Luogo</a> per vedere le previsioni e il rischio di brinate.</p>`
     : `<div id="box-meteo"><p class="tenue">Carico le previsioni…</p></div>`;
 
-  const programma = [...promemoriaAgrumi(), ...promemoriaVasi(), ...attivitaInProgramma(ANTICIPO_PROMEMORIA)];
+  const programma = [...promemoriaAgrumi(), ...promemoriaVasi(), ...promemoriaGiardino(), ...attivitaInProgramma(ANTICIPO_PROMEMORIA)];
   const htmlProgramma = programma.length ? `<section class="carta promemoria">
       <h2 style="margin-top:0">🔔 Da fare nei prossimi ${ANTICIPO_PROMEMORIA} giorni</h2>
       <ul class="elenco">${programma.map((v) => `<li><div class="riga">
         <span><b>${v.ico ? v.ico + " " : ""}${esc(v.titolo)}</b> <span class="tenue">· ${quandoTesto(v.data)}</span>
           ${v.dove || v.testo ? `<br><span class="tenue piccolo">${esc([v.dove, v.testo].filter(Boolean).join(" · "))}</span>` : ""}</span>
         <span style="white-space:nowrap">
-          ${v.agrumi ? `<button class="piccolo" data-agrumi="${v.agrumi}">✅ Fatto</button>` : v.vasi ? `<button class="piccolo" data-vasi="${v.vasi}" data-aiuola="${v.aiuolaId}">✅ Fatto</button>` : `<button class="piccolo secondario" ${v.tipo === "ev" ? `data-modifica-ev="${v.id}"` : `data-modifica-imp="${v.id}"`}>✏️</button>`}
+          ${v.giardino ? `<button class="piccolo" data-giardino="${v.giardino}" data-alberi="${v.alberiId}">✅ Fatto</button>` : v.agrumi ? `<button class="piccolo" data-agrumi="${v.agrumi}">✅ Fatto</button>` : v.vasi ? `<button class="piccolo" data-vasi="${v.vasi}" data-aiuola="${v.aiuolaId}">✅ Fatto</button>` : `<button class="piccolo secondario" ${v.tipo === "ev" ? `data-modifica-ev="${v.id}"` : `data-modifica-imp="${v.id}"`}>✏️</button>`}
           <a class="bottone secondario piccolo" style="min-height:34px;padding:4px 10px" target="_blank" rel="noopener" href="${esc(linkGoogleCalendar(v.titolo, v.data, [v.dove, v.testo].filter(Boolean).join(" · ")))}" title="Aggiungi al calendario">📅</a>
         </span></div></li>`).join("")}</ul>
     </section>` : "";
@@ -2864,8 +2865,11 @@ function anniPianta() {
 function vistaOrto(idAiuola) {
   if (idAiuola && aiuola(idAiuola)) return vistaAiuola(aiuola(idAiuola));
   const scelta = zonaScelta();
-  const bottoni = zone().length > 1 ? `<div class="scelta-orto">${[["", "Tutti"], ...zone().map((z) => [z, z])].map(([z, t]) =>
-    `<button class="chip${z === scelta ? " attiva" : ""}" data-zona-vista="${esc(z)}">${esc(t)}</button>`).join("")}</div>` : "";
+  // 🌳 Giardino delle piante (giardino.js) subito dopo «Tutti», prima degli orti.
+  const chip = ([z, t]) => `<button class="chip${z === scelta ? " attiva" : ""}" data-zona-vista="${esc(z)}">${esc(t)}</button>`;
+  const giardino = `<a class="chip" href="#giardino" style="text-decoration:none">🌳 ${NOME_GIARDINO}</a>`;
+  const bottoni = zone().length > 1 ? `<div class="scelta-orto">${chip(["", "Tutti"])}${giardino}${zone().map((z) => chip([z, z])).join("")}</div>`
+    : `<div class="scelta-orto">${giardino}</div>`;
   const carte = aiuoleOrdinate().filter((a) => a.semenzaio || !scelta || (a.zona || ZONA_PREDEFINITA) === scelta).map((a) => {
     if (a.capanno) return `<a class="carta" href="#orto/${a.id}" style="display:block;color:inherit;text-decoration:none">
       <div class="riga" style="display:flex;justify-content:space-between;gap:8px"><b>${esc(nomeAiuola(a))}</b>
@@ -3507,7 +3511,7 @@ function vistaDiario() {
   for (const e of eventi) {
     if (e.tipo !== "raccolto" || !e.kg) continue;
     const imp = S.impianti.find((i) => i.id === e.impiantoId);
-    const chiave = imp ? imp.ortaggioId : "altro";
+    const chiave = imp ? imp.ortaggioId : e.alberoId && albero(e.alberoId) ? albero(e.alberoId).specie : "altro";
     kg[chiave] = (kg[chiave] ?? 0) + e.kg;
   }
   const totale = Object.values(kg).reduce((a, b) => a + b, 0);
@@ -4291,7 +4295,7 @@ function esportaIcs() {
 function rotta() {
   const h = location.hash.replace(/^#/, "") || "oggi";
   const [vista, param] = h.split("/");
-  return { vista: ["oggi", "calendario", "orto", "diario", "luogo", "piano", "aiuto", "missioni", "medaglie", "vicini", "dopo", "lavori", "luna", "frutti", "controllo", "progetta"].includes(vista) ? vista : "oggi", param };
+  return { vista: ["oggi", "calendario", "orto", "diario", "luogo", "piano", "aiuto", "missioni", "medaglie", "vicini", "dopo", "lavori", "luna", "frutti", "controllo", "progetta", "giardino"].includes(vista) ? vista : "oggi", param };
 }
 
 // Se la finestra cambia molto di larghezza (PC, telefono girato), ridisegno la pianta.
@@ -4313,10 +4317,10 @@ function disegna() {
   const imp = S.impostazioni;
   el("sottotitolo").textContent = (!IN_PROVA && profili().length > 1 ? `👤 ${nomeProfilo(profiloAttivo())} · ` : "")
     + (imp.luogo ? `${imp.luogo}${imp.altitudine != null ? ` · ${Math.round(imp.altitudine)} m` : ""}` : fmtLungo(oggi()));
-  document.querySelectorAll(".schede a").forEach((a) => a.classList.toggle("attiva", a.dataset.vista === (vista === "controllo" && param ? "diario" : vista === "piano" || vista === "progetta" || vista === "controllo" ? "orto" : vista === "medaglie" || vista === "lavori" ? "diario" : ["vicini", "dopo", "luna", "frutti"].includes(vista) ? "calendario" : vista)));
+  document.querySelectorAll(".schede a").forEach((a) => a.classList.toggle("attiva", a.dataset.vista === (vista === "controllo" && param ? "diario" : vista === "piano" || vista === "progetta" || vista === "controllo" || vista === "giardino" ? "orto" : vista === "medaglie" || vista === "lavori" ? "diario" : ["vicini", "dopo", "luna", "frutti"].includes(vista) ? "calendario" : vista)));
 
   document.body.dataset.vista = vista; // sul PC la scheda Orto è più larga (vedi style.css)
-  const viste = { oggi: vistaOggi, calendario: vistaCalendario, orto: () => vistaOrto(param), diario: vistaDiario, luogo: vistaLuogo, piano: vistaPiano, progetta: vistaProgetta, aiuto: vistaAiuto, missioni: () => vistaMissioni(), medaglie: () => vistaMedaglie(), vicini: vistaVicini, dopo: vistaDopo, lavori: vistaLavori, luna: vistaLuna, frutti: vistaFrutti, controllo: () => vistaControllo(param) };
+  const viste = { oggi: vistaOggi, calendario: vistaCalendario, orto: () => vistaOrto(param), diario: vistaDiario, luogo: vistaLuogo, piano: vistaPiano, progetta: vistaProgetta, aiuto: vistaAiuto, missioni: () => vistaMissioni(), medaglie: () => vistaMedaglie(), vicini: vistaVicini, dopo: vistaDopo, lavori: vistaLavori, luna: vistaLuna, frutti: vistaFrutti, controllo: () => vistaControllo(param), giardino: () => vistaGiardino(param) };
   const scroll = window.scrollY;
   app.innerHTML = viste[vista]();
   if (disegna.ultima === location.hash) window.scrollTo(0, scroll);
@@ -4326,6 +4330,7 @@ function disegna() {
   collega(app);
   if (vista === "piano") collegaPiano(app);
   if (vista === "progetta") collegaProgetta(app);
+  if (vista === "giardino") collegaGiardino(app);
   if (vista === "luogo") collegaProfili(app);
   if (vista === "luna") collegaLuna(app);
   if (vista === "missioni" || (vista === "medaglie" && IN_PROVA)) collegaMissioni(app);
@@ -4346,6 +4351,7 @@ function collega(root) {
       testo: `Vasi rinnovati (${o.nome.split(" (")[0].toLowerCase()}): terra rimescolata con compost e concime` });
     salva_e_ridisegna();
   });
+  su("[data-giardino]", (b) => { segnaCuraFatta(b.dataset.giardino, b.dataset.alberi); salva_e_ridisegna(); });
   su("[data-agrumi]", (b) => {
     const riparo = b.dataset.agrumi === "riparo";
     S.eventi.push({ id: nuovoId(), tipo: "lavoro", data: aISO(oggi()), aiuolaId: "", impiantoId: "", kg: null, agrumi: b.dataset.agrumi,
