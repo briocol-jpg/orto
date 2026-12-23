@@ -353,13 +353,26 @@ function leggiFotoSfondo(file) {
   });
 }
 
+const MAPPA_MINIMA = 20; // metri
 function htmlMappaGiardino(evidenzia) {
   const lista = alberiOrdinati();
   if (!lista.length) return "";
   const r = (a) => Math.max(0.6, (Number(a.chioma) || 3) / 2);
-  const { minX, minY, maxX, maxY } = limitiAlberi(lista);
-  const w = maxX - minX, h = maxY - minY;
+  // Riquadro della mappa (dal 1.37): le piante, più la foto dall'alto (fino a 10 m
+  // oltre le piante), almeno MAPPA_MINIMA metri per lato: con una pianta sola
+  // il riquadro era di pochi metri e N, «5 m» e numeri venivano enormi.
+  const piante = limitiAlberi(lista);
+  let { minX, minY, maxX, maxY } = piante;
   const sf = sfondoGiardino();
+  if (sfondoValido(sf)) {
+    const L = Number(sf.larghezza), H = L * Number(sf.rapporto), g = (Number(sf.rot) || 0) * Math.PI / 180;
+    const mx = (Math.abs(L * Math.cos(g)) + Math.abs(H * Math.sin(g))) / 2, my = (Math.abs(L * Math.sin(g)) + Math.abs(H * Math.cos(g))) / 2;
+    minX = Math.min(minX, Math.max(Number(sf.x) - mx, piante.minX - 10)); maxX = Math.max(maxX, Math.min(Number(sf.x) + mx, piante.maxX + 10));
+    minY = Math.min(minY, Math.max(Number(sf.y) - my, piante.minY - 10)); maxY = Math.max(maxY, Math.min(Number(sf.y) + my, piante.maxY + 10));
+  }
+  if (maxX - minX < MAPPA_MINIMA) { const d = (MAPPA_MINIMA - (maxX - minX)) / 2; minX -= d; maxX += d; }
+  if (maxY - minY < MAPPA_MINIMA) { const d = (MAPPA_MINIMA - (maxY - minY)) / 2; minY -= d; maxY += d; }
+  const w = maxX - minX, h = maxY - minY;
   let foto = "";
   if (sfondoValido(sf)) {
     const L = Number(sf.larghezza), H = L * Number(sf.rapporto), cx = Number(sf.x), cy = Number(sf.y);
