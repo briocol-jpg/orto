@@ -47,7 +47,7 @@ function chiediProfilo() {
   apriFinestra(`<h2>👤 Di chi è l'orto?</h2>
     <p class="tenue piccolo">Su questo telefono ci sono gli orti di più persone: scegli quale aprire. Gli orti sono separati: quello che fai in uno non tocca gli altri.</p>
     <div class="riga-bottoni" style="flex-direction:column;align-items:stretch">
-      ${l.map((p) => `<button class="${p.id === profiloAttivo().id ? "" : "secondario"}" data-profilo="${esc(p.id)}">👤 ${esc(nomeProfilo(p))}</button>`).join("")}
+      ${l.map((p) => `<button class="${p.id === profiloAttivo().id ? "" : "secondario"}" data-profilo="${esc(p.id)}">👤 ${esc(nomeProfilo(p))}${contaProfilo(p) ? ` <span class="piccolo">(${esc(contaProfilo(p))})</span>` : ""}</button>`).join("")}
     </div>`, (f) => {
     f.querySelectorAll("[data-profilo]").forEach((b) => b.addEventListener("click", () => apriProfilo(b.dataset.profilo)));
     // Chiusa senza scegliere: resta aperto l'ultimo orto usato.
@@ -58,8 +58,18 @@ function chiediProfilo() {
 // --- Aggiungere, rinominare, eliminare ------------------------------------------
 function campoNomeMio() {
   const io = profili().find((p) => p.id === "principale");
-  return io && !io.nome ? [{ id: "mio", etichetta: "E il tuo nome? (per distinguere il tuo orto da quello dell'altra persona)", valore: "", richiesto: true }] : [];
+  const quanto = contaProfilo(io);
+  return io && !io.nome ? [{ id: "mio", etichetta: `E l'orto che c'è già su questo dispositivo${quanto ? ` (${quanto})` : ""}, di chi è? Di solito il nome di chi usa questo telefono o tablet.`, valore: "", richiesto: true }] : [];
 }
+// «8 aiuole, 3 colture» dell'orto salvato di un profilo ("" se non si legge).
+function contaProfilo(p) {
+  if (!p) return "";
+  try {
+    const s = p.chiave === CHIAVE_ATTUALE() ? S : JSON.parse(leggiLocale(p.chiave));
+    return s && Array.isArray(s.aiuole) ? contaOrto(s) : "";
+  } catch { return ""; }
+}
+function CHIAVE_ATTUALE() { try { return CHIAVE; } catch { return ""; } }
 function aggiungiProfilo(nome, dati, mio) {
   const l = profili();
   if (mio) { const io = l.find((p) => p.id === "principale"); if (io) io.nome = mio; }
@@ -98,7 +108,7 @@ function aggiungiOrtoDaDati(s) {
     modulo({
       titolo: "📥 L'orto di un'altra persona",
       campi: [
-        { id: "nome", etichetta: "Di chi è questo orto?", valore: s.impostazioni.proprietario || "", richiesto: true },
+        { id: "nome", etichetta: `Di chi è l'orto che stai aggiungendo (quello del file: ${contaOrto(s)})?`, valore: s.impostazioni.proprietario || "", richiesto: true },
         ...campoNomeMio(),
       ],
       extra: `<p class="tenue piccolo">${contaOrto(s)}. Diventa un orto in più su questo telefono: il tuo non cambia.</p>`,
@@ -148,7 +158,7 @@ async function riceviCopiaCondivisa() {
 function nuovoOrtoVuoto() {
   modulo({
     titolo: "＋ Un orto nuovo per un'altra persona",
-    campi: [{ id: "nome", etichetta: "Di chi è?", valore: "", richiesto: true }, ...campoNomeMio()],
+    campi: [{ id: "nome", etichetta: "Di chi è l'orto nuovo?", valore: "", richiesto: true }, ...campoNomeMio()],
     extra: `<p class="tenue piccolo">Parte vuoto, con il luogo e il clima di questo orto. Gli orti sono separati.</p>`,
     testoSalva: "Crea",
     salva: (v) => {
@@ -185,7 +195,7 @@ function htmlProfili() {
   return `<section class="carta">
     <h3 style="margin-top:0">👥 Gli orti su questo telefono</h3>
     ${l.length > 1 ? `<ul class="elenco">${l.map((p) => `<li><div class="riga" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-        <span>👤 <b>${esc(nomeProfilo(p))}</b>${p.id === att.id ? ` <span class="tenue piccolo">· aperto adesso</span>` : ""}</span>
+        <span>👤 <b>${esc(nomeProfilo(p))}</b> <span class="tenue piccolo">· ${esc(contaProfilo(p) || "vuoto")}${p.id === "principale" ? " · il primo su questo dispositivo" : ""}${p.id === att.id ? " · aperto adesso" : ""}</span></span>
         <span style="white-space:nowrap">${p.id === att.id ? "" : `<button class="piccolo" data-apri-profilo="${esc(p.id)}">Apri</button>`}
           <button class="piccolo secondario" data-rinomina-profilo="${esc(p.id)}" title="Cambia nome">✏️</button>
           ${p.id === "principale" || p.id === att.id ? "" : `<button class="piccolo secondario" data-elimina-profilo="${esc(p.id)}" title="Elimina">🗑️</button>`}</span>

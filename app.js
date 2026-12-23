@@ -413,10 +413,24 @@ const n = `${a.numero}${a.parte || ""}`;
   return zone().length > 1 ? `${base} (${a.zona || ZONA_PREDEFINITA})` : base;
 }
 function nomeAiuolaId(id) { return nomeAiuola(aiuola(id)); }
-function misureAiuola(a) {
+// Misure scritte dell'aiuola nell'anno `anno` (di solito quest'anno), come le
+// disegna la pianta; se cambiano dopo (misurePrima) aggiunge «· dal 2027: …».
+function misureAiuola(a, anno = String(oggi().getFullYear())) {
   if (a.vaso === "tondo" && a.larghezza) return `Ø ${Math.round(a.larghezza * 100)} cm · ${fmtM(mqAiuola(a))} m²`;
   if (a.vaso === "quadrato" && a.larghezza) return `lato ${Math.round(a.larghezza * 100)} cm · ${fmtM(mqAiuola(a))} m²`;
-  if (a.larghezza && a.lunghezza) return `${fmtM(a.larghezza)} × ${fmtM(a.lunghezza)} m · ${fmtM(mqAiuola(a))} m²`;
+  if (a.larghezza && a.lunghezza) {
+    const base = (a.id && aiuola(a.id)) || a;
+    const ora = misureAnno(base, String(anno));
+    const m = { ...a, ...ora };
+    let testo = `${fmtM(m.larghezza)} × ${fmtM(m.lunghezza)} m · ${fmtM(mqAiuola(m))} m²`;
+    const usata = (base.misurePrima || []).filter((x) => x.fino >= String(anno)).sort((x, y) => x.fino.localeCompare(y.fino))[0];
+    if (usata) {
+      const poi = misureAnno(base, String(Number(usata.fino) + 1));
+      if (poi.larghezza !== ora.larghezza || poi.lunghezza !== ora.lunghezza)
+        testo += ` · dal ${Number(usata.fino) + 1}: ${fmtM(poi.larghezza)} × ${fmtM(poi.lunghezza)} m`;
+    }
+    return testo;
+  }
   return a.misure || "";
 }
 function preferito(id) { return S.impostazioni.preferiti.includes(id); }
@@ -1177,7 +1191,78 @@ function apriFinestra(html, dopo) {
 }
 function chiudiFinestra() {
   const f = el("finestra");
+  document.activeElement?.blur?.(); // via la tastiera prima di chiudere (iPad)
   if (f.open) f.close();
+}
+// Su iPad (Safari) dopo la chiusura un pezzo del modulo (es. la casella «🔁 Serre
+// spostabili») restava disegnato sopra la pagina: alla chiusura la finestra si
+// svuota (se nel frattempo non si è riaperta).
+document.addEventListener("DOMContentLoaded", () => {
+  const f = el("finestra");
+  f?.addEventListener("close", () => {
+    setTimeout(() => {
+      if (f.open) return;
+      f.innerHTML = "";
+      // Su iPad, chiusa la tastiera, la pagina a volte resta spostata e il menu in
+      // basso non sta più in fondo: un piccolo scorrimento la rimette a posto.
+      if (window.visualViewport && Math.abs(window.visualViewport.offsetTop) > 1) { window.scrollBy(0, 1); window.scrollBy(0, -1); }
+    }, 0);
+  });
+});
+
+// Menu a tendina su iPad (dal 1.31): su alcuni iPad Safari non apriva più i
+// <select> (né sulla pagina né nelle finestre). Lì un tocco su un menu apre un
+// elenco disegnato dall'app (dentro la finestra, se il menu sta in una finestra);
+// la scelta cambia il <select> e manda «input» e «change» come quello vero.
+const IPAD = /iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+function etichettaSelect(sel) {
+  const l = (sel.id && document.querySelector(`label[for="${CSS.escape(sel.id)}"]`)) || sel.closest("label");
+  return (l?.textContent || sel.getAttribute("aria-label") || sel.title || "").trim();
+}
+function apriSceltaIpad(sel) {
+  document.querySelector(".scelta-ipad")?.remove();
+  const dove = sel.closest("dialog") || document.body;
+  const v = document.createElement("div");
+  v.className = "scelta-ipad";
+  let html = "", k = 0;
+  const voce = (o) => `<button type="button" class="${o.selected ? "" : "secondario"}" data-k="${k++}"${o.disabled ? " disabled" : ""}>${esc(o.textContent)}</button>`;
+  for (const n of sel.children) {
+    if (n.tagName === "OPTGROUP") html += `<div class="scelta-ipad-gruppo">${esc(n.label)}</div>` + [...n.children].map(voce).join("");
+    else if (n.tagName === "OPTION") html += voce(n);
+  }
+  const titolo = etichettaSelect(sel);
+  v.innerHTML = `<div class="scelta-ipad-box">${titolo ? `<div class="scelta-ipad-titolo">${esc(titolo)}</div>` : ""}<div class="scelta-ipad-voci">${html}</div>
+    <button type="button" class="secondario" data-annulla>Annulla</button></div>`;
+  const opzioni = [...sel.querySelectorAll("option")];
+  v.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (e.target === v || b?.dataset.annulla != null) { v.remove(); return; }
+    if (!b || b.dataset.k == null) return;
+    const o = opzioni[Number(b.dataset.k)];
+    v.remove();
+    if (!o || o.selected) return;
+    sel.value = o.value;
+    sel.dispatchEvent(new Event("input", { bubbles: true }));
+    sel.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  dove.append(v);
+  v.querySelector(".scelta-ipad-voci button:not(.secondario)")?.scrollIntoView({ block: "center" });
+}
+if (IPAD) {
+  let inizio = null;
+  document.addEventListener("touchstart", (e) => { const t = e.touches[0]; inizio = t ? [t.clientX, t.clientY] : null; }, { capture: true, passive: true });
+  const prendi = (e) => e.target.closest?.("select");
+  document.addEventListener("touchend", (e) => {
+    const sel = prendi(e);
+    if (!sel || sel.disabled || sel.multiple) return;
+    const t = e.changedTouches[0];
+    if (inizio && t && Math.hypot(t.clientX - inizio[0], t.clientY - inizio[1]) > 10) return; // stava scorrendo
+    e.preventDefault();
+    sel.blur();
+    apriSceltaIpad(sel);
+  }, { capture: true, passive: false });
+  // Con mouse o tastiera dell'iPad
+  document.addEventListener("mousedown", (e) => { const sel = prendi(e); if (sel && !sel.disabled && !sel.multiple) { e.preventDefault(); apriSceltaIpad(sel); } }, true);
 }
 
 // campi: [{id, etichetta, tipo, valore, opzioni:[[valore, testo]], richiesto, passo}]
@@ -3455,7 +3540,7 @@ function vistaAiuola(a) {
         <button class="secondario" data-modifica-padre="${padre.id}">✏️ Modifica ${esc(nomeAiuola(padre).split(" (")[0])} (serra, porta, misure, file)</button>
         <a class="bottone secondario" href="#orto/${padre.id}">✂️ Tutte le parti</a>
       </div></section>` : ""}
-    ${misureAiuola(aA) || tipoAiuola(aA) ? `<p class="tenue">${esc([misureAiuola(aA), tipoAiuola(aA)].filter(Boolean).join(" · "))}</p>` : ""}
+    ${misureAiuola(aA, anno || String(oggi().getFullYear())) || tipoAiuola(aA) ? `<p class="tenue">${esc([misureAiuola(aA, anno || String(oggi().getFullYear())), tipoAiuola(aA)].filter(Boolean).join(" · "))}</p>` : ""}
     ${a.note ? `<p>${esc(a.note)}</p>` : ""}
     ${!padre && altreParti.length ? `<section class="carta"><p style="margin-top:0">✂️ ${anno ? `Nel ${anno}` : "Adesso"} questa aiuola non è divisa.</p>${htmlAltreParti}</section>` : ""}
     ${PER_ID[a.fissa] ? `<div class="bene">${consiglioFissa(a)}</div>` : ""}
@@ -4172,15 +4257,40 @@ const TESTO_INVITO = "Ti consiglio «Il mio orto», un'app gratuita per l'orto: 
 // possono allegare file, la copia si scarica e si apre WhatsApp Web o la posta,
 // con le istruzioni per allegarla. Chrome su Android non condivide file .json:
 // la copia parte come .txt (il contenuto è lo stesso).
-function fileCopia() {
+// Copia di un solo orto (zona), dal 1.31: per darlo a chi lo coltiva. Tiene le
+// sue aiuole (con parti), colture e diario; niente altri orti, giardino, foto,
+// piano, progetto e medaglie. Il semenzaio resta, vuoto.
+function statoSoloZona(zona) {
+  const s = JSON.parse(JSON.stringify(S));
+  const tiene = new Set(s.aiuole.filter((a) => !a.semenzaio && !a.dentro && (a.zona || ZONA_PREDEFINITA) === zona).map((a) => a.id));
+  for (let cresce = true; cresce;) {
+    cresce = false;
+    for (const a of s.aiuole) if (a.dentro && tiene.has(a.dentro) && !tiene.has(a.id)) { tiene.add(a.id); cresce = true; }
+  }
+  s.aiuole = s.aiuole.filter((a) => a.semenzaio || tiene.has(a.id));
+  s.impianti = (s.impianti || []).filter((i) => tiene.has(i.aiuolaId));
+  const imp = new Set(s.impianti.map((i) => i.id));
+  s.eventi = (s.eventi || []).filter((e) => tiene.has(e.aiuolaId) || (e.impiantoId && imp.has(e.impiantoId)));
+  s.zone = s.zone?.[zona] ? { [zona]: s.zone[zona] } : {};
+  s.alberi = [];
+  delete s.piano; delete s.progetto; delete s.medaglie;
+  s.impostazioni.zonaVista = zona;
+  s.impostazioni.proprietario = zona;
+  return s;
+}
+function fileCopia(zona = "") {
   S.impostazioni.ultimaCopia = aISO(oggi());
   S.impostazioni.proprietario = profiloAttivo().nome || ""; // chi la riceve sa di chi è l'orto
   salva();
+  if (zona) {
+    const pulito = zona.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase();
+    return { nome: `orto-${pulito || "zona"}-${aISO(oggi())}.txt`, testo: JSON.stringify(statoSoloZona(zona), null, 1) };
+  }
   const nome = `orto-copia-${aISO(oggi())}.txt`;
   return { nome, testo: JSON.stringify(conSfondo(S), null, 1) }; // con la foto dall'alto del giardino
 }
-async function condividiCopia() {
-  const { nome, testo } = fileCopia();
+async function condividiCopia(zona = "") {
+  const { nome, testo } = fileCopia(zona);
   const file = new File([testo], nome, { type: "text/plain" });
   try {
     await navigator.share({ files: [file], title: "Copia dell'orto", text: "Copia di sicurezza dell'app Il mio orto" });
@@ -4189,8 +4299,8 @@ async function condividiCopia() {
     if (e.name !== "AbortError") alert("Invio non riuscito: " + e.message);
   }
 }
-function scaricaCopia() {
-  const { nome, testo } = fileCopia();
+function scaricaCopia(zona = "") {
+  const { nome, testo } = fileCopia(zona);
   scaricaFile(nome, testo, "text/plain");
   return nome;
 }
@@ -4199,6 +4309,10 @@ function inviaCopia() {
   const chi = profiloAttivo().nome ? ` di ${profiloAttivo().nome}` : "";
   apriFinestra(`<h2>📤 Invia la copia dell'orto${esc(chi)}</h2>
     <p class="tenue piccolo">È un file con tutto l'orto: aiuole, colture, diario e il giardino delle piante con la mappa e la foto dall'alto. Serve come copia di sicurezza o per farlo vedere a qualcuno.</p>
+    ${zone().length > 1 ? `<label for="copia-cosa" class="piccolo"><b>Cosa mandare</b></label>
+      <select id="copia-cosa"><option value="">Tutto: tutti gli orti e il giardino (copia di sicurezza)</option>
+        ${zone().map((z) => `<option value="${esc(z)}">Solo «${esc(z)}», per darlo a chi lo coltiva</option>`).join("")}</select>
+      <p class="tenue piccolo" style="margin-top:4px">Con «Solo…» il file ha soltanto quell'orto, con le sue aiuole, colture e diario: niente altri orti, niente giardino delle piante. Chi lo riceve lo apre come il suo orto.</p>` : ""}
     <div class="riga-bottoni" style="flex-direction:column;align-items:stretch">
       ${telefono
         ? `<button id="copia-condividi">📤 WhatsApp, email, Drive… (scegli l'app)</button>`
@@ -4208,19 +4322,20 @@ function inviaCopia() {
     </div>
     <div id="copia-come"></div>`, (f) => {
     const come = (html) => { f.querySelector("#copia-come").innerHTML = html; };
-    f.querySelector("#copia-condividi")?.addEventListener("click", condividiCopia);
+    const cosa = () => f.querySelector("#copia-cosa")?.value || "";
+    f.querySelector("#copia-condividi")?.addEventListener("click", () => condividiCopia(cosa()));
     f.querySelector("#copia-scarica").addEventListener("click", () => {
-      const nome = scaricaCopia();
+      const nome = scaricaCopia(cosa());
       come(`<div class="bene">💾 Scaricato: <b>${esc(nome)}</b>, nella cartella <b>Download</b>.</div>`);
     });
     f.querySelector("#copia-whatsapp")?.addEventListener("click", () => {
-      const nome = scaricaCopia();
+      const nome = scaricaCopia(cosa());
       window.open("https://web.whatsapp.com/", "_blank", "noopener");
       come(`<div class="bene">💬 Ho scaricato <b>${esc(nome)}</b> nella cartella <b>Download</b> e aperto WhatsApp Web.
         Lì apri la chat, tocca <b>📎</b> (o ＋) → <b>Documento</b> e scegli il file dalla cartella Download.</div>`);
     });
     f.querySelector("#copia-email")?.addEventListener("click", () => {
-      const nome = scaricaCopia();
+      const nome = scaricaCopia(cosa());
       const corpo = `Ciao, ti mando la copia del mio orto (file ${nome}, allegato).\n\nPer aprirla: app «Il mio orto» → 📍 Luogo → 📥 Aggiungi l'orto di un'altra persona, e scegli il file.`;
       location.href = `mailto:?subject=${encodeURIComponent("Copia dell'orto" + chi)}&body=${encodeURIComponent(corpo)}`;
       come(`<div class="bene">✉️ Ho scaricato <b>${esc(nome)}</b> nella cartella <b>Download</b> e preparato l'email.
