@@ -1411,6 +1411,8 @@ function moduloAiuola(a) {
   const annoOra = String(oggi().getFullYear());
   const annoRif = annoPianta || annoOra;
   const mostrate = a ? misureAnno(a, annoRif) : {};
+  // Con misure diverse negli anni il menu si vede sempre: senza cambiare i numeri
+  // la scelta dell'anno lascia tutto com'è, «da sempre» rende uguali tutti gli anni.
   const opzioniDal = [...new Set([annoRif, String(Number(annoOra) + 1), annoOra])].map((y) => [y,
     y === annoOra ? `da quest'anno, ${y} (prima restava com'era)` : `dal ${y} (negli anni prima resta com'era)`]);
   modulo({
@@ -1469,8 +1471,10 @@ function moduloAiuola(a) {
       form.querySelector("#w_fissa").hidden = capanno;
       campiMisureVaso(form, v.cosa, false);
       // Misure cambiate: da quando valgono (gli anni prima si disegnano con quelle vecchie).
+      // Si vede se le misure cambiano, o se l'aiuola ha già misure diverse negli
+      // anni (così «da sempre» può rendere uguali tutti gli anni).
       form.querySelector("#w_misureDal").hidden = !(a?.larghezza && a?.lunghezza && !capanno
-        && (numeroMisura(v.larghezza) !== mostrate.larghezza || numeroMisura(v.lunghezza) !== mostrate.lunghezza));
+        && (a.misurePrima?.length || numeroMisura(v.larghezza) !== mostrate.larghezza || numeroMisura(v.lunghezza) !== mostrate.lunghezza));
       if (divisaPerSempre(a)) for (const id of ["cosa", "righe", "colonne", "caselleVasi", "vasoL", "vasoP", "fissa", "pacciamatura"]) form.querySelector(`#w_${id}`).hidden = true;
       const wp = form.querySelector("#w_porta");
       if (wp) wp.hidden = !(capanno || v.copertura === "serra" || v.giroSerra);
@@ -1502,7 +1506,8 @@ function moduloAiuola(a) {
         // cambiate restano tutte com'erano, anche un cambio già deciso per dopo.
         if (a.larghezza && a.lunghezza) {
           const cambiate = dati.larghezza !== mostrate.larghezza || dati.lunghezza !== mostrate.lunghezza;
-          if (!cambiate) Object.assign(dati, { larghezza: a.larghezza, lunghezza: a.lunghezza });
+          if (!cambiate && v.misureDal === "" && a.misurePrima?.length) a.misurePrima = []; // da sempre queste
+          else if (!cambiate) Object.assign(dati, { larghezza: a.larghezza, lunghezza: a.lunghezza });
           else if (v.misureDal) {
             // Dall'anno scelto in poi valgono le nuove (un cambio deciso per dopo si
             // annulla); fino all'anno prima restano quelle che c'erano allora.
