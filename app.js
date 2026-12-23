@@ -1406,6 +1406,13 @@ function moduloAiuola(a) {
     return;
   }
   const zonaIniziale = a?.zona || zonaScelta() || zone()[0] || ZONA_PREDEFINITA;
+  // Misure: il modulo mostra quelle dell'anno che si sta guardando (selettore in
+  // alto, «Adesso» = quest'anno) e propone che le nuove valgano da quell'anno.
+  const annoOra = String(oggi().getFullYear());
+  const annoRif = annoPianta || annoOra;
+  const mostrate = a ? misureAnno(a, annoRif) : {};
+  const opzioniDal = [...new Set([annoRif, String(Number(annoOra) + 1), annoOra])].map((y) => [y,
+    y === annoOra ? `da quest'anno, ${y} (prima restava com'era)` : `dal ${y} (negli anni prima resta com'era)`]);
   modulo({
     titolo: a ? (a.capanno ? "Modifica capanno" : a.vaso ? "Modifica vaso" : "Modifica aiuola") : "Nuova aiuola",
     campi: [
@@ -1415,11 +1422,10 @@ function moduloAiuola(a) {
       { id: "numero", etichetta: "Numero (da sinistra a destra: 1, 2, 3…; anche 0 o negativi)", tipo: "number", passo: "1", valore: a?.numero ?? prossimoNumero(zonaIniziale), richiesto: true },
       { id: "faiPosto", etichetta: "Fai posto: le altre aiuole cambiano numero (la loro storia resta)", tipo: "check", valore: true, nascosto: true },
       { id: "nome", etichetta: "Nome (facoltativo, es. Lungo il muro)", valore: a?.nome },
-      { id: "larghezza", etichetta: "Larghezza in metri (da sinistra a destra)", tipo: "number", passo: "0.05", valore: a?.larghezza },
-      { id: "lunghezza", etichetta: "Lunghezza in metri (dal fondo verso di te)", tipo: "number", passo: "0.05", valore: a?.lunghezza },
-      { id: "misureDal", etichetta: "Le misure nuove valgono", tipo: "select", nascosto: true, valore: String(oggi().getFullYear() + 1),
-        opzioni: [[String(oggi().getFullYear() + 1), `dal ${oggi().getFullYear() + 1} (negli anni prima l'aiuola resta com'era)`],
-          [String(oggi().getFullYear()), `da quest'anno, ${oggi().getFullYear()} (prima restava com'era)`], ["", "da sempre: correggo un errore"]] },
+      { id: "larghezza", etichetta: `Larghezza in metri (da sinistra a destra)${a?.misurePrima?.length ? `, nel ${annoRif}` : ""}`, tipo: "number", passo: "0.05", valore: mostrate.larghezza },
+      { id: "lunghezza", etichetta: `Lunghezza in metri (dal fondo verso di te)${a?.misurePrima?.length ? `, nel ${annoRif}` : ""}`, tipo: "number", passo: "0.05", valore: mostrate.lunghezza },
+      { id: "misureDal", etichetta: "Le misure nuove valgono", tipo: "select", nascosto: true, valore: annoRif,
+        opzioni: [...opzioniDal, ["", "da sempre: correggo un errore (anche negli anni passati)"]] },
       { id: "fila", etichetta: "In quale fila sta", tipo: "select", opzioni: OPZIONI_FILA, valore: String(filaAiuola(a || {})) },
       { id: "inizio", etichetta: "Distanza dal bordo sinistro dell'orto, in metri (facoltativo)", tipo: "number", passo: "0.05", valore: a?.inizio },
       { id: "copertura", etichetta: "All'aperto o in serra", tipo: "select", opzioni: Object.entries(COPERTURE), valore: a?.copertura ?? "" },
@@ -1464,7 +1470,7 @@ function moduloAiuola(a) {
       campiMisureVaso(form, v.cosa, false);
       // Misure cambiate: da quando valgono (gli anni prima si disegnano con quelle vecchie).
       form.querySelector("#w_misureDal").hidden = !(a?.larghezza && a?.lunghezza && !capanno
-        && (numeroMisura(v.larghezza) !== a.larghezza || numeroMisura(v.lunghezza) !== a.lunghezza));
+        && (numeroMisura(v.larghezza) !== mostrate.larghezza || numeroMisura(v.lunghezza) !== mostrate.lunghezza));
       if (divisaPerSempre(a)) for (const id of ["cosa", "righe", "colonne", "caselleVasi", "vasoL", "vasoP", "fissa", "pacciamatura"]) form.querySelector(`#w_${id}`).hidden = true;
       const wp = form.querySelector("#w_porta");
       if (wp) wp.hidden = !(capanno || v.copertura === "serra" || v.giroSerra);
@@ -1492,9 +1498,20 @@ function moduloAiuola(a) {
       if (a) {
         cambiaScacchiera(a, dati);
         // Misure cambiate da un anno in poi: quelle vecchie restano per gli anni prima.
-        if (v.misureDal && a.larghezza && a.lunghezza && (dati.larghezza !== a.larghezza || dati.lunghezza !== a.lunghezza)) {
-          const fino = String(Number(v.misureDal) - 1);
-          a.misurePrima = [...(a.misurePrima || []).filter((m) => m.fino < fino), { fino, larghezza: a.larghezza, lunghezza: a.lunghezza }];
+        // Confronto con le misure mostrate (quelle dell'anno guardato): se non sono
+        // cambiate restano tutte com'erano, anche un cambio già deciso per dopo.
+        if (a.larghezza && a.lunghezza) {
+          const cambiate = dati.larghezza !== mostrate.larghezza || dati.lunghezza !== mostrate.lunghezza;
+          if (!cambiate) Object.assign(dati, { larghezza: a.larghezza, lunghezza: a.lunghezza });
+          else if (v.misureDal) {
+            // Dall'anno scelto in poi valgono le nuove (un cambio deciso per dopo si
+            // annulla); fino all'anno prima restano quelle che c'erano allora.
+            const fino = String(Number(v.misureDal) - 1);
+            const prima = misureAnno(a, fino);
+            a.misurePrima = [...(a.misurePrima || []).filter((m) => m.fino < fino),
+              ...(prima.larghezza !== dati.larghezza || prima.lunghezza !== dati.lunghezza ? [{ fino, larghezza: prima.larghezza, lunghezza: prima.lunghezza }] : [])];
+          } else a.misurePrima = []; // da sempre: niente misure vecchie
+          if (!a.misurePrima?.length) delete a.misurePrima;
         }
         Object.assign(a, dati);
         delete a.misure;
