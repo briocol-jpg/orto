@@ -73,6 +73,7 @@ const GUIDA = [
   ] },
   { ico: "🌳", titolo: "Giardino delle piante", righe: [
     "In 🌱 Orto tocca <b>🌳 Giardino delle piante</b> (il bottone dopo «Tutti»): qui stanno gli alberi da frutto, gli allori e gli agrumi in vaso.",
+    "Vuoi rifare il giardino da capo (per esempio nell'orto di un amico copiato dal tuo)? In fondo alla pagina del giardino tocca <b>🗑️ Elimina tutte le piante</b>: se ne vanno le piante e il loro diario, la foto dall'alto resta (la cambi coi bottoni sotto la mappa). Prima l'app fa una 🕘 copia di sicurezza: per tornare indietro, 📍 Luogo → 🕘 Copie automatiche → ↩️ Ripristina.",
     "Tocca <b>＋ Nuova pianta</b>: scegli che pianta è, la varietà, l'anno in cui è stata piantata (anche circa), quanto è alta e larga, se è in vaso e le note (malattie, se produce poco).",
     "Con <b>📤 Salva piante e mappa in un file</b> salvi tutte le piante con la loro posizione e la foto dall'alto già allineata. Sull'altro telefono o sul PC tocca <b>📥 Carica piante da file</b>: aggiunge le piante nuove, aggiorna posizione, numero e dati di quelle che ci sono già e mette la foto (il diario resta com'è).",
     "Sulla mappa ogni cerchio è grande quanto la chioma, il nord è in alto e i quadretti sono di 5 m. Per metterla al posto giusto scegli la pianta e tocca <b>📍 Sposta sulla mappa</b>, poi tocca il punto. 🔔 = c'è un lavoro da fare.",

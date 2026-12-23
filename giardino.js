@@ -828,6 +828,7 @@ function vistaGiardino(param) {
       <button id="giardino-nuovo">＋ Nuova pianta</button>
       <button class="secondario" id="giardino-carica">📥 Carica piante da file</button>
       ${lista.length ? `<button class="secondario" id="giardino-salva">📤 Salva piante e mappa in un file</button>` : ""}
+      ${lista.length ? `<button class="elimina" id="giardino-svuota">🗑️ Elimina tutte le piante</button>` : ""}
     </div>
     <label class="piccolo" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px"><input type="checkbox" id="giardino-chimici"${chimiciAttivi() ? " checked" : ""} style="width:auto;margin-top:3px">
       <span><b>☠️ Proponi anche trattamenti non biologici</b> (fungicidi e insetticidi di sintesi, segnati col teschio ☠️)</span></label>
@@ -976,6 +977,23 @@ function caricaPianteDaFile() {
   input.click();
 }
 
+// 🗑️ Elimina tutte le piante (dal 1.36): per rifare il giardino da capo (per
+// esempio nell'orto di un amico copiato dal proprio). Toglie le piante e il loro
+// diario (annotazioni e lavori segnati); la foto dall'alto e la posizione
+// restano (si cambiano a parte). Prima una copia automatica col motivo.
+async function svuotaGiardino() {
+  const n = alberi().length;
+  const ev = S.eventi.filter((e) => e.alberoId || e.giardino);
+  if (!confirm(`Elimino tutte le ${n} piante del giardino${ev.length ? ` e il loro diario (${ev.length} ${ev.length === 1 ? "nota" : "note"})` : ""}?\nLa foto dall'alto resta: la cambi con i bottoni sotto la mappa.\nPrima l'app fa una copia di sicurezza: se sbagli torni indietro da 📍 Luogo → 🕘 Copie automatiche.`)) return;
+  if (!confirm(`Sicuro? Le ${n} piante spariscono dal giardino.`)) return;
+  const copiata = IN_PROVA ? null : await copiaAutomatica("prima di eliminare tutte le piante del giardino");
+  if (copiata === false && !confirm("Non riesco a fare la copia di sicurezza su questo dispositivo.\nEliminare lo stesso? (Annulla = non tocco niente; puoi fare una copia con 📍 Luogo → 💾 Scarica copia)")) return;
+  S.alberi = [];
+  S.eventi = S.eventi.filter((e) => !ev.includes(e));
+  salva_e_ridisegna();
+  if (copiata) alert("Piante eliminate.\nSe hai sbagliato: 📍 Luogo → 🕘 Copie automatiche → ↩️ Ripristina la copia «prima di eliminare tutte le piante del giardino».");
+}
+
 function collegaGiardino(root) {
   const su = (sel, fn) => root.querySelectorAll(sel).forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); fn(b, e); }));
   su("[data-vai-orto]", (b) => { S.impostazioni.zonaVista = b.dataset.vaiOrto; salva(); location.hash = "#orto"; });
@@ -994,6 +1012,7 @@ function collegaGiardino(root) {
     scaricaFile(`giardino-piante-${aISO(oggi())}.json`, JSON.stringify({ alberi: alberi(), ...(conFoto ? { sfondo: sf } : {}) }, null, 1), "application/json");
   });
   su("#giardino-rinumera", rinumeraPiante);
+  su("#giardino-svuota", svuotaGiardino);
   su("[data-malattia]", (b) => apriDiagnosi({ ortaggioId: b.dataset.specie, problemaId: b.dataset.malattia }));
   root.querySelector("#giardino-chimici")?.addEventListener("change", (e) => {
     if (e.target.checked && !confirm("☠️ Propongo anche fungicidi e insetticidi di sintesi, quando servono.\n\nSono veleni: solo prodotti per uso non professionale, sempre come dice l'etichetta, mai insetticidi in fioritura.\n\nLi attivo?")) { e.target.checked = false; return; }
