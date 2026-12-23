@@ -39,6 +39,11 @@ const GUIDA = [
     "Per rifare 1, 2, 3…: tocca <b>⚙️</b> sotto il disegno dell'orto e spunta <b>Rinumera</b>. Si numera come si legge: dalla fila in fondo a quella davanti, ognuna da sinistra a destra.",
     "Non si perde niente: ogni aiuola si porta dietro la sua storia.",
   ] },
+  { ico: "🗺️", titolo: "Le zone dell'orto", righe: [
+    "Una zona nasce da sola quando crei un'aiuola con un nome di zona nuovo.",
+    "Con più zone, in 🌱 Orto su <b>Tutti</b> vedi solo le piante dall'alto. Per l'elenco delle aiuole di una zona tocca il suo nome in alto, o <b>📋 Le aiuole di…</b> sotto la sua pianta.",
+    "Per cambiare nome, vialetti e orientamento tocca <b>⚙️</b> sotto la pianta della zona. Lì c'è anche <b>🗑️ Elimina</b>: cancella la zona con tutte le sue aiuole, le colture e il diario. Prima di cancellare l'app fa da sola una 🕘 copia di sicurezza: se hai sbagliato, in 📍 Luogo tocca <b>🕘 Copie automatiche</b> e <b>↩️ Ripristina</b> quella con scritto «prima di eliminare la zona…».",
+  ] },
   { ico: "🌱", titolo: "Seminare e piantare", righe: [
     "Apri l'aiuola e tocca <b>＋ Nuova coltura</b>, oppure tocca un quadretto vuoto della scacchiera.",
     "Scegli l'ortaggio: l'app ti dice la <b>prima data utile</b>.",

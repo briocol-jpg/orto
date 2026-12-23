@@ -1753,7 +1753,38 @@ function moduloZona(zona) {
       }
       S.zone[v.nome] = dati;
     },
+    // Elimina la zona con tutte le sue aiuole (e parti), colture e diario.
+    elimina: () => {
+      const via = idAiuoleZona(zona);
+      const aiuole = S.aiuole.filter((a) => via.has(a.id) && !a.dentro).length;
+      const imp = S.impianti.filter((i) => via.has(i.aiuolaId));
+      const idImp = new Set(imp.map((i) => i.id));
+      const ev = S.eventi.filter((e) => via.has(e.aiuolaId) || (e.impiantoId && idImp.has(e.impiantoId)));
+      const conta = [`${aiuole} ${aiuole === 1 ? "aiuola" : "aiuole"}`, imp.length ? `${imp.length} ${imp.length === 1 ? "coltura" : "colture"}` : "", ev.length ? `${ev.length} ${ev.length === 1 ? "nota del diario" : "note del diario"}` : ""].filter(Boolean).join(", ");
+      if (!confirm(`Eliminare la zona «${zona}» con tutto quello che contiene (${conta})?\nPrima l'app fa una copia di sicurezza: se sbagli torni indietro da 📍 Luogo → 🕘 Copie automatiche.`)) return false;
+      if (!confirm(`Sicuro? La zona «${zona}» e le sue ${conta} spariscono dall'orto.`)) return false;
+      // Prima la copia di sicurezza (IndexedDB), poi si cancella; senza copia si chiede.
+      (async () => {
+        // Nell'orto didattico niente copie (è un gioco): si elimina e basta.
+        const copiata = IN_PROVA ? null : await copiaAutomatica(`prima di eliminare la zona «${zona}»`);
+        if (copiata === false && !confirm("Non riesco a fare la copia di sicurezza su questo dispositivo.\nEliminare lo stesso? (Annulla = non tocco niente; puoi fare una copia con 📍 Luogo → 💾 Scarica copia)")) return;
+        eliminaZona(zona, via, ev);
+        salva_e_ridisegna();
+        chiudiFinestra();
+        if (copiata) alert(`Zona «${zona}» eliminata.\nSe hai sbagliato: 📍 Luogo → 🕘 Copie automatiche → ↩️ Ripristina la copia «prima di eliminare la zona «${zona}»».`);
+      })();
+      return false;
+    },
   });
+}
+function eliminaZona(zona, via, ev) {
+  S.aiuole = S.aiuole.filter((a) => !via.has(a.id));
+  S.impianti = S.impianti.filter((i) => !via.has(i.aiuolaId));
+  S.eventi = S.eventi.filter((e) => !ev.includes(e));
+  delete S.zone[zona];
+  if (S.impostazioni.zonaVista === zona) S.impostazioni.zonaVista = "";
+  if (S.progetto?.zona === zona) delete S.progetto;
+  location.hash = "#orto";
 }
 
 // Aiuole di una zona nell'ordine in cui si leggono sulla mappa: dalla fila in
@@ -2982,7 +3013,9 @@ function vistaOrto(idAiuola) {
   const giardino = `<a class="chip" href="#giardino" style="text-decoration:none">🌳 ${NOME_GIARDINO}</a>`;
   const bottoni = zone().length > 1 ? `<div class="scelta-orto">${chip(["", "Tutti"])}${giardino}${zone().map((z) => chip([z, z])).join("")}</div>`
     : `<div class="scelta-orto">${giardino}</div>`;
-  const carte = aiuoleOrdinate().filter((a) => a.semenzaio || !scelta || (a.zona || ZONA_PREDEFINITA) === scelta).map((a) => {
+  // «Tutti» con più zone: solo le piante; l'elenco delle aiuole compare scegliendo una zona.
+  const soloPiante = !scelta && zone().length > 1;
+  const carte = aiuoleOrdinate().filter((a) => a.semenzaio || (!soloPiante && (!scelta || (a.zona || ZONA_PREDEFINITA) === scelta))).map((a) => {
     if (a.capanno) return `<a class="carta" href="#orto/${a.id}" style="display:block;color:inherit;text-decoration:none">
       <div class="riga" style="display:flex;justify-content:space-between;gap:8px"><b>${esc(nomeAiuola(a))}</b>
       <span class="tenue piccolo">${esc([misureAiuola(a), tipoAiuola(a)].filter(Boolean).join(" · "))}</span></div></a>`;
@@ -3010,6 +3043,7 @@ function vistaOrto(idAiuola) {
     ${htmlPianta(scelta)}
     ${S.aiuole.length <= 1 && !IN_PROVA ? htmlInvitoProva() : ""}
     ${S.aiuole.length <= 1 ? `<p class="tenue">Crea un'aiuola per ogni pezzo dell'orto: l'app ricorda cosa ci hai coltivato ogni anno e ti avvisa se ripeti la stessa famiglia (rotazione) o metti vicini ortaggi che non vanno d'accordo.</p>` : ""}
+    ${soloPiante ? `<p class="tenue piccolo">Per vedere l'elenco delle aiuole di una zona tocca il suo nome qui sopra, o «📋 Le aiuole di…» sotto la sua pianta.</p>` : ""}
     ${carte}
     <div class="riga-bottoni">
       <button id="nuova-aiuola">＋ Nuova aiuola</button>
@@ -3340,7 +3374,8 @@ function htmlPianta(soloZona, perScelta = false) {
       <p class="tenue piccolo">${or.attivo ? `La fila va ${esc(DIREZIONI_TESTO(or.gradi))}.` : "Disegno dritto: l'orientamento della zona non è indicato."}
       Aiuole in ordine di numero${dietro ? `, in ${file.length} file` : ""}, ${corridoio ? `con vialetti di ${Math.round(corridoio * 100)} cm` : "senza vialetti"}. Lunghezza totale circa ${fmtM(larghezzaTot)} m${superficie ? ` · ${fmtM(superficie)} m² coltivati` : ""}.
       ${lista.some((a) => !(a.larghezza && a.lunghezza)) ? "Le aiuole tratteggiate non hanno ancora le misure: toccale e premi «Modifica aiuola» per inserirle." : ""} Tocca un'aiuola per aprirla.</p>
-      <button class="piccolo secondario" data-zona="${esc(zona)}">⚙️ Nome, vialetti, orientamento, numeri</button>
+      <div class="riga-bottoni">${!soloZona && zone().length > 1 ? `<button class="piccolo" data-zona-vista="${esc(zona)}">📋 Le aiuole di «${esc(zona)}»</button>` : ""}
+      <button class="piccolo secondario" data-zona="${esc(zona)}">⚙️ Nome, vialetti, orientamento, numeri, elimina</button></div>
     </section>`;
   }).join("");
   return blocchi;
@@ -4205,23 +4240,27 @@ async function eliminaCopiaAutomatica(id) {
 }
 // Nuova copia (se l'orto è cambiato dall'ultima: copie uguali non servono), poi
 // via quelle più vecchie di giorniCopie() giorni, tranne la più recente.
-async function copiaAutomatica() {
-  if (IN_PROVA || !window.indexedDB) return;
+// motivo (dal 1.35): copia fatta prima di un comando che cancella (es. «prima di
+// eliminare la zona …»): si fa sempre e si vede nell'elenco; restituisce true se c'è.
+async function copiaAutomatica(motivo = "") {
+  if (IN_PROVA || !window.indexedDB) return false;
   try {
     const testo = JSON.stringify(S);
     const copie = await copieAutomatiche();
     const vuoto = S.aiuole.filter((a) => !a.semenzaio).length === 0 && !S.impianti.length;
-    const nuova = !vuoto && copie[0]?.testo !== testo;
+    const nuova = !vuoto && (Boolean(motivo) || copie[0]?.testo !== testo);
     const limite = Date.now() - giorniCopie() * 86400000;
     const vecchie = copie.filter((c, k) => (k > 0 || nuova) && (new Date(c.quando).getTime() < limite || k >= MAX_COPIE - (nuova ? 1 : 0)));
     if (!nuova && !vecchie.length) return;
     const db = await apriDbCopie();
     const tx = db.transaction("copie", "readwrite"), st = tx.objectStore("copie");
-    if (nuova) st.add({ chiave: CHIAVE, quando: new Date().toISOString(), testo, riassunto: contaOrto(S) });
+    if (nuova) st.add({ chiave: CHIAVE, quando: new Date().toISOString(), testo, riassunto: contaOrto(S), ...(motivo ? { motivo } : {}) });
     for (const c of vecchie) st.delete(c.id);
     await new Promise((ok, ko) => { tx.oncomplete = ok; tx.onerror = () => ko(tx.error); });
+    return nuova || copie[0]?.testo === testo;
   } catch (e) {
     console.warn("copia automatica", e);
+    return false;
   }
 }
 async function finestraCopieAutomatiche() {
@@ -4230,7 +4269,7 @@ async function finestraCopieAutomatiche() {
   apriFinestra(`<h2>🕘 Copie automatiche</h2>
     <p class="tenue piccolo">Ogni volta che apri l'app, se l'orto è cambiato, l'app ne tiene una copia qui sul telefono e la conserva per ${giorniCopie()} giorni (si cambia in 📍 Luogo); la più recente resta sempre. Servono se cancelli o cambi qualcosa per sbaglio. Se perdi o cambi telefono spariscono anche loro: per quello c'è «📤 Invia copia».</p>
     ${copie.length ? `<ul class="elenco">${copie.map((c, k) => `<li><div class="riga" style="display:flex;justify-content:space-between;gap:8px;align-items:center">
-      <span><b>${ora(c.quando)}</b>${k === 0 ? " <span class=\"chip\">la più recente</span>" : ""}<br><span class="tenue piccolo">${esc(c.riassunto || "")}</span></span>
+      <span><b>${ora(c.quando)}</b>${k === 0 ? " <span class=\"chip\">la più recente</span>" : ""}${c.motivo ? `<br>🛟 <b>${esc(c.motivo)}</b>` : ""}<br><span class="tenue piccolo">${esc(c.riassunto || "")}</span></span>
       <span style="white-space:nowrap"><button class="piccolo" data-ripristina-copia="${c.id}">↩️ Ripristina</button>
       <button class="piccolo secondario" data-scarica-copia="${c.id}" title="Scarica il file">💾</button>
       <button class="piccolo secondario" data-elimina-copia="${c.id}" title="Elimina questa copia">🗑️</button></span></div></li>`).join("")}</ul>`
@@ -4286,13 +4325,18 @@ const TESTO_INVITO = "Ti consiglio «Il mio orto», un'app gratuita per l'orto: 
 // Copia di un solo orto (zona), dal 1.31: per darlo a chi lo coltiva. Tiene le
 // sue aiuole (con parti), colture e diario; niente altri orti, giardino, foto,
 // piano, progetto e medaglie. Il semenzaio resta, vuoto.
-function statoSoloZona(zona) {
-  const s = JSON.parse(JSON.stringify(S));
+// Id delle aiuole di una zona, con le loro parti (anche parti di parti).
+function idAiuoleZona(zona, s = S) {
   const tiene = new Set(s.aiuole.filter((a) => !a.semenzaio && !a.dentro && (a.zona || ZONA_PREDEFINITA) === zona).map((a) => a.id));
   for (let cresce = true; cresce;) {
     cresce = false;
     for (const a of s.aiuole) if (a.dentro && tiene.has(a.dentro) && !tiene.has(a.id)) { tiene.add(a.id); cresce = true; }
   }
+  return tiene;
+}
+function statoSoloZona(zona) {
+  const s = JSON.parse(JSON.stringify(S));
+  const tiene = idAiuoleZona(zona, s);
   s.aiuole = s.aiuole.filter((a) => a.semenzaio || tiene.has(a.id));
   s.impianti = (s.impianti || []).filter((i) => tiene.has(i.aiuolaId));
   const imp = new Set(s.impianti.map((i) => i.id));
