@@ -1639,6 +1639,8 @@ function moduloPiuAiuole() {
       { id: "zona", etichetta: "Zona (es. Orto principale, Serre)", valore: zonaIniziale, lista: [...new Set([...zone(), "Orto", "Serra"])], richiesto: true },
       { id: "quante", etichetta: "Quante (aiuole o vasi)", tipo: "number", passo: "1", valore: 4, richiesto: true },
       { id: "da", etichetta: "Numero della prima (le altre di seguito)", tipo: "number", passo: "1", valore: prossimoNumero(zonaIniziale), richiesto: true },
+      { id: "fila", etichetta: "In quale fila stanno", tipo: "select", opzioni: OPZIONI_FILA, valore: "0" },
+      { id: "inizio", etichetta: "Distanza della prima dal bordo sinistro dell'orto, in metri (facoltativo; le altre la seguono)", tipo: "number", passo: "0.05" },
       { id: "larghezza", etichetta: "Larghezza di ognuna in metri (da sinistra a destra)", tipo: "number", passo: "0.05" },
       { id: "lunghezza", etichetta: "Lunghezza di ognuna in metri (dal fondo verso di te)", tipo: "number", passo: "0.05" },
       { id: "corridoio", etichetta: "Vialetto tra un'aiuola e l'altra, in cm", tipo: "number", passo: "1", valore: Math.round(corridoioZona(zonaIniziale) * 100) },
@@ -1661,7 +1663,8 @@ function moduloPiuAiuole() {
       campiMisureVaso(form, v.cosa, true);
       const n = Math.max(0, Math.min(50, Number(form.elements.quante.value) || 0)), da = Number(form.elements.da.value) || 1;
       const usati = S.aiuole.filter((x) => !x.semenzaio && (x.zona || ZONA_PREDEFINITA) === v.zona && x.numero >= da && x.numero < da + n);
-      return (n ? `<div class="bene">Verranno ${vaso ? "creati i vasi" : "create le aiuole"} da ${da} a ${da + n - 1} in «${esc(v.zona)}».</div>` : "")
+      const fila = OPZIONI_FILA.find(([f]) => f === String(v.fila))?.[1].toLowerCase() || "fila principale";
+      return (n ? `<div class="bene">Verranno ${vaso ? "creati i vasi" : "create le aiuole"} da ${da} a ${da + n - 1} in «${esc(v.zona)}», ${esc(fila)}.</div>` : "")
         + (usati.length ? `<div class="pericolo">Numeri già usati in questa zona: ${usati.map((x) => x.numero).join(", ")}. Comincia dal ${prossimoNumero(v.zona)}: due aiuole con lo stesso numero si confondono.</div>` : "");
     },
     salva: (v) => {
@@ -1673,6 +1676,7 @@ function moduloPiuAiuole() {
         const vaso = VASI[v.cosa] ? v.cosa : "";
         S.aiuole.push({
           id: nuovoId(), zona: v.zona, numero: da + k, nome: "", note: "",
+          fila: Number(v.fila) || 0, inizio: k === 0 ? numeroMisura(v.inizio) : null,
           larghezza: numeroMisura(v.larghezza), lunghezza: numeroMisura(vaso === "tondo" || vaso === "quadrato" ? v.larghezza : v.lunghezza),
           copertura: v.copertura, giroSerra: !vaso && !!v.giroSerra, pacciamatura: vaso ? "" : v.pacciamatura, vaso,
           ...grigliaAiuola(vaso ? { righe: 1, colonne: 1 } : { righe: v.righe, colonne: v.colonne }),

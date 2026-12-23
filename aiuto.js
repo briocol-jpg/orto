@@ -18,6 +18,7 @@ const GUIDA = [
   { ico: "🟫", titolo: "Fare le aiuole", righe: [
     "Vai in 🌱 Orto e tocca <b>＋ Nuova aiuola</b>.",
     "Scrivi il numero (da sinistra a destra) e le misure in metri.",
+    "Tante aiuole uguali? <b>＋ Più aiuole insieme</b>: scegli quante, le misure e <b>in quale fila stanno</b> (principale, dietro o davanti); se la fila non parte dal bordo scrivi la distanza della prima dal bordo sinistro.",
     "Vuoi dividerla in quadretti? Metti righe e colonne: è la <b>scacchiera proposta</b>. La pacciamatura dell'aiuola è anche lei solo una proposta.",
     "<b>Scacchiera e pacciamatura sono di ogni coltura.</b> Quando metti una coltura l'app propone quelle dell'aiuola; in ＋ Nuova coltura o ✏️ Modifica coltura puoi cambiarle (es. una coltura per fila: 1 riga e tante colonne quante file) senza toccare le altre colture, né quelle degli anni passati. Se una coltura vecchia si vede sbagliata, apri ✏️ Modifica coltura (anche dal 📓 Diario o da «Negli anni passati»), scrivi la sua scacchiera e riscegli le caselle.",
     "Le misure dell'aiuola sono cambiate? In ✏️ Modifica aiuola scrivi quelle nuove e scegli <b>da quando valgono</b>: negli anni prima l'aiuola si disegna con quelle vecchie (scegli «da sempre» se correggi solo un errore). Sotto il nome dell'aiuola vedi le misure di quest'anno e, se cambiano, «dal 2027: …»; per vedere il disegno con le misure nuove scegli l'anno in alto a destra.",
