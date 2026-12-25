@@ -1022,7 +1022,7 @@ function collegaGiardino(root) {
   su("#giardino-salva", () => {
     const sf = sfondoGiardino();
     const conFoto = sfondoValido(sf); // dal 1.23 sempre: piante con posizione + foto dall'alto allineata
-    scaricaFile(`giardino-piante-${aISO(oggi())}.json`, JSON.stringify({ alberi: alberi(), ...(conFoto ? { sfondo: sf } : {}) }, null, 1), "application/json");
+    scaricaFile(`giardino-piante-${perNomeFile(nomeProfilo(profiloAttivo()))}-${aISO(oggi())}.json`, JSON.stringify({ alberi: alberi(), ...(conFoto ? { sfondo: sf } : {}) }, null, 1), "application/json");
   });
   su("#giardino-rinumera", rinumeraPiante);
   su("#giardino-svuota", svuotaGiardino);

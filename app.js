@@ -4277,7 +4277,7 @@ async function finestraCopieAutomatiche() {
     <div class="riga-bottoni"><button class="secondario" data-chiudi>Chiudi</button></div>`, (f) => {
     f.querySelectorAll("[data-scarica-copia]").forEach((b) => b.addEventListener("click", () => {
       const c = copie.find((x) => x.id === Number(b.dataset.scaricaCopia));
-      if (c) scaricaFile(`orto-copia-${c.quando.slice(0, 10)}.json`, JSON.stringify(JSON.parse(c.testo), null, 1), "application/json");
+      if (c) scaricaFile(nomeFileCopia(c.quando.slice(0, 10), "json"), JSON.stringify(JSON.parse(c.testo), null, 1), "application/json");
     }));
     f.querySelectorAll("[data-elimina-copia]").forEach((b) => b.addEventListener("click", async () => {
       const c = copie.find((x) => x.id === Number(b.dataset.eliminaCopia));
@@ -4310,7 +4310,7 @@ function esportaDati() {
   S.impostazioni.ultimaCopia = aISO(oggi());
   S.impostazioni.proprietario = profiloAttivo().nome || "";
   salva();
-  scaricaFile(`orto-copia-${aISO(oggi())}.json`, JSON.stringify(conSfondo(S), null, 1), "application/json");
+  scaricaFile(nomeFileCopia(aISO(oggi()), "json"), JSON.stringify(conSfondo(S), null, 1), "application/json");
 }
 
 // «Consiglia l'app»: il link di installazione con le istruzioni, per WhatsApp o email.
@@ -4348,15 +4348,25 @@ function statoSoloZona(zona) {
   s.impostazioni.proprietario = zona;
   return s;
 }
+// Pezzo di nome di file senza accenti né spazi: «Orto di Marco» → «orto-di-marco».
+function perNomeFile(testo, riserva = "orto") {
+  const p = String(testo || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase();
+  return p || riserva;
+}
+// Nome dei file delle copie (dal 1.39): c'è anche di chi è l'orto (profilo), così
+// le copie del mio orto e di quello di Marco non si confondono.
+// orto-copia-<orto>[-solo-<zona>]-<data>.<est>
+function nomeFileCopia(data, est = "txt", zona = "") {
+  return `orto-copia-${perNomeFile(nomeProfilo(profiloAttivo()))}${zona ? `-solo-${perNomeFile(zona, "zona")}` : ""}-${data}.${est}`;
+}
 function fileCopia(zona = "") {
   S.impostazioni.ultimaCopia = aISO(oggi());
   S.impostazioni.proprietario = profiloAttivo().nome || ""; // chi la riceve sa di chi è l'orto
   salva();
   if (zona) {
-    const pulito = zona.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase();
-    return { nome: `orto-${pulito || "zona"}-${aISO(oggi())}.txt`, testo: JSON.stringify(statoSoloZona(zona), null, 1) };
+    return { nome: nomeFileCopia(aISO(oggi()), "txt", zona), testo: JSON.stringify(statoSoloZona(zona), null, 1) };
   }
-  const nome = `orto-copia-${aISO(oggi())}.txt`;
+  const nome = nomeFileCopia(aISO(oggi()));
   return { nome, testo: JSON.stringify(conSfondo(S), null, 1) }; // con la foto dall'alto del giardino
 }
 async function condividiCopia(zona = "") {
