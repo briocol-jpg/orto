@@ -58,6 +58,56 @@ const FOTO_MALATTIE = {
    "autore": "RoRo",
    "licenza": "CC0",
    "fonte": "Wikimedia Commons"
+  },
+  {
+   "chiave": "inat:500657132",
+   "piccola": "https://inaturalist-open-data.s3.amazonaws.com/photos/500657132/medium.jpeg",
+   "grande": "https://inaturalist-open-data.s3.amazonaws.com/photos/500657132/large.jpeg",
+   "autore": "Valentina",
+   "licenza": "CC BY-NC",
+   "url": "https://www.inaturalist.org/photos/500657132",
+   "fonte": "iNaturalist",
+   "su": "carciofo"
+  },
+  {
+   "chiave": "inat:671021841",
+   "piccola": "https://inaturalist-open-data.s3.amazonaws.com/photos/671021841/medium.jpg",
+   "grande": "https://inaturalist-open-data.s3.amazonaws.com/photos/671021841/large.jpg",
+   "autore": "Thomas Diemer",
+   "licenza": "CC BY-NC",
+   "url": "https://www.inaturalist.org/photos/671021841",
+   "fonte": "iNaturalist",
+   "su": "carciofo"
+  },
+  {
+   "chiave": "inat:672202945",
+   "piccola": "https://inaturalist-open-data.s3.amazonaws.com/photos/672202945/medium.jpg",
+   "grande": "https://inaturalist-open-data.s3.amazonaws.com/photos/672202945/large.jpg",
+   "autore": "Karlyn H. Lewis",
+   "licenza": "CC BY-NC",
+   "url": "https://www.inaturalist.org/photos/672202945",
+   "fonte": "iNaturalist",
+   "su": "carciofo"
+  },
+  {
+   "chiave": "inat:18026362",
+   "piccola": "https://inaturalist-open-data.s3.amazonaws.com/photos/18026362/medium.jpeg",
+   "grande": "https://inaturalist-open-data.s3.amazonaws.com/photos/18026362/large.jpeg",
+   "autore": "James Bailey",
+   "licenza": "CC BY-NC",
+   "url": "https://www.inaturalist.org/photos/18026362",
+   "fonte": "iNaturalist",
+   "su": "carciofo"
+  },
+  {
+   "chiave": "inat:543408903",
+   "piccola": "https://inaturalist-open-data.s3.amazonaws.com/photos/543408903/medium.jpg",
+   "grande": "https://inaturalist-open-data.s3.amazonaws.com/photos/543408903/large.jpg",
+   "autore": "Bruno Román",
+   "licenza": "CC BY-NC",
+   "url": "https://www.inaturalist.org/photos/543408903",
+   "fonte": "iNaturalist",
+   "su": "carciofo"
   }
  ],
  "aleurodidi": [
@@ -571,6 +621,26 @@ const FOTO_MALATTIE = {
    "licenza": "CC BY-SA 4.0",
    "fonte": "Wikimedia Commons",
    "su": "pisello"
+  },
+  {
+   "chiave": "inat:746330573",
+   "piccola": "https://inaturalist-open-data.s3.amazonaws.com/photos/746330573/medium.jpg",
+   "grande": "https://inaturalist-open-data.s3.amazonaws.com/photos/746330573/large.jpg",
+   "autore": "Justin Altemus",
+   "licenza": "CC BY-NC",
+   "url": "https://www.inaturalist.org/photos/746330573",
+   "fonte": "iNaturalist",
+   "su": "carciofo"
+  },
+  {
+   "chiave": "inat:746330504",
+   "piccola": "https://inaturalist-open-data.s3.amazonaws.com/photos/746330504/medium.jpg",
+   "grande": "https://inaturalist-open-data.s3.amazonaws.com/photos/746330504/large.jpg",
+   "autore": "Justin Altemus",
+   "licenza": "CC BY-NC",
+   "url": "https://www.inaturalist.org/photos/746330504",
+   "fonte": "iNaturalist",
+   "su": "carciofo"
   }
  ],
  "botrite": [
@@ -955,7 +1025,7 @@ const FOTO_MALATTIE = {
    "chiave": "inat:737949685",
    "piccola": "https://inaturalist-open-data.s3.amazonaws.com/photos/737949685/medium.jpg",
    "grande": "https://inaturalist-open-data.s3.amazonaws.com/photos/737949685/large.jpg",
-   "autore": "Michael, Antoni and Nihat Hinczewski",
+   "autore": "Michael, Antoni, Nihat and Saygin Hinczewski",
    "licenza": "CC BY",
    "url": "https://www.inaturalist.org/photos/737949685",
    "fonte": "iNaturalist",
@@ -1476,6 +1546,16 @@ const FOTO_MALATTIE = {
    "url": "https://www.inaturalist.org/photos/240271576",
    "fonte": "iNaturalist",
    "su": "spinacio"
+  },
+  {
+   "chiave": "inat:465478343",
+   "piccola": "https://inaturalist-open-data.s3.amazonaws.com/photos/465478343/medium.jpg",
+   "grande": "https://inaturalist-open-data.s3.amazonaws.com/photos/465478343/large.jpg",
+   "autore": "Gerrit Öhm",
+   "licenza": "CC BY-NC",
+   "url": "https://www.inaturalist.org/photos/465478343",
+   "fonte": "iNaturalist",
+   "su": "carciofo"
   }
  ],
  "alternaria": [
@@ -1795,6 +1875,16 @@ const FOTO_MALATTIE = {
    "licenza": "CC BY",
    "url": "https://www.inaturalist.org/photos/431384658",
    "fonte": "iNaturalist"
+  },
+  {
+   "chiave": "inat:3044849",
+   "piccola": "https://inaturalist-open-data.s3.amazonaws.com/photos/3044849/medium.jpg",
+   "grande": "https://inaturalist-open-data.s3.amazonaws.com/photos/3044849/large.jpg",
+   "autore": "Greenlaw Klein",
+   "licenza": "CC BY-NC",
+   "url": "https://www.inaturalist.org/photos/3044849",
+   "fonte": "iNaturalist",
+   "su": "carciofo"
   }
  ],
  "virus": [
