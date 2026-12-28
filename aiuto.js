@@ -73,6 +73,7 @@ const GUIDA = [
   ] },
   { ico: "🌳", titolo: "Giardino delle piante", righe: [
     "In 🌱 Orto tocca <b>🌳 Giardino delle piante</b> (il bottone dopo «Tutti»): qui stanno gli alberi da frutto, gli allori e gli agrumi in vaso.",
+    "🍋 <b>Agrumi e gelo</b>: se nel giardino hai limoni, aranci, mandarini, kumquat e altri agrumi, il meteo di ☀️ Oggi ti avvisa in rosso quando la minima si avvicina a quella che reggono (il limone e il cedro circa 0 °C, l'arancio −2, il mandarino −3, il kumquat −5): prima per quelli <b>in vaso</b>, che gelano prima. Nella pianta spunta <b>«È in vaso»</b> se è in vaso. Quando li hai messi al riparo tocca <b>✅ Li ho messi al riparo</b>: l'avviso torna solo con un gelo forte (−5 °C), per controllare che dove stanno non geli.",
     "Vuoi rifare il giardino da capo (per esempio nell'orto di un amico copiato dal tuo)? In fondo alla pagina del giardino tocca <b>🗑️ Elimina tutte le piante</b>: se ne vanno le piante e il loro diario, la foto dall'alto resta (la cambi coi bottoni sotto la mappa). Prima l'app fa una 🕘 copia di sicurezza: per tornare indietro, 📍 Luogo → 🕘 Copie automatiche → ↩️ Ripristina.",
     "Tocca <b>＋ Nuova pianta</b>: scegli che pianta è, la varietà, l'anno in cui è stata piantata (anche circa), quanto è alta e larga, se è in vaso e le note (malattie, se produce poco).",
     "Con <b>📤 Salva piante e mappa in un file</b> salvi tutte le piante con la loro posizione e la foto dall'alto già allineata. Sull'altro telefono o sul PC tocca <b>📥 Carica piante da file</b>: aggiunge le piante nuove, aggiorna posizione, numero e dati di quelle che ci sono già e mette la foto (il diario resta com'è).",
@@ -102,6 +103,7 @@ const GUIDA = [
     "Per ogni aiuola due righe coi mesi da gennaio a dicembre: sopra l'anno scorso (col bordo rosso le colture che non sono venute), sotto la proposta. Il tratteggio blu è quello che hai già messo in programma tu o che resta lì.",
     "Sotto ogni aiuola: cosa mettere <b>prima</b>, <b>tra</b> e <b>dopo</b> le colture quando la terra resta libera. Tocca <b>＋</b> per aggiungerlo al piano in quell'aiuola (poi con ✏️ cambi i m²). Poi: le erbe da mettere tra le piante (🌿), cosa far salire in verticale (🪜) e le piante alte da mettere sul lato nord (☀️).",
     "Tocca <b>✅ Accetta il piano</b>: semine, trapianti e concimi vanno nel 📓 Diario. Non ti va bene? <b>🗑️ Annulla il piano</b>.",
+    "Dopo averlo accettato tocca <b>🛒 Semi e piantine da comprare</b> (c'è anche nel 📓 Diario dell'anno, «🛒 Semi da comprare»): la lista di cosa comprare, in ordine di data. <b>Semi</b> per quello che semini in semenzaio o a terra (per aglio, scalogno e patate: spicchi, bulbi e tuberi), <b>piantine</b> per quello che trapianti senza seminarlo tu. Spunta quello che hai già preso; con <b>📋 Copia la lista</b> o <b>📤 Invia</b> la mandi in un messaggio o nelle note, senza le voci già prese.",
   ] },
   { ico: "🆕", titolo: "Progettare un orto a file (anche per un amico)", righe: [
     "In 🌱 Orto tocca <b>🆕 Progetta l'orto</b>. Scegli l'<b>orto</b> (la zona) e l'<b>anno</b>. Servono aiuole con le misure.",

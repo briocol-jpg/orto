@@ -273,6 +273,53 @@ function segnaCuraFatta(k, ids) {
 }
 
 // -----------------------------------------------------------------------------
+// Gelo e agrumi del giardino (dal 1.40): nel meteo di Oggi, per ogni agrume il
+// primo giorno in cui la minima prevista si avvicina a quanto regge (°C, pianta
+// adulta e sana). In vaso le radici gelano prima: avviso 3 °C sopra la soglia;
+// in piena terra 1 °C sopra; già al riparo solo se si scende a −5 °C.
+// -----------------------------------------------------------------------------
+const REGGE_AGRUMI = { limone: 0, bergamotto: 0, cedro: 0, lime: 5, arancio: -2, pompelmo: -2, mandarino: -3, calamondino: -3, chinotto: -3, kumquat: -5, "arancio-amaro": -6 };
+function reggeAgrume(a) { return REGGE_AGRUMI[a.specie] ?? (PER_ID[a.specie]?.rustico ? -6 : -2); }
+// Messo al riparo quest'inverno (✅ «Metti al riparo») e non ancora riportato fuori?
+function agrumeAlRiparo(a) {
+  const da = aISO(statoAgrumi().inizio);
+  const ultimo = (k) => S.eventi.filter((e) => e.giardino === k && (e.alberi || []).includes(a.id) && e.data >= da).map((e) => e.data).sort().pop() || "";
+  const riparo = ultimo("agrumi-riparo");
+  return Boolean(riparo) && ultimo("agrumi-fuori") < riparo;
+}
+function avvisiGeloAgrumi(g) {
+  const agrumi = (S.alberi || []).filter(agrume);
+  if (!agrumi.length || !g?.time) return [];
+  const giorni = new Map(); // indice del giorno → { vaso, riparo, terra }
+  for (const a of agrumi) {
+    const regge = reggeAgrume(a), alRiparo = a.vaso && agrumeAlRiparo(a);
+    const soglia = alRiparo ? -5 : a.vaso ? regge + 3 : regge + 1;
+    const k = g.temperature_2m_min.findIndex((m) => m != null && m <= soglia);
+    if (k < 0) continue;
+    if (!giorni.has(k)) giorni.set(k, { vaso: [], riparo: [], terra: [] });
+    giorni.get(k)[alRiparo ? "riparo" : a.vaso ? "vaso" : "terra"].push(a);
+  }
+  return [...giorni.entries()].sort((p, q) => p[0] - q[0]).map(([k, x]) => {
+    const d = daISO(g.time[k]), min = g.temperature_2m_min[k];
+    const minDopo = Math.min(...g.temperature_2m_min.slice(k).filter((m) => m != null));
+    const quando = k === 0 ? "Oggi" : k === 1 ? "Domani" : `${GIORNI[d.getDay()]} ${d.getDate()}`;
+    const nomi = (l) => esc(l.map(nomeAlbero).join(", "));
+    const righe = [];
+    if (x.vaso.length) righe.push(`in vaso <b>${nomi(x.vaso)}</b>: ${x.vaso.length > 1 ? "mettili" : "mettilo"} al riparo (veranda, serra fredda o scale luminose a 5–12 °C, non in casa al caldo) oppure ${x.vaso.length > 1 ? "coprili" : "coprilo"} con due strati di tessuto non tessuto e avvolgi il vaso. <button type="button" class="piccolo" data-gelo-riparo="${x.vaso.map((a) => a.id).join(",")}">✅ ${x.vaso.length > 1 ? "Li ho messi" : "L'ho messo"} al riparo</button>`);
+    if (x.riparo.length) righe.push(`al riparo <b>${nomi(x.riparo)}</b>: controlla che dove stanno non geli.`);
+    if (x.terra.length) righe.push(`in piena terra <b>${nomi(x.terra)}</b>: la sera tessuto non tessuto sulla chioma (anche due strati) e paglia o foglie alla base; toglilo di giorno col sole.`);
+    return `<div class="pericolo">🍋 ${quando}: minima ${Math.round(min)} °C${minDopo < min - 0.5 ? ` (fino a ${Math.round(minDopo)} °C nei giorni dopo)` : ""}. Agrumi del giardino ${righe.join("<br>")}</div>`;
+  });
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("[data-gelo-riparo]");
+  if (!b) return;
+  e.preventDefault();
+  segnaCuraFatta("agrumi-riparo", b.dataset.geloRiparo);
+  salva_e_ridisegna();
+});
+
+// -----------------------------------------------------------------------------
 // Mappa vista dall'alto
 // -----------------------------------------------------------------------------
 // Foto dall'alto sotto la mappa (dal 1.20): scelta dall'utente, resta solo su

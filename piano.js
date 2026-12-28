@@ -44,6 +44,12 @@ function annoPiano() {
   return S.piano?.anno ?? (o.getMonth() >= 8 ? o.getFullYear() + 1 : o.getFullYear());
 }
 function aiuoleVere() { return aiuoleOrdinate().filter(coltivabile); }
+// Aiuole del piano: tutte, o solo quelle dell'orto scelto (P.zona, dal 1.18).
+function aiuolePiano(P) { return aiuoleVere().filter((a) => !P?.zona || zonaDiAiuola(a) === P.zona); }
+// Orti (zone) che hanno già colture del piano accettato di quell'anno.
+function zoneConPiano(anno) {
+  return new Set(S.impianti.filter((i) => i.piano === anno).map((i) => zonaDiAiuola(aiuola(i.pianoAiuola || i.aiuolaId))));
+}
 
 // -----------------------------------------------------------------------------
 // Serre spostabili
@@ -68,9 +74,9 @@ function anniSottoSerra(a, anno) {
   return n;
 }
 // Proposta: in ogni zona le serre vanno nei posti dove sono state meno anni di fila.
-function proponiSerre(anno) {
+function proponiSerre(anno, zona) {
   const out = {};
-  for (const g of giriSerre(anno)) {
+  for (const g of giriSerre(anno).filter((x) => !zona || x.zona === zona)) {
     // A parità di anni si sposta la serra più vicina a un posto libero (meno strada).
     const liberi = g.posti.filter((a) => !serraNel(a, anno - 1));
     const distanza = (a) => Math.min(...liberi.map((b) => Math.abs((Number(a.numero) || 0) - (Number(b.numero) || 0)) + Math.abs(filaAiuola(a) - filaAiuola(b))));
@@ -184,18 +190,22 @@ function voceNuova(ortaggioId, anno) {
   };
 }
 
-function nuovaBozza() {
+function nuovaBozza(zona, saltaGia) {
   const anno = annoPiano();
-  const lista = vociAnnoScorso(anno);
+  const filtro = { zona: zona || null };
+  const gia = saltaGia ? new Set(giaNellAnno(anno, zona).map((i) => i.ortaggioId)) : new Set();
+  const tutte = vociAnnoScorso(anno).filter((v) => !zona || zonaDiAiuola(aiuola(v.origine)) === zona);
+  const lista = tutte.filter((v) => !gia.has(v.ortaggioId));
+  const saltate = [...new Set(tutte.filter((v) => gia.has(v.ortaggioId)).map((v) => v.ortaggioId))];
   // Aiuole riservate a un ortaggio fisso: la sua voce parte da lì (se l'anno
   // scorso era altrove la sposto, se non c'era la aggiungo).
-  for (const a of aiuoleVere()) {
+  for (const a of aiuolePiano(filtro)) {
     if (!PER_ID[a.fissa] || lista.some((v) => v.origine === a.id && v.ortaggioId === a.fissa)) continue;
     let v = lista.find((x) => x.ortaggioId === a.fissa && !aiuola(x.origine)?.fissa);
     if (!v) lista.push(v = voceNuova(a.fissa, anno));
     Object.assign(v, { origine: a.id, frazioneOrigine: 1, area: Math.round(areaAiuola(a) * 100) / 100, serra: serraNel(a, anno - 1) });
   }
-  S.piano = { anno, creato: aISO(oggi()), lista, proposte: null, serre: proponiSerre(anno) };
+  S.piano = { anno, zona: zona || null, saltate, creato: aISO(oggi()), lista, proposte: null, serre: proponiSerre(anno, zona) };
 }
 // Voci che vanno per forza nella loro aiuola riservata: chiave -> id aiuola.
 function vociRiservate(ctx) {
@@ -640,6 +650,7 @@ function zonaDiAiuola(a) { return a?.zona || ZONA_PREDEFINITA; }
 // l'ortaggio è stato coltivato l'ultima volta (null = nessuna preferenza).
 function zonaVoce(v, ctx) {
   if (v.aiuolaVoluta) return null;
+  if (ctx.P?.zona) return ctx.P.zona; // piano di un orto solo: tutte le voci restano lì
   const o = aiuola(v.origine);
   if (o) return zonaDiAiuola(o);
   return ctx.zoneAbituali.get(v.ortaggioId) || null;
@@ -655,7 +666,7 @@ function zoneAbituali() {
 }
 function contesto(P) {
   return {
-    P, anno: P.anno, zoneAbituali: zoneAbituali(), aiuole: aiuoleVere(), pulite: new Map(), storia: storiaAiuole(P.anno), fisse: occupazioniFisse(P.anno),
+    P, anno: P.anno, zoneAbituali: zoneAbituali(), aiuole: aiuolePiano(P), pulite: new Map(), storia: storiaAiuole(P.anno), fisse: occupazioniFisse(P.anno),
     voci: new Map(P.lista.filter((v) => PER_ID[v.ortaggioId]).map((v) => [v.k, v])),
   };
 }
@@ -699,18 +710,24 @@ function testoDate(v) {
 function vistaPiano() {
   const anno = annoPiano();
   const accettate = S.impianti.filter((i) => i.piano === anno);
-  const intestazione = `<p><a href="#orto">← Le aiuole</a></p><h2>📋 L'orto del ${anno}</h2>`;
+  const intestazione = `<p><a href="#orto">← Le aiuole</a></p><h2>📋 L'orto del ${anno}${S.piano?.zona ? ` · ${esc(S.piano.zona)}` : ""}</h2>`;
   if (!S.piano && accettate.length) {
+    const fatti = zoneConPiano(anno), altri = zone().filter((z) => !fatti.has(z));
     const fatte = accettate.filter((i) => daISO(i.data) <= oggi() || i.finito).length;
     return `${intestazione}
       <section class="carta"><p style="margin-top:0">✅ Il piano del ${anno} è stato accettato: <b>${accettate.length}</b> colture in programma${fatte ? ` (${fatte} già iniziate)` : ""}.
         Le trovi nel <a href="#diario" data-diario-anno="${anno}">diario del ${anno}</a> e nelle aiuole, con 🔔 «in programma»: ognuna si può modificare o eliminare.</p>
-        <div class="riga-bottoni"><button class="secondario" id="piano-annulla">🗑️ Annulla il piano</button></div>
-        <p class="tenue piccolo">«Annulla il piano» toglie le colture e le concimazioni del piano non ancora fatte, poi puoi rifarlo.</p>
-      </section>`;
+        <div class="riga-bottoni"><a class="bottone" href="#spesa/${anno}">🛒 Semi e piantine da comprare</a><button class="secondario" id="piano-annulla">🗑️ Annulla il piano</button></div>
+        <p class="tenue piccolo">«Annulla il piano» toglie le colture e le concimazioni del piano non ancora fatte${fatti.size > 1 ? ", in tutti gli orti del piano" : ""}, poi puoi rifarlo.</p>
+      </section>
+      ${altri.length && zone().length > 1 ? `<section class="carta"><p style="margin-top:0">Piano già fatto per: <b>${[...fatti].map(esc).join(", ")}</b>. Vuoi farlo anche per un altro orto?</p>
+        ${htmlSceltaZona(anno, altri, false)}
+        <div id="piano-gia">${htmlGiaFatte(anno, altri[0])}</div>
+        <div class="riga-bottoni"><button id="piano-inizia">Inizia il piano del ${anno}</button></div></section>` : ""}`;
   }
   if (!S.piano) {
     const scorse = vociAnnoScorso(anno).length;
+    const scelta = zone().length > 1 ? htmlSceltaZona(anno, zone(), true) : "";
     return `${intestazione}
       <section class="carta">
         <p style="margin-top:0">L'app guarda cosa hai coltivato nel ${anno - 1} e ti propone dove mettere ogni ortaggio nel ${anno}, aiuola per aiuola:</p>
@@ -724,14 +741,47 @@ function vistaPiano() {
           <li><b>tutto l'anno</b>: per ogni aiuola vedi mese per mese l'anno scorso e il nuovo, cosa mettere prima e dopo per non lasciare la terra vuota, le erbe tra le piante, cosa far salire in verticale e le piante alte sul lato nord.</li>
         </ul>
         <p>Alla fine prepara il diario del ${anno} con date, semine e concimazioni: lo accetti, lo modifichi o lo annulli.</p>
-        ${scorse ? `<p class="bene">Nel ${anno - 1} hai segnato <b>${scorse}</b> colture: si parte da quelle.</p>`
+        ${scorse ? `<p class="bene">Nel ${anno - 1} hai segnato <b>${scorse}</b> colture${zone().length > 1 ? " in tutti gli orti" : ""}: si parte da quelle.</p>`
           : `<p class="avviso">Nel ${anno - 1} non trovo colture nelle aiuole: potrai aggiungere gli ortaggi a mano.</p>`}
+        ${scelta}
+        <div id="piano-gia">${htmlGiaFatte(anno, zone().length > 1 ? "" : null)}</div>
         <div class="riga-bottoni"><button id="piano-inizia">Inizia il piano del ${anno}</button></div>
       </section>`;
   }
   const P = S.piano;
-  P.serre ??= proponiSerre(P.anno); // bozze di prima delle serre spostabili
+  P.serre ??= proponiSerre(P.anno, P.zona); // bozze di prima delle serre spostabili
   return `${intestazione}${htmlListaPiano(P)}${P.proposte ? htmlProposte(P) : ""}`;
+}
+
+// Colture che l'utente ha già messo a mano nell'anno del piano (fuori dal piano), nell'orto scelto
+// (zona vuota = tutti). Nel semenzaio contano quelle destinate a quell'orto o senza destinazione.
+function giaNellAnno(anno, zona) {
+  return S.impianti.filter((i) => {
+    const a = aiuola(i.aiuolaId);
+    if (!a || !PER_ID[i.ortaggioId] || i.piano === anno || !String(i.data).startsWith(String(anno))) return false;
+    if (a.semenzaio) return !zona || !aiuola(i.pianoAiuola) || zonaDiAiuola(aiuola(i.pianoAiuola)) === zona;
+    return coltivabile(a) && (!zona || zonaDiAiuola(a) === zona);
+  }).sort((x, y) => x.data.localeCompare(y.data));
+}
+function htmlGiaFatte(anno, zona) {
+  const gia = giaNellAnno(anno, zona);
+  if (!gia.length) return `<p class="tenue piccolo">Nel ${anno} ${zona ? "in questo orto " : ""}non hai ancora messo colture: il piano parte da zero.</p>`;
+  const nomi = gia.map((i) => `${nomeOrtaggio(i.ortaggioId)} <span class="tenue">· ${esc(nomeAiuolaId(i.aiuolaId))} · ${fmt(daISO(i.data))}</span>`);
+  return `<div class="avviso"><b>Hai già messo ${gia.length} ${gia.length === 1 ? "coltura" : "colture"} del ${anno}${zona ? ` in ${esc(zona)}` : ""}</b>: restano come le hai fatte tu, il piano non le sposta e non le cancella, e lascia libero il loro posto.
+    <ul class="piccolo" style="margin:4px 0">${nomi.map((x) => `<li>${x}</li>`).join("")}</ul>
+    <label class="campo-check" style="margin:0"><input type="checkbox" id="piano-salta-gia" checked> Non riproporre questi ortaggi (li hai già messi tu)</label>
+    <span class="tenue piccolo">Togli la spunta se vuoi che il piano metta altri posti per gli stessi ortaggi, oltre ai tuoi.</span></div>`;
+}
+
+// Scelta «Per quale orto?» (dal 1.18): tutti gli orti o uno solo; gli altri non si toccano.
+function htmlSceltaZona(anno, elenco, conTutti) {
+  const quante = (z) => vociAnnoScorso(anno).filter((v) => zonaDiAiuola(aiuola(v.origine)) === z).length;
+  return `<label>Per quale orto?
+    <select id="piano-zona">
+      ${conTutti ? `<option value="">Tutti gli orti</option>` : ""}
+      ${elenco.map((z) => `<option value="${esc(z)}">${esc(z)} (${quante(z)} colture nel ${anno - 1})</option>`).join("")}
+    </select>
+    <span class="tenue piccolo">Con un orto solo, l'app parte dalle sue colture del ${anno - 1} e usa solo le sue aiuole: gli altri orti restano come li hai fatti tu.</span></label>`;
 }
 
 function htmlDaChiudere(anno) {
@@ -743,10 +793,11 @@ function htmlDaChiudere(anno) {
     ${aperte.map((i) => `${esc(PER_ID[i.ortaggioId]?.nome ?? "")} (${esc(nomeAiuolaId(i.aiuolaId))})`).join(", ")}.
     <div class="riga-bottoni" style="margin-bottom:0"><button class="piccolo" id="piano-chiudi">Segna come finite</button></div></div>`;
 }
-function htmlRestano(anno) {
+function htmlRestano(P) {
+  const anno = P.anno;
   const ctx = { fisse: occupazioniFisse(anno) };
   const voci = [];
-  for (const a of aiuoleVere()) {
+  for (const a of aiuolePiano(P)) {
     for (const x of ctx.fisse[a.id] || []) {
       const fine = x.e.getFullYear() > 9000 ? "sempre (perenne)" : `fino a ~${fmt(x.e)}${x.e.getFullYear() !== anno ? " " + x.e.getFullYear() : ""}`;
       voci.push(`${nomeOrtaggio(x.ortaggioId)} <span class="tenue">· ${esc(nomeAiuola(a))}${x.celle ? " " + esc(testoListaCelle(x.celle)) : ""} · ${fine}</span>`);
@@ -768,12 +819,13 @@ function htmlListaPiano(P) {
       <h3 style="margin-top:0">1. Cosa coltivare nel ${P.anno}</h3>
       <p class="tenue piccolo">Le colture del ${P.anno - 1} con lo stesso spazio (m²) e le stesse date. Togli quello che non vuoi più, cambia lo spazio, aggiungi ortaggi nuovi. Poi premi «Calcola».</p>
       ${htmlDaChiudere(P.anno)}
+      ${P.saltate?.length ? `<div class="bene piccolo">✋ Non riproposti perché li hai già messi tu nel ${P.anno}: ${P.saltate.filter((id) => PER_ID[id]).map((id) => esc(PER_ID[id].nome.toLowerCase())).join(", ")}. Se ne vuoi ancora, aggiungili qui sotto.</div>` : ""}
       ${righe ? `<ul class="elenco">${righe}</ul>` : `<p class="tenue">Nessun ortaggio: aggiungili qui sotto.</p>`}
       <div class="riga-bottoni" style="align-items:center">
         <select id="piano-nuovo" style="width:auto;flex:1;min-width:10em">${htmlOpzioni(opzioniOrtaggi(), "")}</select>
         <button class="secondario" id="piano-aggiungi">＋ Aggiungi</button>
       </div>
-      ${htmlRestano(P.anno)}
+      ${htmlRestano(P)}
       ${htmlSerrePiano(P)}
       <div class="riga-bottoni">
         <button id="piano-calcola">${P.proposte ? "🔄 Ricalcola il piano" : "🧮 Calcola il piano"}</button>
@@ -784,7 +836,7 @@ function htmlListaPiano(P) {
 
 // Dove vanno le serre spostabili nell'anno del piano (spunte, per zona).
 function htmlSerrePiano(P) {
-  const giri = giriSerre(P.anno);
+  const giri = giriSerre(P.anno).filter((g) => !P.zona || g.zona === P.zona);
   if (!giri.length) return "";
   return giri.map((g) => {
     const coperte = g.posti.filter((a) => serraNelPiano(a, P)).length;
@@ -1172,7 +1224,9 @@ function chiudiColtureFinite() {
 
 function collegaPiano(root) {
   const su = (sel, fn) => root.querySelectorAll(sel).forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); fn(b, e); }));
-  su("#piano-inizia", () => { nuovaBozza(); salva_e_ridisegna(); });
+  su("#piano-inizia", () => { nuovaBozza(el("piano-zona")?.value || "", el("piano-salta-gia")?.checked ?? false); salva_e_ridisegna(); });
+  const selZona = root.querySelector("#piano-zona");
+  if (selZona) selZona.addEventListener("change", () => { el("piano-gia").innerHTML = htmlGiaFatte(annoPiano(), selZona.value); });
   su("#piano-scarta", () => { if (confirm("Butto via la bozza del piano?")) { S.piano = null; salva_e_ridisegna(); } });
   su("#piano-calcola", () => {
     if (S.piano.proposte && !confirm("Ricalcolo tutto: le modifiche fatte con ✏️ si perdono. Vado?")) return;
@@ -1218,4 +1272,85 @@ function htmlInvitoPiano(breve) {
   return `<section class="carta"><h2 style="margin-top:0">📋 Prepara l'orto del ${anno}</h2>
     <p style="margin:0 0 8px">${S.piano ? "La bozza del piano ti aspetta." : `L'app ti propone dove mettere ogni ortaggio, con la rotazione e i buoni vicini, partendo da quello che hai coltivato nel ${anno - 1}.`}</p>
     <a class="bottone" href="#piano">${S.piano ? "Continua il piano" : "Prepara il piano"}</a></section>`;
+}
+
+// -----------------------------------------------------------------------------
+// 🛒 Semi e piantine da comprare (dal 1.40, #spesa/2027): dalle colture ancora da
+// fare di quell'anno (piano accettato, progetti e colture messe a mano).
+// Semina in semenzaio o a terra → semi (per aglio, scalogno e patate: spicchi,
+// bulbi, tuberi); trapianto senza una semina nel semenzaio dello stesso anno →
+// piantine. Le piantine già comprate (modo "acq") e i trapianti dal proprio
+// semenzaio non ci sono. Le voci spuntate «✔ preso» stanno in S.spesaFatta[anno].
+// -----------------------------------------------------------------------------
+const SEMI_SPECIALI = { aglio: "spicchi (teste d'aglio da piantare)", scalogno: "bulbi da piantare", patata: "patate da semina (tuberi)", cipolla: "semi o bulbilli" };
+function vociSpesa(anno) {
+  const daOggi = aISO(oggi()), a = String(anno);
+  const dellAnno = S.impianti.filter((i) => PER_ID[i.ortaggioId] && !i.finito && (i.piano === anno || String(i.data).startsWith(a)) && i.data >= daOggi);
+  const seminati = new Set(S.impianti.filter((i) => i.modo === "sem" && String(i.data).startsWith(a)).map((i) => i.ortaggioId));
+  const voci = new Map();
+  for (const i of dellAnno) {
+    if (i.modo === "acq" || i.daSemenzaio) continue;
+    let tipo;
+    if (i.modo === "sem" || i.modo === "dir") tipo = "semi";
+    else if (i.modo === "tra" && !seminati.has(i.ortaggioId)) tipo = "piantine";
+    else continue;
+    const varieta = String(i.varieta || "").trim();
+    const k = `${tipo}|${i.ortaggioId}|${varieta.toLowerCase()}`;
+    if (!voci.has(k)) voci.set(k, { k, tipo, ortaggioId: i.ortaggioId, varieta, date: [], quante: [] });
+    const v = voci.get(k);
+    v.date.push({ data: i.data, modo: i.modo });
+    if (String(i.quantita || "").trim()) v.quante.push(String(i.quantita).trim());
+  }
+  return [...voci.values()].map((v) => ({ ...v, date: v.date.sort((p, q) => p.data.localeCompare(q.data)) }))
+    .sort((p, q) => p.date[0].data.localeCompare(q.date[0].data));
+}
+function testoQuandoSpesa(v) {
+  const d = v.date[0];
+  const dove = d.modo === "sem" ? "in semenzaio" : d.modo === "dir" ? "a terra" : "trapianto";
+  return `${v.tipo === "semi" ? "semina " : ""}${dove} dal ${fmt(daISO(d.data))}${v.date.length > 1 ? ` (${v.date.length} volte)` : ""}`;
+}
+function cosaSpesa(v) { return v.tipo === "semi" ? (SEMI_SPECIALI[v.ortaggioId] || "semi") : "piantine"; }
+function vistaSpesa(param) {
+  const anno = Number(param) || annoPiano();
+  const voci = vociSpesa(anno), fatte = new Set(S.spesaFatta?.[anno] || []);
+  const riga = (v) => `<li><label class="campo-check" style="margin:0">
+      <input type="checkbox" data-spesa="${esc(v.k)}" ${fatte.has(v.k) ? "checked" : ""}>
+      <span${fatte.has(v.k) ? ` class="tenue" style="text-decoration:line-through"` : ""}><b>${nomeOrtaggio(v.ortaggioId)}</b>${v.varieta ? ` «${esc(v.varieta)}»` : ""} · ${esc(cosaSpesa(v))}
+      <span class="tenue piccolo">· ${esc(testoQuandoSpesa(v))}${v.quante.length ? ` · ${esc(v.quante.join(" + "))}` : ""}</span></span></label></li>`;
+  const gruppo = (tipo, titolo) => {
+    const l = voci.filter((v) => v.tipo === tipo);
+    return l.length ? `<h3>${titolo} <span class="tenue piccolo">(${l.length})</span></h3><ul class="lista-spesa" style="list-style:none;padding-left:0">${l.map(riga).join("")}</ul>` : "";
+  };
+  return `<p><a href="#piano">← L'orto del ${anno}</a></p><h2>🛒 Semi e piantine da comprare per il ${anno}</h2>
+    <section class="carta">
+      ${voci.length ? `${gruppo("semi", "🌰 Semi (e bulbi, spicchi, tuberi)")}${gruppo("piantine", "🌱 Piantine da comprare")}
+        <p class="tenue piccolo">Dalle colture del ${anno} ancora da fare (piano, progetti e colture messe a mano), in ordine di data. Spunta quello che hai già preso. Le piantine dei tuoi semenzai e quelle già segnate come comprate non ci sono.</p>
+        <div class="riga-bottoni"><button id="spesa-copia">📋 Copia la lista</button>${navigator.share ? `<button class="secondario" id="spesa-invia">📤 Invia</button>` : ""}</div>`
+        : `<p style="margin-top:0">Nel ${anno} non ci sono colture ancora da fare. Prepara prima il <a href="#piano">📋 piano del ${anno}</a> o aggiungi le colture nel diario: la lista si fa da lì.</p>`}
+    </section>`;
+}
+function testoSpesa(anno) {
+  const voci = vociSpesa(anno), fatte = new Set(S.spesaFatta?.[anno] || []);
+  const righe = (tipo) => voci.filter((v) => v.tipo === tipo && !fatte.has(v.k))
+    .map((v) => `- ${PER_ID[v.ortaggioId].nome}${v.varieta ? ` «${v.varieta}»` : ""}: ${cosaSpesa(v)}${v.quante.length ? ` (${v.quante.join(" + ")})` : ""} · ${testoQuandoSpesa(v)}`);
+  const semi = righe("semi"), piantine = righe("piantine");
+  return [`Semi e piantine da comprare per il ${anno}`, semi.length ? `\nSEMI\n${semi.join("\n")}` : "", piantine.length ? `\nPIANTINE\n${piantine.join("\n")}` : "",
+    !semi.length && !piantine.length ? "\nHo già preso tutto." : ""].filter(Boolean).join("\n");
+}
+function collegaSpesa(root, param) {
+  const anno = Number(param) || annoPiano();
+  root.querySelectorAll("[data-spesa]").forEach((c) => c.addEventListener("change", () => {
+    S.spesaFatta ??= {};
+    const l = new Set(S.spesaFatta[anno] || []);
+    if (c.checked) l.add(c.dataset.spesa); else l.delete(c.dataset.spesa);
+    // Tengo solo le voci che ci sono ancora nella lista.
+    const ora = new Set(vociSpesa(anno).map((v) => v.k));
+    S.spesaFatta[anno] = [...l].filter((k) => ora.has(k));
+    salva_e_ridisegna();
+  }));
+  el("spesa-copia")?.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(testoSpesa(anno)); alert("Lista copiata: incollala in un messaggio o nelle note."); }
+    catch { prompt("Copia la lista da qui:", testoSpesa(anno)); }
+  });
+  el("spesa-invia")?.addEventListener("click", () => navigator.share({ title: `Semi e piantine ${anno}`, text: testoSpesa(anno) }).catch(() => {}));
 }
